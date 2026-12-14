@@ -1552,6 +1552,7 @@ def build(data, out, listed=False, fixture=False, agent_preview=False):
     S.write("/cases/cases.js", JS)
     if fixture and agent_preview:
         preview_home(S, cases)
+        S.write("/cases/SKILL.md", SKILL)
     if listed and not fixture:
         S.write("/cases/sitemap.xml", sitemap(cases, agents, months, generated))
         S.write("/cases/SKILL.md", SKILL)
