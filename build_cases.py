@@ -615,11 +615,12 @@ class Site:
 <meta property="og:type" content="website"><meta property="og:url" content="{BASE}{path}"><meta property="og:title" content="{E(title)}">
 <meta property="og:description" content="{E(desc)}"><meta property="og:image" content="{BASE}/og.png">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-64.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/cases/cases.css">
 {ld}
 </head>
 <body>
-<header class="top"><div class="wrap"><a class="brand" href="/"><img src="/logo.svg" alt="" width="28" height="28">SavingRabbit</a>
+<header class="top"><div class="wrap"><span class="brandline"><a class="brand" href="/"><img src="/logo.svg" alt="" width="30" height="30">SavingRabbit</a><span class="by">by <a href="https://blockrun.ai">BlockRun</a></span></span>
 <nav>{nav}</nav></div></header>
 <main class="wrap">
 {banner}{body}
@@ -1205,6 +1206,11 @@ def render_submit(S, lang, terms, sitekey):
 # --------------------------------------------------------------- assets ---
 
 CSS_EXTRA = """
+header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(8px);padding-top:env(safe-area-inset-top,0px)}
+header.top .wrap{height:64px}.brand{font-size:18px}.brand:hover{text-decoration:none}.brand img{width:30px;height:30px}
+.brandline{display:flex;align-items:baseline;gap:8px;min-width:0}.brandline .brand{align-self:center}
+.by{font-size:14px;color:var(--dim);white-space:nowrap}.by a{color:var(--dim);text-decoration:underline;text-underline-offset:3px}
+@media (max-width:520px){.by{display:none}}
 .visually-hidden:where(:not(:focus-within,:active)){position:absolute!important;clip-path:inset(50%)!important;overflow:hidden!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;border:0!important;white-space:nowrap!important}
 .eyebrow{font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:24px 0 0}
 .tag.success{color:var(--ok);border-color:var(--ok)}.tag.partial{color:var(--bronze);border-color:var(--bronze)}
@@ -1527,7 +1533,7 @@ def build(data, out, listed=False, fixture=False, agent_preview=False):
         B.SITE = SITE
         B.write("/robots.txt", B.robots())   # adds or drops the cases sitemap line to match
     else:
-        for f in ("logo.svg", "favicon.ico", "og.png"):   # so a preview directory renders on its own
+        for f in ("logo.svg", "favicon.ico", "favicon-64.png", "apple-touch-icon.png", "og.png"):   # so a preview directory renders on its own
             src = os.path.join(SITE, f)
             if os.path.exists(src):
                 shutil.copyfile(src, os.path.join(out, f))
