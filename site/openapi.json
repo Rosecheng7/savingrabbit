@@ -1,9 +1,9 @@
 {
  "openapi": "3.1.0",
  "info": {
-  "title": "SavingRabbit open-model price API",
-  "version": "1.1.0+d20ce13c955be359",
-  "description": "Free, anonymous, read-only. Prices are decimal strings in USD per 1M tokens."
+  "title": "SavingRabbit API: personal-agent cases and open-model prices",
+  "version": "1.2.0+d20ce13c955be359",
+  "description": "Free and anonymous. Reads: real cases of personal AI agents saving or making people money, each with a brief, and open-weight LLM API prices (decimal strings, USD per 1M tokens). Writes: anonymous outcome counts (POST /api/feedback) and drafts the person reviews and submits themselves."
  },
  "servers": [
   {
@@ -982,6 +982,124 @@
      }
     }
    }
+  },
+  "/api/v1/cases/share-link": {
+   "get": {
+    "operationId": "case_share",
+    "summary": "Draft the user's own story for them to submit: checks it for personal details (refuses, never edits) and returns a prefilled link to /cases/submit/. Nothing is stored; the person reviews, agrees to the terms and submits.",
+    "parameters": [
+     {
+      "name": "story",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "what happened, personal details removed by you"
+     },
+     {
+      "name": "source_url",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "the user's own post on X, TikTok, YouTube, Xiaohongshu or Reddit"
+     },
+     {
+      "name": "agent_name_raw",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": ""
+     },
+     {
+      "name": "display_name",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": ""
+     },
+     {
+      "name": "lang",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "en",
+        "zh"
+       ],
+       "default": "en"
+      },
+      "description": ""
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "savingrabbit.case-share/v1",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "schema": {
+           "const": "savingrabbit.case-share/v1"
+          },
+          "version": {
+           "$ref": "#/components/schemas/Version"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {
@@ -1016,7 +1134,8 @@
          "VERSION_CHANGED",
          "CASE_NOT_FOUND",
          "AGENT_NOT_FOUND",
-         "CASES_NOT_AVAILABLE"
+         "CASES_NOT_AVAILABLE",
+         "PERSONAL_DETAILS"
         ]
        },
        "message": {
