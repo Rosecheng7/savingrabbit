@@ -248,6 +248,7 @@ def test():
     assert C.usd(back) in imd and 'class="big-num"' not in hm and "Money by topic</h2>" not in hm   # people look for a situation, not a total
     assert 'class="badge logo" src="/cases/img/agents/chatgpt.png"' in C.badge({"slug": "chatgpt-dots", "name": "ChatGPT Dots"}) and 'class="badge"' in C.badge({"slug": "acme-agent", "name": "Acme"}) and os.path.exists(os.path.join(outp, "cases/img/agents/chatgpt.png"))
     assert 'class="need"' in hm and "Find an AI agent use case like yours" in hm
+    assert "data-agent-site-index" in hm and "data-agent-site-index" in read(outp, f"/cases/{hp['slug']}/index.html")   # agents reading only HTML still find llms.txt
     assert os.path.exists(os.path.join(outp, "cli/index.html")) and "savingrabbit.com/cli/" in read(outp, "/cli/index.html")
     assert os.path.exists(os.path.join(outp, "zh/index.html")) and os.path.exists(os.path.join(outp, "cases/img/medical.jpg"))
     assert 'og:image" content="https://savingrabbit.com/cases/img/' in read(outp, f"/cases/{hp['slug']}/index.html")

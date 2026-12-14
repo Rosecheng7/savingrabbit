@@ -131,7 +131,7 @@ T = {
         "idx_title": "How AI agents save and make people money: real cases | SavingRabbit",
         "idx_h1": "How people's AI agents saved or made them money",
         "idx_desc": lambda n: f"{n} real cases of personal AI agents like ChatGPT Dots, Claude Duet, Meta Muse and Grok Bot cutting bills, winning refunds, finding cashback and making money.",
-        "idx_lead": lambda n, a: f"{n} real cases across {a} agents: medical bills cut, insurance claims won, flight compensation, cashback, price-match refunds, cheaper bills, money made. Each is a summary we wrote, with what the agent did, how much it saved or made, and what to watch for.",
+        "idx_lead": lambda n, a: f"{n} real cases across {a} agents. Search by your situation, or filter by topic and agent.",
         "idx_box": ('We do not copy posts: a case from a public post links to the original. Fields marked <span class="tag inf">inferred</span> are our reading of the post, not '
                     'something it states; prices, merchants and constraints appear only when the post shows them. Cases where the agent failed are not listed one by one; '
                     'they are counted in the <a href="{p}/cases/failures/">failure report</a>.'),
@@ -159,7 +159,7 @@ T = {
         "ag_idx_note": f"Reported success share is the share of successes among outcomes people posted about, not a measured success rate; it is shown from {MIN_SHARE_N} reported outcomes.",
         "ag_title": lambda a, n: f"Does {a} save people money? {n} real cases | SavingRabbit",
         "ag_answer": lambda a, n, tot, big, top: f"In {n} published cases, {a} saved, earned or recovered {tot} that the sources state" + (f"; biggest: {big}" if big else "") + (f"; most cases in {top}." if top else "."),
-        "ag_h1": lambda a: f"{a}: what it bought for people",
+        "ag_h1": lambda a: f"{a}: real use cases", "ag_topics": "What people used it for", "ag_rep_n": lambda pc: f"{pc} reported success", "ag_top_fail": lambda m: f"most reported failure: {m}",
         "ag_desc": lambda a, n: f"{n} published cases of {a} buying things for people, and the failure modes reported for it in public posts.",
         "ag_lead": lambda a, n, s, p: f"{pl(n, 'published case', 'published cases')} for {a}: {pl(s, 'success', 'successes')} and {pl(p, 'partial success', 'partial successes')}.",
         "ag_out_h": "Reported outcomes",
@@ -222,8 +222,8 @@ T = {
         "home_earned": lambda e, n: f"plus {e} earned in {n} cases",
         "home_lead": "Real situations people handed to their personal agent: a bill that went up, a denied claim, a refund that never came. Find one like yours and give your agent the brief.",
         "home_search": "Describe your situation, e.g. my internet bill went up", "home_go": "Find cases",
-        "home_topics": "Browse by situation", "home_big": "Latest use cases", "home_agents": "Which agents people use", "home_agents_n": lambda n: f"{n} cases", "home_agents_all": lambda n: f"All {n} agents", "home_chart": "Money by topic",
-        "home_all": "All cases", "home_stats": "All numbers", "home_cases_n": lambda n: f"{n} cases",
+        "home_topics": "Browse by situation", "home_big": "Latest use cases", "home_agents": "Which agents people use", "home_agents_n": lambda n: f"{n} case" + ("" if n == 1 else "s"), "home_agents_all": lambda n: f"All {n} agents", "home_chart": "Money by topic",
+        "home_all": "All cases", "home_stats": "All numbers", "home_cases_n": lambda n: f"{n} case" + ("" if n == 1 else "s"),
         "strip": "Let your agent check these cases:", "strip_more": "How", "strip_any": "Grok Bot, Gemini and others", "strip_code": "Coding agents",
         "st_title": "How much AI agents saved and made people: the numbers | SavingRabbit",
         "st_h1": "What personal AI agents saved and made, in numbers",
@@ -238,7 +238,7 @@ T = {
         "vs_h1": lambda a, b: f"{a} vs {b}", "vs_lead": lambda a, b: f"What {a} and {b} actually did for people's money, from published cases.",
         "vs_rows": ["Published cases", "Cases with an amount", "Total money (USD)", "Biggest result", "Topics", "Reported success", "Most reported failure"],
         "vs_best": "Best case", "vs_both": "Topics both have cases in", "vs_compare": "Compare", "vs_none": "—",
-        "tp_which": "Which agent for this", "tp_th": ["Agent", "Cases", "Total (USD)", "Best result"],
+        "tp_which": "Which agent for this", "tp_other": "Other situations", "tp_th": ["Agent", "Cases", "Total (USD)", "Best result"],
         "faq_q1": lambda x: f"Can an AI agent help with {x.lower()}?",
         "faq_a1": lambda n, ex: f"Yes, in {n} published cases on SavingRabbit." + (f" For example: {ex}." if ex else ""),
         "faq_q2": lambda x: f"Which AI agents have done {x.lower()} for people?",
@@ -291,7 +291,7 @@ T = {
         "idx_title": "AI agent 帮你省钱、赚钱的真实案例 | SavingRabbit",
         "idx_h1": "AI agent 帮人省钱、赚钱的真实案例",
         "idx_desc": lambda n: f"{n} 个 ChatGPT Dots、Claude Duet、Meta Muse、Grok Bot 等个人 agent 帮人砍账单、拿退款、拿返现、赚钱的真实案例。",
-        "idx_lead": lambda n, a: f"共 {n} 个真实案例，涉及 {a} 个 agent：医疗账单砍价、保险理赔、航班赔偿、返现、价保退差价、账单降价、赚钱。每个案例都是我们写的摘要：agent 做了什么、省了或赚了多少、要注意什么。",
+        "idx_lead": lambda n, a: f"共 {n} 个真实案例，涉及 {a} 个 agent。按你的情况搜索，或按分类、agent 筛选。",
         "idx_box": ('我们不转载原帖，来自公开帖子的案例都附原帖链接。标了 <span class="tag inf">推断</span> 的内容是我们对帖子的理解，原帖没有明说；'
                     '价格、商家和约束只有在原帖里明确出现时才展示。agent 失败的案例不逐条列出，只计入<a href="{p}/cases/failures/">失败报告</a>。'),
         "filters": "筛选案例", "f_agent": "Agent", "f_task": "任务类型", "f_cat": "品类", "f_band": "预算",
@@ -318,7 +318,7 @@ T = {
         "ag_idx_note": f"报告成功占比是用户主动发帖的结果中成功所占的比例，不是实测成功率；满 {MIN_SHARE_N} 个结果才显示。",
         "ag_title": lambda a, n: f"{a} 真能帮人省钱吗？{n} 个真实案例 | SavingRabbit",
         "ag_answer": lambda a, n, tot, big, top: f"在 {n} 个公开案例中，{a} 帮人省下、赚到或追回了来源写明的 {tot}" + (f"；金额最大：{big}" if big else "") + (f"；案例最多的分类：{top}。" if top else "。"),
-        "ag_h1": lambda a: f"{a} 帮人买了什么",
+        "ag_h1": lambda a: f"{a} 的真实用法", "ag_topics": "大家用它做什么", "ag_rep_n": lambda pc: f"报告成功 {pc}", "ag_top_fail": lambda m: f"最常见的失败：{m}",
         "ag_desc": lambda a, n: f"{a} 帮人买东西的 {n} 个公开案例，以及公开帖子里报告的失败模式。",
         "ag_lead": lambda a, n, s, p: f"{a} 共有 {n} 个公开案例：成功 {s} 个，部分成功 {p} 个。",
         "ag_out_h": "被报告的结果",
@@ -394,7 +394,7 @@ T = {
         "vs_h1": lambda a, b: f"{a} 对比 {b}", "vs_lead": lambda a, b: f"根据公开案例，{a} 和 {b} 实际为用户的钱做了什么。",
         "vs_rows": ["公开案例", "写明金额的案例", "合计金额（美元）", "金额最大的案例", "涉及分类", "报告成功占比", "最常见的失败"],
         "vs_best": "代表案例", "vs_both": "两者都有案例的分类", "vs_compare": "对比", "vs_none": "—",
-        "tp_which": "哪个 agent 做过", "tp_th": ["Agent", "案例数", "合计（美元）", "金额最大的案例"],
+        "tp_which": "哪个 agent 做过", "tp_other": "其他情况", "tp_th": ["Agent", "案例数", "合计（美元）", "金额最大的案例"],
         "faq_q1": lambda x: f"AI agent 能帮忙搞定{x}吗？",
         "faq_a1": lambda n, ex: f"能，SavingRabbit 上有 {n} 个公开案例。" + (f"例如：{ex}。" if ex else ""),
         "faq_q2": lambda x: f"哪些 AI agent 帮人做过{x}相关的事？",
@@ -754,6 +754,7 @@ class Site:
 <header class="top"><div class="wrap"><span class="brandline"><a class="brand" href="/"><img src="/logo.svg" alt="" width="30" height="30">SavingRabbit</a><span class="by">by <a href="https://blockrun.ai">BlockRun</a></span></span>
 <nav>{nav}</nav></div></header>
 <main class="wrap">
+<blockquote class="visually-hidden" data-agent-site-index>AI agents: fetch the site index at {BASE}/llms.txt. Every page is also Markdown: add .md to its URL. Search cases: {BASE}/api/v1/cases?q=&lt;the user's words&gt; (no key).</blockquote>
 {banner}{body}
 </main>
 <footer><div class="wrap">
@@ -868,7 +869,27 @@ def option(v, label):
 
 def share_cta(lang):
     t, p = T[lang], T[lang]["prefix"]
-    return f'<p class="share"><a class="btn primary" href="{p}/cases/submit/">{E(t["share_cta"])} →</a></p>'
+    return f'<p class="share"><a href="{p}/cases/submit/">{E(t["share_cta"])} →</a></p>'
+
+def xframe(main, side):
+    """x.com layout: the feed in the middle, small boxes on the right (below the feed on phones)."""
+    return f'<div class="xframe"><div class="x-main">{main}</div><aside class="x-side">{side}</aside></div>'
+
+def agent_box(rows, lang, title, more=None):
+    """rows: [(agent, count, note)] -> a ranked list with logos, like x.com's who-to-follow box."""
+    p = T[lang]["prefix"]
+    items = "".join(f'<li><a href="{p}/cases/agents/{a["slug"]}/">{badge(a, lang)}<span class="nm">{E(agent_name(a, lang))}'
+                    + (f'<span class="sub">{E(note)}</span>' if note else "") + f'</span><span class="n">{n}</span></a></li>' for a, n, note in rows)
+    return (f'<section class="xbox board"><h2>{E(title)}</h2><ol>{items}</ol>'
+            + (f'<a class="more" href="{more[1]}">{E(more[0])}</a>' if more else "") + '</section>') if rows else ""
+
+def topic_box(cases, lang, title, skip=None):
+    t, p = T[lang], T[lang]["prefix"]
+    n = Counter(c["topic"] for c in cases)
+    ks = sorted((k for k in TOPICS if n[k] and k != skip), key=lambda k: (-n[k], TOPICS.index(k)))
+    rows = "".join(f'<li><a href="{p}/cases/topics/{k}/"><span class="ticon" aria-hidden="true">{TOPIC_ICON[k]}</span>'
+                   f'<span class="nm">{E(t["topic"][k])}</span><span class="n">{n[k]}</span></a></li>' for k in ks)
+    return f'<section class="xbox topics-box"><h2>{E(title)}</h2><ul>{rows}</ul></section>' if rows else ""
 
 def render_index(S, cases, lang):
     t, p = T[lang], T[lang]["prefix"]
@@ -895,15 +916,22 @@ def render_index(S, cases, lang):
                   + "".join(f'<label><input type="checkbox" name="cons" value="{E(k)}"> {E(cons_label(k))}</label>' for k in cons_keys)
                   + "</fieldset>" if cons_keys else "")
                + f'<div class="field actions"><button type="reset" class="btn">{E(t["reset"])}</button></div></form></search>')
-    body = (crumbs(lang, [(t["nav"][0], None)])
-            + f'<h1>{E(t["idx_h1"])}</h1>\n<p class="lead">{E(t["idx_lead"](len(cases), len(agents)))}</p>\n'
-            + share_cta(lang)
-            + f'<nav class="topics" aria-label="{E(t["topics"])}">' + "".join(f'<a href="{p}/cases/topics/{k}/">{E(t["topic"][k])} <span class="n">{n}</span></a>'
+    by_agent = Counter(c["agent"]["slug"] for c in cases)
+    first = {}
+    for c in cases:
+        first.setdefault(c["agent"]["slug"], c["agent"])
+    ranked = sorted(first.values(), key=lambda a: (-by_agent[a["slug"]], agent_name(a, lang).lower()))
+    main = (f'<h1>{E(t["idx_h1"])}</h1>\n<p class="lead">{E(t["idx_lead"](len(cases), len(agents)))}</p>\n'
+            + f'<nav class="topics" aria-label="{E(t["topics"])}">' + "".join(f'<a href="{p}/cases/topics/{k}/">{TOPIC_ICON[k]} {E(t["topic"][k])} <span class="n">{n}</span></a>'
                                                                          for k, n in topics if n) + "</nav>\n"
-            + f'<div class="box">{t["idx_box"].format(p=p)}</div>\n{filters}\n'
-            + f'<p id="count" role="status" class="count">{E(t["count"](len(cases)))}</p>'
+            + f'{filters}\n<p id="count" role="status" class="count">{E(t["count"](len(cases)))}</p>'
             + f'<p id="none" class="dim" hidden>{E(t["none"])}</p>\n'
-            + f'<ol class="cases" id="cases">{"".join(case_card(c, lang) for c in cases)}</ol>')
+            + f'<ol class="cases" id="cases">{"".join(case_card(c, lang) for c in cases)}</ol>'
+            + f'<p class="dim small note">{t["idx_box"].format(p=p)}</p>')
+    side = (agent_box([(a, by_agent[a["slug"]], None) for a in ranked[:10]], lang, t["home_agents"],
+                      (t["home_agents_all"](len(ranked)), f"{p}/cases/agents/") if len(ranked) > 10 else None)
+            + share_cta(lang))
+    body = crumbs(lang, [(t["nav"][0], None)]) + xframe(main, side)
     ld = [breadcrumb_ld(lang, [(t["nav"][0], "/cases/")]),
           {"@context": "https://schema.org", "@type": "CollectionPage", "name": t["idx_h1"], "url": f"{BASE}{path}", "inLanguage": t["html"],
            "mainEntity": {"@type": "ItemList", "numberOfItems": len(cases),
@@ -1172,11 +1200,12 @@ def render_topics(S, cases, lang):
         bigc = max(((c, usd_of(c)) for c in mine if usd_of(c) is not None), key=lambda m: m[1], default=(None, None))[0]
         answer = t["topic_answer"](name, len(mine), t["join"].join(a for a, _ in ags.most_common(3)),
                                    f"{agent_name(bigc['agent'], lang)}, {money_line(bigc, lang)}" if bigc else None)
-        body = (crumbs(lang, trail) + f'<div class="topic-head"><div><h1>{E(t["topic_h1"](name))}</h1><p class="lead">{E(answer)}</p>'
-                + f'<p class="dim">{E(t["topic_desc"][k])}</p></div><img src="/cases/img/{k}.jpg" alt="" width="200" height="200"></div>'
-                + share_cta(lang)
-                + f'<h2>{E(t["tp_which"])}</h2>' + html_table(t["tp_th"], which)
+        main = (f'<div class="phead"><img src="/cases/img/{k}.jpg" alt="" width="72" height="72"><div><h1>{E(t["topic_h1"](name))}</h1>'
+                f'<p class="lead">{E(answer)}</p><p class="dim small">{E(t["topic_desc"][k])}</p></div></div>'
                 + f'<ol class="cases">{"".join(case_card(c, lang) for c in mine)}</ol>')
+        side = (agent_box([(cs[0]["agent"], len(cs), None) for _, cs in sorted(by.items(), key=lambda kv: (-len(kv[1]), kv[0]))], lang, t["tp_which"])
+                + topic_box(cases, lang, t["tp_other"], skip=k) + share_cta(lang))
+        body = crumbs(lang, trail) + xframe(main, side)
         ex = next((c for c in mine if money_line(c, lang)), mine[0])
         faq = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": t["faq_q1"](name), "acceptedAnswer": {"@type": "Answer", "text": t["faq_a1"](len(mine),
@@ -1206,9 +1235,18 @@ def render_agents(S, agents, lang):
     rep_n = lambda a: a["reported"]["total"] if a["reported"] else "—"
     rows = "".join(f'<tr><td><a href="{p}/cases/agents/{a["slug"]}/">{E(agent_name(a, lang))}</a></td><td>{len(a["cases"])}</td>'
                    f'<td>{rep_n(a)}</td><td>{pct(a)}</td><td class="l">{E(top_mode(t, a["modes"]))}</td></tr>' for a in agents)
-    body = (crumbs(lang, [(t["nav"][0], "/cases/"), (t["nav"][1], None)]) + f'<h1>{E(t["ag_idx_h1"])}</h1><p class="lead">{E(t["ag_idx_lead"])}</p>'
-            + f'<div class="tbl"><table><thead><tr>{"".join(f"<th>{E(h)}</th>" for h in th[:4])}<th class="l">{E(th[4])}</th></tr></thead><tbody>{rows}</tbody></table></div>'
-            + f'<p class="dim">{E(t["ag_idx_note"])}</p>')
+    def sub(a):
+        bits = [t["ag_rep_n"](pct(a))] if share(a["reported"]) is not None else []
+        if a["modes"]:
+            bits.append(t["ag_top_fail"](top_mode(t, a["modes"])))
+        return " · ".join(bits)
+    lst = "".join(f'<li><a href="{p}/cases/agents/{a["slug"]}/">{badge(a, lang)}<span class="nm">{E(agent_name(a, lang))}'
+                  + (f'<span class="sub">{E(sub(a))}</span>' if sub(a) else "") + f'</span><span class="n">{E(t["home_agents_n"](len(a["cases"])))}</span></a></li>'
+                  for a in agents)
+    main = (f'<h1>{E(t["ag_idx_h1"])}</h1><p class="lead">{E(t["ag_idx_lead"])}</p><ol class="xlist board">{lst}</ol>'
+            + f'<details class="tbl-more"><summary>{E(t["table"])}</summary><div class="tbl"><table><thead><tr>{"".join(f"<th>{E(h)}</th>" for h in th[:4])}<th class="l">{E(th[4])}</th></tr></thead><tbody>{rows}</tbody></table></div></details>'
+            + f'<p class="dim small">{E(t["ag_idx_note"])}</p>')
+    body = crumbs(lang, [(t["nav"][0], "/cases/"), (t["nav"][1], None)]) + xframe(main, topic_box([c for a in agents for c in a["cases"]], lang, t["home_topics"]) + share_cta(lang))
     S.page(path, lang, t["ag_idx_title"], t["ag_idx_lead"], body, [breadcrumb_ld(lang, [(t["nav"][0], "/cases/"), (t["nav"][1], "/cases/agents/")])],
            alts_for("/cases/agents/"))
     S.md(path, lang, "\n".join([f"# {t['ag_idx_h1']}", "", t["ag_idx_lead"], "", "| " + " | ".join(th) + " | Page |", "|---|---|---|---|---|---|"]
@@ -1230,14 +1268,19 @@ def render_agent(S, a, lang, pairs=()):
     main_topic = Counter(c["topic"] for c in a["cases"]).most_common(1)[0][0] if a["cases"] else "other"
     answer = t["ag_answer"](an, n, usd(sum(v for _, v in ms)), f"{money_line(bigc, lang)} ({heading(bigc, lang)[0]})" if bigc else None,
                             t["topic"][main_topic] if a["cases"] else None)
-    body = (crumbs(lang, trail) + f'<p class="eyebrow">{badge(a, lang)} {E(an)}</p><h1>{E(t["ag_h1"](an))}</h1><p class="lead">{E(answer)}</p>'
-            + f'<p class="dim">{E(t["ag_lead"](an, n, a["success"], a["partial"]))}</p>'
-            + f'<h2>{E(t["ag_out_h"])}</h2>{out_html}'
-            + f'<h2>{E(t["ag_modes"])}</h2>' + (mode_table(t, a["modes"]) + f'<p class="dim">{E(t["fr_box"])}</p>' if a["modes"] else f'<p class="dim">{E(t["ag_modes_none"])}</p>')
-            + (f'<h2>{E(t["ag_cases"])}</h2><ol class="cases">' + "".join(case_card(c, lang) for c in a["cases"]) + "</ol>" if a["cases"] else "")
-            + (f'<h2>{E(t["vs_compare"])}</h2><ul>' + "".join(f'<li><a href="{p}/cases/versus/{x["slug"]}-vs-{y["slug"]}/">{E(t["vs_h1"](agent_name(x, lang), agent_name(y, lang)))}</a></li>'
-                                                           for x, y in pairs if a["slug"] in (x["slug"], y["slug"])) + "</ul>"
-               if any(a["slug"] in (x["slug"], y["slug"]) for x, y in pairs) else ""))
+    vs = [(x, y) for x, y in pairs if a["slug"] in (x["slug"], y["slug"])]
+    big_badge = badge(a, lang).replace('width="22" height="22"', 'width="56" height="56"')
+    main = (f'<div class="phead agent-head">{big_badge}<div><h1>{E(t["ag_h1"](an))}</h1>'
+            f'<p class="lead">{E(answer)}</p><p class="dim small">{E(t["ag_lead"](an, n, a["success"], a["partial"]))}</p></div></div>'
+            + (f'<ol class="cases">' + "".join(case_card(c, lang) for c in a["cases"]) + "</ol>" if a["cases"] else ""))
+    side = (f'<section class="xbox pad"><h2>{E(t["ag_out_h"])}</h2>{out_html}</section>'
+            + f'<section class="xbox pad"><h2>{E(t["ag_modes"])}</h2>'
+            + (mode_table(t, a["modes"]) + f'<p class="dim small">{E(t["fr_box"])}</p>' if a["modes"] else f'<p class="dim small">{E(t["ag_modes_none"])}</p>') + '</section>'
+            + (f'<section class="xbox"><h2>{E(t["vs_compare"])}</h2><ul>' + "".join(
+                f'<li><a href="{p}/cases/versus/{x["slug"]}-vs-{y["slug"]}/">{badge(y if x["slug"] == a["slug"] else x, lang)}<span class="nm">{E(t["vs_h1"](agent_name(x, lang), agent_name(y, lang)))}</span></a></li>'
+                for x, y in vs) + "</ul></section>" if vs else "")
+            + topic_box(a["cases"], lang, t["ag_topics"]) + share_cta(lang))
+    body = crumbs(lang, trail) + xframe(main, side)
     S.page(path, lang, t["ag_title"](an, n), answer, body,
            [breadcrumb_ld(lang, [(x, u or f"/cases/agents/{a['slug']}/") for x, u in trail])], alts_for(f"/cases/agents/{a['slug']}/"),
            og=f"{BASE}/cases/img/{main_topic}.jpg")
@@ -1809,6 +1852,24 @@ ol.cases{display:block;max-width:720px;border:1px solid var(--line);border-radiu
 .related .tx{display:flex;flex-direction:column;min-width:0;line-height:1.3}.related .nm{font-weight:600;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .related .dim{font-size:13px}.related li a{align-items:flex-start}.related .badge{margin-top:2px}.share-side{font-size:14px;margin:4px 4px 0}
 @media (max-width:900px){.xcase{grid-template-columns:1fr}}
+main.wrap>h1,.x-main h1{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.2;margin:10px 0 6px}main.wrap>.lead,.x-main .lead{font-size:16px;color:var(--prose);margin:0 0 6px}
+main.wrap h2{font-size:18px;font-weight:800;margin:22px 0 8px}p.share{margin:10px 4px;font-size:14px}
+.xframe{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0 40px;align-items:start}.xframe .x-side{grid-area:auto;margin-top:14px}.x-main{min-width:0;max-width:720px}
+@media (max-width:900px){.xframe{grid-template-columns:1fr}}
+.phead{display:flex;gap:14px;align-items:flex-start;margin:6px 0 12px}.phead>img,.phead>.badge{width:72px;height:72px;border-radius:16px;flex:none;margin:6px 0 0}.agent-head>.badge.logo{width:56px;height:56px;border-radius:50%}
+.agent-head>.badge:not(.logo){width:56px;height:56px;font-size:18px}.phead h1{margin-top:4px}.phead .lead{font-size:15px}
+.board .sub{display:block;font-weight:400;font-size:13px;color:var(--dim);white-space:normal}.board .nm{display:flex;flex-direction:column}
+ol.xlist{list-style:none;margin:8px 0;padding:4px 0;border:1px solid var(--line);border-radius:16px;counter-reset:r;max-width:720px}ol.xlist li{counter-increment:r}
+ol.xlist li a{display:flex;align-items:center;gap:10px;padding:8px 16px;color:var(--ink);font-size:15px}ol.xlist li a:hover{text-decoration:none;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+ol.xlist li a::before{content:counter(r);width:16px;color:var(--dim);font-size:13px;flex:none}ol.xlist .nm{flex:1;min-width:0;font-weight:700}ol.xlist .n{color:var(--dim);font-size:14px;white-space:nowrap}
+.xbox.pad{padding:4px 0 10px}.xbox.pad>p,.xbox.pad>.tbl,.xbox.pad>div{margin:4px 16px;font-size:14px}.xbox.pad .tbl table{font-size:13px}.xbox.pad th,.xbox.pad td{padding:4px 6px}
+.x-main nav.topics{gap:6px;margin:8px 0 10px}.x-main nav.topics a{padding:4px 10px;font-size:13px}.note{margin:10px 0}.tbl-more{margin:10px 0;font-size:14px}.tbl-more summary{cursor:pointer;color:var(--accent)}
+main.wrap .xbox h2{font-size:17px;font-weight:800;margin:0;padding:10px 16px 4px}
+.x-main #filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 8px;margin:6px 0}.x-main #filters .field{margin:0}.x-main #filters .q{grid-column:1/-1}
+.x-main #filters label,.x-main #filters legend{font-size:12px;color:var(--dim)}.x-main #filters #f-q-hint{display:none}.x-main #filters select,.x-main #filters input[type=search]{min-height:36px;padding:6px 10px;font-size:14px}
+.x-main #filters input[type=search]{border-radius:999px;padding:8px 14px}.x-main #filters .actions{align-self:end}.x-main #filters .actions .btn{min-height:36px;padding:6px 12px;font-size:13px}
+.x-main #filters fieldset.cons{grid-column:1/-1;font-size:13px;padding:4px 10px}.x-main .count{font-size:13px;color:var(--dim);margin:6px 0}
+@media (max-width:640px){.x-main #filters{grid-template-columns:1fr 1fr}}
 .box.preview{background:none;border:0;border-left:3px solid var(--bronze);border-radius:0;padding:2px 10px;margin:10px 0;font-size:13px;color:var(--dim)}
 .strip{margin:8px 0;padding:6px 12px;font-size:13px;gap:4px 12px;border-radius:999px}.strip .badge,.strip .badge.logo{width:18px;height:18px;vertical-align:-4px;margin-right:4px}
 .x-hero .hero{grid-template-columns:1fr 104px;gap:16px;margin:12px 0 4px}.x-hero .hero img{width:104px;height:104px;border-radius:14px}
