@@ -269,12 +269,16 @@ def test():
     assert "AI advised, person did it" in C.case_card(vc, "en") and "Business" in C.case_card(vc, "en") and "AI 出主意" in C.case_card(vc, "zh")
     assert json.load(open(os.path.join(outp, "cases.json")))["base"] == B.BASE      # API links follow the host the data was built for
     assert 'name="sort"' in read(outp, "/cases/index.html") and 'data-date="' in read(outp, "/cases/index.html")
-    # one sentence to send your agent; the skill starts with what to do once; the heartbeat file exists; share on X is a plain link
-    assert "Read https://savingrabbit.com/skill.md and follow the instructions" in hm or f"Read {B.BASE}/skill.md and follow the instructions" in hm
+    # one sentence to send your agent; a static, versioned skill that lists every call; no remote "follow this file" step
+    assert "/skill.md and use it when you handle my bills, refunds and purchases" in hm
     sk = C.SKILL
-    assert sk.startswith("---\nname: savingrabbit\nversion: ") and "## Start here (one time)" in sk and "/heartbeat.md" in sk
-    hb = read(outp, "/heartbeat.md")
-    assert "HEARTBEAT_OK" in hb and "since=<savingrabbitLastCheck>" in hb and "Only when there is money to save" in hb
+    assert sk.startswith("---\nname: savingrabbit\ndescription: ") and f'metadata:\n  version: "{C.SKILL_VERSION}"' in sk
+    assert "## The playbook" in sk and sk.count("   Watch for: ") == 8 and "/api/v1/digest?since=" in sk and "heartbeat.md" not in sk
+    assert "only on their OK" in sk and "Nothing is sent in the background" in sk and len(sk.splitlines()) < 150
+    zh = read(outp, "/zh/skill.md")
+    assert zh.startswith("---\nname: savingrabbit-zh\n") and zh.count("   注意：") == 8 and not os.path.exists(os.path.join(outp, "heartbeat.md"))
+    cj = json.loads(read(outp, "/cases.json"))
+    assert cj["skill"]["version"] == C.SKILL_VERSION and all("result" in x for x in cj["cases"])
     assert "x.com/intent/post?text=" in read(outp, f"/cases/{hp['slug']}/index.html")
     assert "data-agent-site-index" in hm and "data-agent-site-index" in read(outp, f"/cases/{hp['slug']}/index.html")   # agents reading only HTML still find llms.txt
     assert os.path.exists(os.path.join(outp, "cli/index.html")) and "savingrabbit.com/cli/" in read(outp, "/cli/index.html")
@@ -434,7 +438,7 @@ def test():
         B.SITE = out4                                                  # the listed build
         assert B.cases_listed() and os.path.exists(os.path.join(out4, "cases", "SKILL.md"))
         assert "/api/v1/cases" in B.openapi("v")["paths"] and "CASE_NOT_FOUND" in B.contract("v", "t")["errors"]["codes"]
-        assert B.mcp_card("v")["tools"][-5:] == ["find_cases", "get_case", "agent_track_record", "report_outcome", "share_case"] and B.mcp_card("v")["serverInfo"]["name"] == "savingrabbit" and "find_cases" in B.agents_md()
+        assert B.mcp_card("v")["tools"][-6:] == B.CASE_TOOLS and "daily_digest" in B.CASE_TOOLS and B.mcp_card("v")["serverInfo"]["name"] == "savingrabbit" and "find_cases" in B.agents_md()
         assert "Sitemap: https://savingrabbit.com/cases/sitemap.xml" in B.robots()
     finally:
         B.SITE = saved_site

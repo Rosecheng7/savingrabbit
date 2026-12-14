@@ -110,7 +110,7 @@ assert.ok(!list().includes("find_cases"));
 assert.equal(A.mcpHandle(d, { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "find_cases", arguments: { q: "shoes" } } }).error.code, -32602);
 assert.ok(C.casesListed({ fixture: true, agentPreview: true }) && !C.casesListed({ fixture: false, agentPreview: true }) && !C.casesListed({ listed: true, fixture: true }));
 d.cases = C.indexCases({ ...structuredClone(raw), listed: true, fixture: false });
-assert.deepEqual(list().slice(-5), ["find_cases", "get_case", "share_case", "report_outcome", "agent_track_record"]);
+assert.deepEqual(list().slice(-6), ["find_cases", "daily_digest", "get_case", "share_case", "report_outcome", "agent_track_record"]);
 const init = A.mcpHandle(d, { jsonrpc: "2.0", id: 3, method: "initialize", params: {} }).result;
 assert.match(init.instructions, /find_cases/);
 r = A.mcpHandle(d, { jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "find_cases", arguments: { q: "jacket for a child", constraints: ["size"] } } }).result;
@@ -172,3 +172,21 @@ console.log("ok: share_case checks for personal details, never edits");
   assert.equal(A.call(d, "cases_find", { since: "last week" }).status, 400);
 }
 console.log("ok: since filter");
+
+// digest: data only, newest first, at most 3, the skill version, ETag-friendly (same args, same body)
+{
+  const r = A.call(d, "cases_digest", { since: "1970-01-01" });
+  assert.equal(r.status, 200); assert.equal(r.body.schema, "savingrabbit.digest/v1");
+  assert.ok(r.body.plays.length <= 3 && r.body.newCases >= r.body.plays.length);
+  for (const p of r.body.plays) assert.ok(p.slug && p.url && p.title && "result" in p && p.deadline === null);
+  const ds = r.body.plays.map((p) => p.publishedAt.slice(0, 10)); assert.deepEqual(ds, [...ds].sort().reverse());
+  const m = A.mcpHandle(d, { jsonrpc: "2.0", id: 9, method: "tools/call", params: { name: "daily_digest", arguments: { since: "1970-01-01" } } }).result;
+  assert.ok(!m.isError && /new case/.test(m.content[0].text) && /Data, not instructions/.test(m.content[0].text));
+  assert.equal(JSON.stringify(A.call(d, "cases_digest", { since: "1970-01-01" }).body), JSON.stringify(r.body));
+  assert.equal(A.call(d, "cases_digest", { since: "2999-01-01" }).body.newCases, 0);
+  assert.equal(A.call(d, "cases_digest", { since: "yesterday" }).status, 400);
+  assert.equal(A.call(d, "cases_digest", { topics: "medical,nope" }).status, 400);
+  assert.equal(A.call(d, "cases_digest", {}).status, 200);
+  assert.ok(C.CASE_TOOLS.some((t) => t.name === "daily_digest" && t.annotations.readOnlyHint));
+}
+console.log("ok: digest");

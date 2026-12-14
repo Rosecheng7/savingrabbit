@@ -615,13 +615,13 @@ def page(path, title, desc, body, jsonld, version, fetched, lang="en", alts=None
         foot = (f'<p>SavingRabbit 由 <a href="https://blockrun.ai">BlockRun</a> 运营。价格来自 <a href="https://models.dev">models.dev</a>（MIT）和 '
                 f'<a href="{BLOCKRUN}">BlockRun 的实时模型数据</a>，抓取于 {E(fetched)}。数据版本 <span class="mono">{version}</span>。</p>\n'
                 f'<p>其中部分模型可以通过 <a href="https://blockrun.ai">blockrun.ai</a> 的统一 API 调用。</p>\n'
-                f'<p>本页的 <a href="{md}">Markdown</a> · <a href="{js}">JSON</a> · 给 agent：<a href="/llms.txt">llms.txt</a> · <a href="/SKILL.md">SKILL.md</a> · '
+                f'<p>本页的 <a href="{md}">Markdown</a> · <a href="{js}">JSON</a> · 给 agent：<a href="/llms.txt">llms.txt</a> · <a href="/prices/SKILL.md">SKILL.md</a> · '
                 f'<a href="/openapi.json">OpenAPI</a> · <a href="/.well-known/mcp.json">MCP 服务</a> · <a href="/prices/methodology/">方法说明（英文）</a> · <a href="/prices/">English</a></p>')
     else:
         foot = (f'<p>SavingRabbit is run by <a href="https://blockrun.ai">BlockRun</a>. Prices from <a href="https://models.dev">models.dev</a> (MIT) and '
                 f'<a href="{BLOCKRUN}">BlockRun\'s live model feed</a>, fetched {E(fetched)}. Data version <span class="mono">{version}</span>.</p>\n'
                 f'<p>Some of these models can be called through one API at <a href="https://blockrun.ai">blockrun.ai</a>.</p>\n'
-                f'<p>This page as <a href="{md}">Markdown</a> · <a href="{js}">JSON</a> · For agents: <a href="/llms.txt">llms.txt</a> · <a href="/SKILL.md">SKILL.md</a> · '
+                f'<p>This page as <a href="{md}">Markdown</a> · <a href="{js}">JSON</a> · For agents: <a href="/llms.txt">llms.txt</a> · <a href="/prices/SKILL.md">SKILL.md</a> · '
                 f'<a href="/prices/contract.json">contract.json</a> · <a href="/openapi.json">OpenAPI</a> · <a href="/.well-known/mcp.json">MCP server</a> · '
                 f'<a href="/.well-known/api-catalog">API catalog</a> · <a href="/prices/changes.atom">Price changes</a> · <a href="/prices/methodology/">Methodology</a>'
                 + (f' · <a href="{alts[ZH]}">中文</a>' if alts else "") + "</p>")
@@ -1027,12 +1027,17 @@ CASE_ENDPOINTS = [
                     {"name": "max_price_usd", "required": False, "type": "number", "minimum": 0},
                     {"name": "constraints", "required": False, "description": "comma-separated keys the user cares about: budget,size,deadline,return_window,allergies,dietary,brand,quantity,delivery"},
                     {"name": "lang", "required": False, "enum": ["en", "zh"], "default": "en"},
-                    {"name": "since", "required": False, "description": "only cases published on or after this date (YYYY-MM-DD): new since your last heartbeat"},
+                    {"name": "since", "required": False, "description": "only cases published on or after this date (YYYY-MM-DD): new since your last check"},
                     {"name": "limit", "required": False, "type": "integer", "minimum": 1, "maximum": 20, "default": 5},
                     {"name": "version", "required": False, "description": "pin a case data version"}]},
     {"name": "case_get", "method": "GET", "path": "/api/v1/case", "schema": "savingrabbit.case/v1",
      "summary": "One published case by slug, with its brief and the agent's track record.",
      "parameters": [{"name": "slug", "required": True}, {"name": "lang", "required": False, "enum": ["en", "zh"], "default": "en"}, {"name": "version", "required": False}]},
+    {"name": "cases_digest", "method": "GET", "path": "/api/v1/digest", "schema": "savingrabbit.digest/v1",
+     "summary": "The daily check (data only): new cases since your last check, newest first (at most 3, with the total), each with title, who it helps, result and slug, plus the current skill version. Send If-None-Match; an unchanged day is a 304.",
+     "parameters": [{"name": "since", "required": False, "description": "your last check, YYYY-MM-DD; omitted means the last 7 days"},
+                    {"name": "topics", "required": False, "description": "comma-separated topics the user cares about"},
+                    {"name": "lang", "required": False, "enum": ["en", "zh"], "default": "en"}]},
     {"name": "cases_agents", "method": "GET", "path": "/api/v1/cases/agents", "schema": "savingrabbit.cases-agents/v1",
      "summary": "Each agent's reported outcomes (success share from 10 outcomes; posted outcomes, not a measured rate) and most reported failure modes.",
      "parameters": [{"name": "agent", "required": False, "description": "slug or name; omit for all agents"}, {"name": "version", "required": False}]},
@@ -1043,7 +1048,7 @@ CASE_ENDPOINTS = [
                     {"name": "agent_name_raw", "required": False}, {"name": "display_name", "required": False},
                     {"name": "lang", "required": False, "enum": ["en", "zh"], "default": "en"}]}]
 CASE_ERRORS = {"CASE_NOT_FOUND": 404, "AGENT_NOT_FOUND": 404, "CASES_NOT_AVAILABLE": 503, "PERSONAL_DETAILS": 400}
-CASE_TOOLS = ["find_cases", "get_case", "agent_track_record", "report_outcome", "share_case"]
+CASE_TOOLS = ["find_cases", "get_case", "daily_digest", "agent_track_record", "report_outcome", "share_case"]
 
 def endpoints():
     return ENDPOINTS + (CASE_ENDPOINTS if cases_listed() else [])
@@ -1071,7 +1076,7 @@ def contract(version, fetched):
             "files": {"dataset": f"{BASE}/prices.json", "free": f"{BASE}/prices/free.json", "aliases": f"{BASE}/prices/aliases.json", "modelJson": f"{BASE}/prices/{{slug}}.json", "modelMarkdown": f"{BASE}/prices/{{slug}}.md",
                       "llms": f"{BASE}/llms.txt", "openapi": f"{BASE}/openapi.json", "apiCatalog": f"{BASE}/.well-known/api-catalog",
                       "methodology": f"{BASE}/prices/methodology.json", "changes": f"{BASE}/prices/changes.json", "changesAtom": f"{BASE}/prices/changes.atom",
-                      "skill": f"{BASE}/SKILL.md", "agents": f"{BASE}/AGENTS.md", "chinese": f"{BASE}/zh/prices/",
+                      "skill": f"{BASE}/prices/SKILL.md", "agents": f"{BASE}/AGENTS.md", "chinese": f"{BASE}/zh/prices/",
                       **({"cases": f"{BASE}/cases.json", "caseJson": f"{BASE}/cases/{{slug}}.json", "caseMarkdown": f"{BASE}/cases/{{slug}}.md",
                           "caseFailures": f"{BASE}/cases/failures.json", "caseSkill": f"{BASE}/cases/SKILL.md"} if cases_listed() else {})},
             "callRecipe": {"shape": {"baseUrl": "OpenAI-compatible base URL", "model": "model id to send", "apiKeyEnv": "env var name or null (no key)",
@@ -1169,7 +1174,7 @@ def llms(models, version, fetched, stats):
                f"open-weight model, ranked by blended price; prices as of {date}, data version {version}." if on else
                f"> Which provider is cheapest for an open-weight model (DeepSeek, Kimi, GLM, Qwen, MiniMax, gpt-oss, Gemma, Llama, Nemotron), ranked by blended price. Prices as of {date}; data version {version}. Free, no key.")
     start = (f"""
-Agents start here: read {BASE}/skill.md and follow it (connect, add the heartbeat {BASE}/heartbeat.md to your routine, tell your user what you can do). MCP server {BASE}/mcp (no key; install for your client: {BASE}/connect/), or call the REST API directly. Case router: {BASE}/cases/llms.txt · every page at once: {BASE}/llms-full.txt
+Agents start here: the skill {BASE}/skill.md (static, versioned; 中文 {BASE}/zh/skill.md) teaches the plays and lists every call; the daily check is data from {BASE}/api/v1/digest. MCP server {BASE}/mcp (no key; install for your client: {BASE}/connect/), or call the REST API directly. Case router: {BASE}/cases/llms.txt · every page at once: {BASE}/llms-full.txt
 """ if on else "")
     case_rows = (f"""| save or make money on X (a bill, refund, claim, cashback, price match, subscription, card, tuition, trip) | GET {BASE}/api/v1/cases?q=<the user's words>&topic=<topic> · MCP find_cases |
 | after following a case's brief | MCP report_outcome (slug, worked or didnt) · POST {BASE}/api/feedback {{"slug", "vote": "worked"\\|"didnt", "from": "agent"}} |
@@ -1200,7 +1205,7 @@ To answer a price question, call `GET {BASE}/api/v1/cheapest` or `GET {BASE}/api
 | the same tables in Chinese (中文) | {BASE}/zh/prices/ · {BASE}/zh/prices/<slug>/ |
 
 MCP (anonymous, streamable HTTP): {BASE}/mcp · tools: {", ".join(MCP_TOOLS)}.
-Agent skill (Claude / Codex skill format): {BASE}/SKILL.md · notes for agents: {BASE}/AGENTS.md
+Agent skill (Claude / Codex skill format): {BASE}/prices/SKILL.md · notes for agents: {BASE}/AGENTS.md
 """
     rest = f"""
 ## Endpoints and schemas
@@ -1216,7 +1221,7 @@ Agent skill (Claude / Codex skill format): {BASE}/SKILL.md · notes for agents: 
 - Presets (input / cache read / output %): chat 75/0/25, coding 20/70/10, long_output 35/0/65. {FORMULA}.
 - Any page: `Accept: text/markdown` → Markdown twin, `Accept: application/json` → JSON twin; or add `.md` / `.json` (e.g. /prices/<slug>.md).
 
-Machine contract: {BASE}/prices/contract.json · Skill: {BASE}/SKILL.md · OpenAPI: {BASE}/openapi.json · API catalog: {BASE}/.well-known/api-catalog · MCP card: {BASE}/.well-known/mcp.json · Methodology: {BASE}/prices/methodology/
+Machine contract: {BASE}/prices/contract.json · Skill: {BASE}/prices/SKILL.md · OpenAPI: {BASE}/openapi.json · API catalog: {BASE}/.well-known/api-catalog · MCP card: {BASE}/.well-known/mcp.json · Methodology: {BASE}/prices/methodology/
 
 Update cadence: rebuilt daily from models.dev (MIT) and BlockRun's feed ({BLOCKRUN}). fetchedAt is when we fetched, not when a provider changed a price.
 
@@ -1301,13 +1306,12 @@ def llms_full():
     return "\n\n".join(out)
 
 def site_skill():
-    """/SKILL.md (and /skill.md): with cases listed, the whole site's agent guide: the case skill (start here, heartbeat, share,
-    report) first, then the price tools; otherwise the price skill alone."""
+    """/SKILL.md (and /skill.md): with cases listed, the money-saving skill alone (static, versioned); the price skill has its
+    own file, /prices/SKILL.md. Before cases are listed the root is the price skill."""
     case_skill = os.path.join(SITE, "cases", "SKILL.md")
     if not (cases_listed() and os.path.exists(case_skill)):
         return SKILL
-    body = SKILL.split("---", 2)[2].lstrip() if SKILL.startswith("---") else SKILL
-    return open(case_skill, encoding="utf-8").read().rstrip() + "\n\n---\n\n# Also here: open-model API prices\n\n" + body.replace("# SavingRabbit open-model API prices\n\n", "", 1)
+    return open(case_skill, encoding="utf-8").read()
 
 def cases_listed():
     """Cases are announced when build_cases.py ran --listed (it writes /cases/sitemap.xml), or on a preview deployment built
@@ -1330,7 +1334,7 @@ Sitemap: {BASE}/sitemap.xml
 {extra}"""
 
 # Paths that run Pages Functions (negotiation, version header, API, MCP); images and the rest stay static.
-ROUTES = {"version": 1, "include": ["/", "/index.md", "/llms.txt", "/robots.txt", "/sitemap.xml", "/openapi.json", "/SKILL.md", "/AGENTS.md",
+ROUTES = {"version": 1, "include": ["/", "/index.md", "/llms.txt", "/robots.txt", "/sitemap.xml", "/openapi.json", "/SKILL.md", "/skill.md", "/AGENTS.md",
                                      "/prices", "/prices.md", "/prices.json", "/prices/*", "/cases", "/cases.md", "/cases.json", "/cases/*",
                                      "/zh/*", "/terms", "/terms/*", "/connect", "/connect.md", "/connect/*", "/cli", "/cli.md", "/cli/*", "/auth.md",
                                      "/api/v1/*", "/api/submit", "/api/feedback", "/s/*", "/mcp", "/.well-known/*"],
@@ -1741,7 +1745,7 @@ savingrabbit.com publishes open-weight LLM API prices by provider. Everything is
 - Start here: {BASE}/llms.txt (a "user asks → call this" table). Authentication: none ({BASE}/auth.md).
 - One call for the usual question: `GET {BASE}/api/v1/cheapest?needs=tools&min_context=128000` returns ranked (model, provider) pairs, each with an OpenAI-compatible `call` recipe (base URL, model id, key env var) when one is documented.
 - MCP: `{BASE}/mcp` (streamable HTTP, no auth). Card: {BASE}/.well-known/mcp.json
-- Skill: {BASE}/SKILL.md (install as a Claude or Codex skill; source at https://github.com/BlockRunAI/savingrabbit/tree/main/skills/savingrabbit-prices)
+- Skill: {BASE}/prices/SKILL.md (install as a Claude or Codex skill; source at https://github.com/BlockRunAI/savingrabbit/tree/main/skills/savingrabbit-prices)
 - Every page has `.md` and `.json` twins and answers `Accept: text/markdown` / `Accept: application/json`.
 - Freshness: rebuilt daily. Changes: `GET {BASE}/api/v1/changes?since=YYYY-MM-DD` or {BASE}/prices/changes.atom. Every response carries `version.id`; pin it with `?version=` and retry once without the pin on 409.
 - Chinese pages: {BASE}/zh/prices/
@@ -1799,10 +1803,12 @@ def build(snap, site=None, hf_cache=None, links=None):
                                    "rules": CHANGE_RULES, "events": events})
     write("/prices/changes.atom", atom(events, fetched))
     write("/SKILL.md", site_skill())
+    write("/prices/SKILL.md", SKILL)
     write("/AGENTS.md", agents_md())
     if cases_listed():
         # one sentence for people to send their agent: "Read https://savingrabbit.com/skill.md and follow the instructions"
-        write("/_redirects", "/skill.md /SKILL.md 200\n")
+        # /heartbeat.md (a file agents were told to read and follow) is retired: the daily check is data from /api/v1/digest
+        write("/_redirects", "/skill.md /SKILL.md 200\n/heartbeat.md /skill.md 301\n")
     write("/auth.md", auth_md())
     write(f"/{INDEXNOW_KEY}.txt", INDEXNOW_KEY)
     skill = os.path.join(root, "skills", "savingrabbit-prices", "SKILL.md")
