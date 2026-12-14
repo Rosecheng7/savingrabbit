@@ -283,6 +283,9 @@ def test():
         print("node not found: skipped test_functions.mjs")
     for d in (site, site2):
         shutil.rmtree(os.path.dirname(d))
+    # the MCP server reports the same version as its card (/.well-known/mcp.json)
+    js = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib", "prices_api.mjs"), encoding="utf-8").read()
+    assert f'const SERVER_VERSION = "{B.SERVER_VERSION}";' in js, "SERVER_VERSION differs between build_prices.py and lib/prices_api.mjs"
     print("ok: blend math, exact joins, BlockRun unpinned, pages complete")
 
 if __name__ == "__main__":
