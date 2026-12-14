@@ -89,7 +89,7 @@ def test():
     dinner = next(x for x in data["cases"] if x["platform"] == "savingrabbit" and x["public_author"])
     anon = next(x for x in data["cases"] if x["platform"] == "savingrabbit" and not x["public_author"])
     dj = json.load(open(os.path.join(out, f"cases/{dinner['slug']}.json")))["case"]
-    assert dj["post"] == {"platform": "savingrabbit", "url": None, "postedAt": dinner["posted_at"], "source": "submission"}
+    assert dj["post"] == {"platform": "savingrabbit", "url": None, "postedAt": dinner["posted_at"], "source": "submission", "timestamp": None, "urlAtTime": None}
     dh = read(out, f"/cases/{dinner['slug']}/index.html")
     assert "<h2>Source</h2>" in dh and "Shared by Sample Submitter" in dh and "Open on" not in dh and "isBasedOn" not in dh
     assert "Submitted anonymously." in read(out, f"/cases/{anon['slug']}/index.html") and "匿名投稿。" in read(out, f"/zh/cases/{anon['slug']}/index.html")
@@ -257,6 +257,12 @@ def test():
     js = read(outp, "/cases/cases.js")
     assert "__STOP__" not in js and '"went"' not in js and '"my"' in js and "帮我" in js
     assert 'list="agent-names"' in read(outp, "/cases/submit/index.html") and '<option value="Claude Duet">' in read(outp, "/cases/submit/index.html")
+    # curated videos: assist type and business context show as tags; the link jumps to the moment, the stored URL keeps only v
+    vid = dict(data["cases"][0], slug="grok-bot-bills-subscriptions-aaaaaaaa", platform="youtube", post_url="https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=5",
+               source_timestamp="01:23", assist_type="advised", context="business", posted_at=None)
+    vc, why = C.normalize(vid)
+    assert why is None and vc["post"]["url"] == "https://www.youtube.com/watch?v=dQw4w9WgXcQ" and C.post_link(vc).endswith("&t=83s")
+    assert "AI advised, person did it" in C.case_card(vc, "en") and "Business" in C.case_card(vc, "en") and "AI 出主意" in C.case_card(vc, "zh")
     assert "data-agent-site-index" in hm and "data-agent-site-index" in read(outp, f"/cases/{hp['slug']}/index.html")   # agents reading only HTML still find llms.txt
     assert os.path.exists(os.path.join(outp, "cli/index.html")) and "savingrabbit.com/cli/" in read(outp, "/cli/index.html")
     assert os.path.exists(os.path.join(outp, "zh/index.html")) and os.path.exists(os.path.join(outp, "cases/img/medical.jpg"))

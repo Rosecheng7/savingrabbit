@@ -146,7 +146,8 @@ T = {
         "process": "What the agent did", "purchase": "What it bought", "result": "How it went",
         "item": "Item", "merchant": "Merchant", "price": "Price", "approx_usd": lambda u: f"about {u}",
         "modes": "What went wrong", "impact": "Money impact", "post": "Original post",
-        "post_on": lambda p, d: f"Posted on {p}" + (f", {d}" if d else ""),
+        "post_on": lambda p, d: f"Posted on {p}" + (f", {d}" if d else ""), "at_time": lambda ts: f"from {ts} in the video",
+        "assist": {"executed": "Agent did it", "advised": "AI advised, person did it"}, "ctx_business": "Business",
         "load": lambda p: f"Show the post from {p}", "load_note": lambda p: f"Loads {p}'s embed, which may set {p} cookies. Nothing from {p} loads until you click.",
         "open": lambda p: f"Open on {p}", "by": "Shared with permission by", "no_author": "Author not named: we show authors only with their permission.",
         "source_h": "Source", "sub_on": lambda d: "Written by the person it happened to, on savingrabbit.com" + (f", {d}" if d else "") + ".",
@@ -310,7 +311,8 @@ T = {
         "process": "agent 做了什么", "purchase": "买了什么", "result": "结果",
         "item": "商品", "merchant": "商家", "price": "价格", "approx_usd": lambda u: f"约 {u}",
         "modes": "出了什么问题", "impact": "金额影响", "post": "原帖",
-        "post_on": lambda p, d: f"发布于 {p}" + (f"，{d}" if d else ""),
+        "post_on": lambda p, d: f"发布于 {p}" + (f"，{d}" if d else ""), "at_time": lambda ts: f"视频 {ts} 处",
+        "assist": {"executed": "agent 代办", "advised": "AI 出主意，人去办"}, "ctx_business": "生意",
         "load": lambda p: f"显示 {p} 原帖", "load_note": lambda p: f"会加载 {p} 的嵌入代码，{p} 可能会设置 cookie。点击之前不会加载任何 {p} 的内容。",
         "open": lambda p: f"在 {p} 打开", "by": "经作者授权展示：", "no_author": "未署名：只有作者授权后我们才展示作者。",
         "source_h": "来源", "sub_on": lambda d: "由当事人在 savingrabbit.com 投稿" + (f"，{d}" if d else "") + "。",
@@ -635,6 +637,7 @@ def normalize(row):
                   "profileUrl": safe_https(a.get("profile_url"))}
 
     budget = cons.get("budget", {}).get("money")
+    ts = row.get("source_timestamp")
     return {
         "slug": slug, "id": row.get("id"),
         "agent": {"slug": agent, "name": text(row.get("agent_name")) or agent, "nameZh": text(row.get("agent_name_zh"))},
@@ -651,8 +654,11 @@ def normalize(row):
         "worthKnowing": {"en": text(row.get("worth_knowing_en")), "zh": text(row.get("worth_knowing_zh"))},
         "worthKnowingInferred": not seen("worth_knowing"),     # narrative: shown when inferred, but marked
         "reportCount": row.get("report_count") if isinstance(row.get("report_count"), int) and row.get("report_count") > 1 else None,
-        "post": {"platform": platform, "url": post_url, "postedAt": row.get("posted_at"), "source": source},
+        "post": {"platform": platform, "url": post_url, "postedAt": row.get("posted_at"), "source": source,
+                 "timestamp": ts if platform == "youtube" and isinstance(ts, str) and re.fullmatch(r"(?:\d{1,2}:)?\d{1,2}:\d{2}", ts) else None},
         "author": author, "approvedAt": row.get("approved_at"),
+        "assist": row.get("assist_type") if row.get("assist_type") in ("executed", "advised") else None,
+        "context": "business" if row.get("context") == "business" else "personal",
     }, None
 
 def normalize_stats(rows):
@@ -869,7 +875,7 @@ def case_card(c, lang):
             + (f'<span class="tag sub">{E(t["community"])}</span>' if c["post"]["source"] == "submission" else "")
             + (f'<span class="tag rep">{E(t["reports"](c["reportCount"]))}</span>' if c["reportCount"] else ""))
     money = money_line(c, lang)
-    when = c["post"]["postedAt"] or c["approvedAt"]
+    when = c["post"]["postedAt"]          # only the post's own date; a video's date is not kept (YouTube API policy)
     facts = []
     if c["purchase"]["item"]:
         facts.append(f'<span{src_lattr(c, lang)}>{E(c["purchase"]["item"])}</span>')
@@ -881,9 +887,10 @@ def case_card(c, lang):
             f'<span class="sep">·</span><a href="{p}/cases/topics/{c["topic"]}/">{E(t["topic"][c["topic"]])}</a>'
             + (f'<span class="sep">·</span><time datetime="{E(date_of(when))}">{E(date_of(when))}</time>' if when else "") + '</p>'
             + f'<h3><a href="{p}/cases/{c["slug"]}/"{lattr(hl, lang)}>{E(head)}</a>{inf(t) if c["needInferred"] and not c["title"]["en"] and not c["title"]["zh"] else ""}</h3>'
-            + (f'<p class="need"{lattr(nl, lang)}>{E(need)}{inf(t) if c["needInferred"] else ""}</p>' if need and need != head else "")
+            + (f'<p class="need"{lattr(nl, lang)}>{E(need)}{inf(t) if c["needInferred"] else ""}</p>' if need and need != head
+               else (f'<p class="need"{lattr(pick(c["process"], lang)[1], lang)}>{E(pick(c["process"], lang)[0])}</p>' if pick(c["process"], lang)[0] else ""))
             + (f'<p class="facts">{" · ".join(facts)}</p>' if facts and not money else "")
-            + f'<p class="foot">{tags}' + (f'<span class="money">{E(money)}</span>' if money else "") + '</p></li>')
+            + f'<p class="foot">{tags}{assist_tags(c, t)}' + (f'<span class="money">{E(money)}</span>' if money else "") + '</p></li>')
 
 def option(v, label):
     return f'<option value="{E(v)}">{E(label)}</option>'
@@ -893,6 +900,23 @@ def option(v, label):
 AGENT_SUGGEST = ["ChatGPT Dots", "ChatGPT", "ChatGPT Agent", "Claude Duet", "Claude", "Claude Cowork", "Claude Code", "Meta Muse",
                  "Grok Bot", "Grok", "Gemini Spark", "Gemini", "Microsoft Scout", "Perplexity Comet", "Alexa+", "Manus", "OpenClaw",
                  "Hermes Agent", "豆包 Doubao", "千问 Qwen", "灵光 Lingguang", "Kimi", "Custom agent"]
+
+def assist_tags(c, t):
+    """'Agent did it' / 'AI advised, person did it', and 'Business' for small-business and freelance uses."""
+    out = ""
+    if c.get("assist"):
+        out += f'<span class="tag assist {c["assist"]}">{E(t["assist"][c["assist"]])}</span>'
+    if c.get("context") == "business":
+        out += f'<span class="tag ctx">{E(t["ctx_business"])}</span>'
+    return out
+
+def post_link(c):
+    """The original post's URL; for a video, at the moment the case starts (&t=), while the stored URL keeps only v."""
+    url, ts = c["post"]["url"], c["post"].get("timestamp")
+    if not (url and ts):
+        return url
+    secs = sum(int(x) * 60 ** i for i, x in enumerate(reversed(ts.split(":"))))
+    return f"{url}&t={secs}s"
 
 def share_cta(lang):
     t, p = T[lang], T[lang]["prefix"]
@@ -992,18 +1016,19 @@ def render_case(S, c, cases, lang):
     plat = plat_name(c, lang)
     title, tl = heading(c, lang)
     money = money_line(c, lang)
-    when = c["post"]["postedAt"] or c["approvedAt"]
+    when = c["post"]["postedAt"]
     meta = (f'<p class="pmeta">{badge(c["agent"], lang)}<a class="agent" href="{p}/cases/agents/{c["agent"]["slug"]}/">{E(an)}</a>'
             f'<span class="sep">·</span><a href="{p}/cases/topics/{c["topic"]}/">{E(t["topic"][c["topic"]])}</a>'
             + (f'<span class="sep">·</span><time datetime="{E(date_of(when))}">{E(date_of(when))}</time>' if when else "") + '</p>')
-    result = ((f'<span class="tag {c["outcome"]}">{E(t["outcome"][c["outcome"]])}</span>' if c["outcome"] != "success" else "")
+    result = ((f'<span class="tag {c["outcome"]}">{E(t["outcome"][c["outcome"]])}</span>' if c["outcome"] != "success" else "") + assist_tags(c, t)
               + (f'<strong class="money">{E(money)}</strong>' if money else ""))
     head = f'<p class="presult">{result}</p>' if result else ""
     details = ([(t["surface"], E(c["surface"]))] if c["surface"] else []) \
         + ([(t["task_l"], E(t["task"][c["taskType"]]))] if c["taskType"] != "other" else []) \
         + ([(t["category"], f'<span{sl}>{E(c["category"])}</span>')] if c["category"] else [])
     sec = []
-    sec.append(f'<section class="situ"><h2>{E(t["need"])}{inf(t) if c["needInferred"] else ""}</h2><p{lattr(nl, lang)}>{E(need)}</p></section>')
+    if need != title:
+        sec.append(f'<section class="situ"><h2>{E(t["need"])}{inf(t) if c["needInferred"] else ""}</h2><p{lattr(nl, lang)}>{E(need)}</p></section>')
     if c["constraints"]:
         rows = [(t["cons"].get(k, k.replace("_", " ").capitalize()),
                  f'<span class="mono">{E(fmt_money(v["money"], lang))}</span>' if "money" in v else f'<span{sl}>{E(v["value"])}</span>')
@@ -1059,8 +1084,9 @@ def render_case(S, c, cases, lang):
     if own:
         sec.append(f'<section class="psource"><h2>{E(t["source_h"])}</h2><p>{E(t["sub_on"](date_of(post["postedAt"])))}</p>{credit}</section>')
     else:
-        sec.append(f'<section class="psource"><h2>{E(t["post"])}</h2><p>{E(t["post_on"](plat, date_of(post["postedAt"])))} · '
-                   f'<a href="{E(post["url"])}" rel="nofollow noopener">{E(t["open"](plat))}</a></p>'
+        sec.append(f'<section class="psource"><h2>{E(t["post"])}</h2><p>{E(t["post_on"](plat, date_of(post["postedAt"]) if post["postedAt"] else ""))}'
+                   + (f' · {E(t["at_time"](post["timestamp"]))}' if post.get("timestamp") else "") + ' · '
+                   f'<a href="{E(post_link(c))}" rel="nofollow noopener">{E(t["open"](plat))}</a></p>'
                    + (f'<p class="dim">{E(t["sub_post"])}</p>' if sub else "") + f'{credit}{embed}</section>')
 
     sec.append(f'<section class="reuse"><div class="rhead"><h2 id="reuse-h">{E(t["reuse"])}</h2>'
@@ -1213,7 +1239,8 @@ def case_json(c):
             "agentQuestions": {"items": c["agentQuestions"], "provenance": "inferred" if c["questionsInferred"] else "observed"},
             "process": {**c["process"], "provenance": "inferred" if c["processInferred"] else "observed"},
             "purchase": c["purchase"], "outcome": c["outcome"], "failureModes": c["failureModes"], "moneyImpact": c["moneyImpact"],
-            "post": c["post"], "author": c["author"], "approvedAt": c["approvedAt"],
+            "post": {**c["post"], "url": c["post"]["url"], "urlAtTime": post_link(c)}, "author": c["author"], "approvedAt": c["approvedAt"],
+            "assistType": c.get("assist"), "context": c.get("context"),
             "topic": c["topic"], "title": c["title"], "reportCount": c["reportCount"],
             "worthKnowing": {**c["worthKnowing"], "provenance": "inferred" if c["worthKnowingInferred"] else "observed"},
             "brief": {"en": brief(c, "en"), "zh": brief(c, "zh")},
@@ -1973,6 +2000,8 @@ ol.xlist li a::before{content:counter(r);width:16px;color:var(--dim);font-size:1
 .xbox.pad{padding:4px 0 10px}.xbox.pad>p,.xbox.pad>.tbl,.xbox.pad>div{margin:4px 16px;font-size:14px}.xbox.pad .tbl table{font-size:13px}.xbox.pad th,.xbox.pad td{padding:4px 6px}
 .x-main nav.topics{gap:6px;margin:8px 0 10px}.x-main nav.topics a{padding:4px 10px;font-size:13px}.note{margin:10px 0}.tbl-more{margin:10px 0;font-size:14px}.tbl-more summary{cursor:pointer;color:var(--accent)}
 .embed iframe.yt{width:100%;max-width:640px;aspect-ratio:16/9;border:0;border-radius:12px}
+.tag.assist{color:var(--accent);border-color:var(--accent);text-transform:none;letter-spacing:0}.tag.assist.advised{color:var(--bronze);border-color:var(--bronze)}
+.tag.ctx{color:var(--dim);border-color:var(--line-2);text-transform:none;letter-spacing:0}
 .fb-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.fbtn{font:inherit;font-size:14px;border:1px solid var(--line-2);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:36px}
 .fbtn:hover:not(:disabled){border-color:var(--accent)}.fbtn[aria-pressed=true]{background:var(--accent);color:var(--paper);border-color:var(--accent)}.fbtn:disabled{cursor:default}.fbtn .n{font-variant-numeric:tabular-nums;color:inherit;opacity:.8}
 .bcard{border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:10px 14px;margin:8px 0 0}.bcard .bhead{font-size:13px;color:var(--dim);margin:0 0 4px}
@@ -2406,7 +2435,7 @@ def render_home(S, cases, agents, lang, total, with_amount, earned, n_earned):
     ts = topic_stats(cases)
     tmap = {r["topic"]: r for r in ts}
     # newest first: people look for a situation like theirs, not the biggest number
-    top = [(c, None) for c in sorted(cases, key=lambda c: (str(c["post"]["postedAt"] or c["approvedAt"] or ""), c["slug"]), reverse=True)[:10]]
+    top = [(c, None) for c in sorted(cases, key=lambda c: (bool(c["post"]["postedAt"]), str(c["post"]["postedAt"] or ""), c["slug"]), reverse=True)[:10]]
     who = [("chatgpt", "chatgpt-dots", "ChatGPT · Dots"), ("claude", "claude-duet", "Claude · Duet"), ("meta-muse", "meta-muse", "Meta Muse"),
            ("any-agent", "grok-bot", t["strip_any"]), ("claude-code", "claude-code", t["strip_code"])]
     strip = (f'<section class="strip" aria-label="{E(t["strip"])}"><span class="strip-h">{E(t["strip"])}</span>'
