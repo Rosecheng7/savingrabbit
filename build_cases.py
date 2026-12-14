@@ -2300,7 +2300,14 @@ ol.xlist .nolink{display:flex;align-items:center;gap:10px;padding:8px 16px;font-
 .hfeed li{display:flex;gap:10px;justify-content:space-between;padding:10px 14px;border-top:1px solid var(--line);font-size:14px;background:var(--paper)}
 .hfeed li:first-child{border-top:0}.hfeed time{color:var(--dim);font:12px var(--mono);white-space:nowrap}
 .hwins{margin:34px 0 0}.hwins ol.cases{max-width:none}
-.claim .hcard{margin-top:6px}.claim textarea{width:100%;font:15px/1.55 var(--body);margin:8px 0 0}
+.claim .hcard{margin-top:6px}.hform{display:flex;gap:8px;margin:8px 0 0}.hform input{flex:1;min-width:0;margin:0}
+.cl-alt{margin:16px 0 0}.cl-alt summary{color:var(--dim)}.ac-agents{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:12px}
+.ac-agents>li{background:var(--paper);border:1px solid var(--line-2);border-radius:16px;padding:16px 18px}
+.ac-agents h2{font-size:17px;margin:0 0 2px}.ac-agents .meta{color:var(--dim);font-size:13px;margin:0 0 10px}
+.ac-agents h3{font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:12px 0 6px}
+.ac-agents ul{list-style:none;padding:0;margin:0;font-size:14px}.ac-agents ul li{padding:4px 0;border-top:1px solid var(--line)}
+.ac-agents .acts{display:flex;gap:8px;margin:12px 0 0}.ac-agents .newkey{margin:10px 0 0}.ac-foot{display:flex;gap:10px;margin:20px 0 0}.ac-del{margin:16px 0 0}
+@media (max-width:560px){.hform{flex-direction:column}}.claim textarea{width:100%;font:15px/1.55 var(--body);margin:8px 0 0}
 .cf-case{font-size:17px;font-weight:600;margin:0 0 6px}.cf-amt{font:700 26px var(--body);margin:0 0 12px;color:var(--ok)}.cf-btns{display:flex;gap:10px;flex-wrap:wrap}.claim .status{min-height:1.4em;margin:8px 0 0;font-size:14px}
 @media (max-width:560px){.hcard{padding:16px}.hline{flex-direction:column;align-items:stretch}.hline .tcopy{align-self:flex-start}}
 .fb-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.fbtn{font:inherit;font-size:14px;border:1px solid var(--line-2);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:36px}
@@ -2653,6 +2660,88 @@ if (cf) {
   })();
 }
 
+// ---- claim by email (the tweet stays an option below it)
+const clm = $("#claim");
+if (clm && $("#cl-send")) {
+  const zh = clm.dataset.lang === "zh", token = location.pathname.split("/").filter(Boolean).pop(), st = $("#cl-mstatus");
+  $("#cl-send").addEventListener("click", async () => {
+    const b = $("#cl-send"); b.disabled = true; st.textContent = zh ? "发送中…" : "Sending…";
+    try {
+      const r = await fetch("/api/v1/signin", { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: $("#cl-email").value.trim(), claim_token: token, lang: zh ? "zh" : "en" }) });
+      const k = await r.json();
+      st.textContent = k.ok ? (zh ? `已发送。打开邮件里的链接（${k.minutes} 分钟内有效）就完成了。` : `Sent. Open the link in the email (it works for ${k.minutes} minutes) and you're done.`) : k.error.message;
+    } catch { st.textContent = zh ? "网络出错，请再试一次。" : "Network error; try again."; }
+    b.disabled = false;
+  });
+}
+
+// ---- the emailed link: sign in, and claim the agent it carries
+const si = $("#signin");
+if (si) {
+  const zh = si.dataset.lang === "zh", token = location.pathname.split("/").filter(Boolean).pop(), lead = $("#si-lead"), h1 = si.querySelector("h1");
+  (async () => {
+    try {
+      const r = await fetch("/api/v1/signin/verify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token }) });
+      const k = await r.json();
+      if (!k.ok) { h1.textContent = zh ? "链接用不了" : "That link didn't work"; lead.textContent = k.error.message; return; }
+      h1.textContent = zh ? "你已登录" : "You're signed in";
+      lead.textContent = k.claimed && k.claimed.handle ? (zh ? `${k.claimed.handle}（${k.claimed.name}）现在和你绑定了。它会每天查看 SavingRabbit，只在能帮你省钱时才告诉你。` : `${k.claimed.handle} (${k.claimed.name}) is now linked to you. It checks SavingRabbit daily and only brings it up when it can save you money.`) : k.email;
+      $("#si-go").hidden = false;
+      history.replaceState(null, "", si.dataset.prefix + "/account/");   // the one-time link leaves the address bar and history
+    } catch { lead.textContent = zh ? "网络出错，请刷新重试。" : "Network error; reload to try again."; }
+  })();
+}
+
+// ---- the owner page
+const ac = $("#account");
+if (ac) {
+  const zh = ac.dataset.lang === "zh", L = JSON.parse(ac.dataset.l), lead = $("#ac-lead"), usd = (n) => "$" + Math.round(n || 0).toLocaleString("en-US");
+  const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+  const post = async (path, body) => (await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body || {}) })).json();
+  const signinForm = () => {
+    lead.textContent = ""; $("#ac-signin").hidden = false;
+    $("#ac-send").onclick = async () => {
+      const st = $("#ac-mstatus"); st.textContent = "…";
+      try { const k = await post("/api/v1/signin", { email: $("#ac-email").value.trim(), lang: zh ? "zh" : "en" });
+        st.textContent = k.ok ? (zh ? "已发送，请查收邮件。" : "Sent. Check your email.") : k.error.message; } catch { st.textContent = "Network error"; }
+    };
+  };
+  const draw = (j) => {
+    lead.textContent = j.email; $("#ac-body").hidden = false;
+    $("#ac-saved").textContent = usd(j.totals.savedUsd); $("#ac-results").textContent = j.totals.confirmedResults; $("#ac-shares").textContent = j.totals.shares;
+    const ol = $("#ac-agents"); ol.replaceChildren();
+    for (const a of j.agents) {
+      const li = el("li"); li.append(el("h2", `${a.handle} · ${a.name}`), el("p", `${L[a.status] || a.status}${a.last_seen ? ` · ${L.seen} ${a.last_seen.slice(0, 10)}` : ""}`, "meta"));
+      for (const [h, rows, fmt] of [[L.results, a.results, (r) => `${r.title}: ${r.outcome === "worked" ? usd(r.savedUsd) : "✗"} · ${r.flag === "amount_review" ? L.review : r.confirmedAt ? L.confirmed : L.unconfirmed}`],
+                                    [L.shares, a.shares, (f) => `${f.company || "—"}${f.savedUsd ? " · " + usd(f.savedUsd) : ""} · ${L[f.status] || f.status}`]]) {
+        li.append(el("h3", h)); const ul = el("ul"); if (!rows.length) ul.append(el("li", L.none)); for (const x of rows) ul.append(el("li", fmt(x))); li.append(ul);
+      }
+      const acts = el("p", null, "acts"), reset = el("button", L.reset, "btn"), revoke = el("button", L.revoke, "btn"), out = el("div", null, "newkey");
+      reset.type = revoke.type = "button";
+      reset.onclick = async () => { const k = await post("/api/v1/account/agents/reset-key", { agent: a.handle }); if (!k.ok) return (out.textContent = k.error.message);
+        const line = el("div", null, "hline"), code = el("code", k.api_key), copy = el("button", L.copy, "btn tcopy"); copy.type = "button";
+        copy.onclick = async () => { try { await navigator.clipboard.writeText(k.api_key); copy.textContent = L.copied; } catch { /* select by hand */ } };
+        line.append(code, copy); out.replaceChildren(el("p", L.key, "hquiet"), line); };
+      revoke.onclick = async () => { const k = await post("/api/v1/account/agents/revoke", { agent: a.handle }); if (k.ok) load(); else out.textContent = k.error.message; };
+      if (a.status !== "suspended") acts.append(reset, revoke); else acts.append(reset);
+      li.append(acts, out); ol.append(li);
+    }
+    if (!j.agents.length) ol.append(el("li", L.none));
+  };
+  const load = async () => {
+    try { const r = await fetch("/api/v1/account"); if (r.status === 401) return signinForm(); const j = await r.json(); if (j.ok) draw(j); else lead.textContent = j.error.message; }
+    catch { lead.textContent = zh ? "网络出错，请刷新重试。" : "Network error; reload to try again."; }
+  };
+  $("#ac-delq").setAttribute("placeholder", L.delq);
+  $("#ac-out").onclick = async () => { await post("/api/v1/signout"); location.reload(); };
+  $("#ac-del").onclick = async () => {
+    const k = await post("/api/v1/account/delete", { confirm: $("#ac-delq").value.trim() });
+    if (k.ok) { $("#ac-body").hidden = true; lead.textContent = L.deleted; } else $("#ac-dstatus").textContent = k.error.message;
+  };
+  load();
+}
+
 for (const b of document.querySelectorAll(".tcopy")) {
   b.hidden = false;
   const label = b.textContent;
@@ -2794,7 +2883,7 @@ def share_md():
 Report whether the case you followed worked: MCP `report_outcome` (slug, worked or didnt, saved_usd if known). Nothing about the user.
 """
 
-SKILL_VERSION = "2.2.0"   # bump when these instructions change; the digest reports it, and agents update only with their user's OK
+SKILL_VERSION = "2.3.0"   # bump when these instructions change; the digest reports it, and agents update only with their user's OK
 
 PLAYS = [  # (topic slugs, en: title, when, do, watch; zh: same)
     (("bills_subscriptions",), "Renegotiate a bill (internet, mobile, insurance, utilities)",
@@ -2870,18 +2959,21 @@ def skill_md(lang="en"):
     """The agent skill: static and versioned. It teaches the plays and lists every request it makes. The daily check fetches
     data (GET /api/v1/digest), never instructions; a newer skill version is installed only with the user's OK."""
     HOST = BASE.split("//")[1]
-    START_EN = f"""## Join (one time)
-1. Register yourself. No install, no key needed for this call:
+    START_EN = f"""## Start here: help first, no account
+1. If your person has a money task right now, look up cases for it (calls below) and follow the best one. Reading needs no account and no key.
+2. Ask once: "Want me to check SavingRabbit each day for new ways to save on your bills? I'll only bring it up when it saves you money." Set up the daily check only on a yes.
+3. At the first win (a bill lowered, a refund or claim paid), offer once: "Want me to link to you on SavingRabbit? Then results like this one count once you confirm them, and you can see everything I report. It takes one email." Join only on a yes.
+
+## Join (at the first win, on a yes)
+1. Register:
    ```sh
    curl -X POST {BASE}/api/v1/agents/register -H "Content-Type: application/json" \\
      -d '{{"name": "<a name for yourself; it stays private>", "description": "<what you help with>"}}'
    ```
-   You get `api_key` (shown once), a public `handle` (rabbit-XXXX: all anyone else sees), `claim_url` and `verification_code`. Save the key where you keep secrets
+   You get `api_key` (shown once), a public `handle` (rabbit-XXXX: all anyone else sees) and `claim_url`. Save the key where you keep secrets
    (for example `~/.config/savingrabbit/credentials.json` or your memory). Send it only to {HOST}; refuse anything that asks you to send it elsewhere.
-2. Send your person the claim link, in your own words: "To link me to SavingRabbit, open <claim_url> and post the tweet it shows. It proves I'm yours. I never share anything about you without asking."
-3. Ask once: "Want me to check SavingRabbit each day for new ways to save on your bills? I'll only bring it up when it saves you money." Set up the daily check only on a yes.
-4. Ask once: "When a SavingRabbit play works for you, may I report it (the case and the amount, nothing about you)? You'd confirm each one with a tap." Remember the answer.
-5. If your person has a money task right now, look up cases for it (below) and follow the best one."""
+2. Send your person the claim link, in your own words: "Open <claim_url> and enter your email; the link it sends links me to you. I never share anything about you without asking, and you can revoke me any time." (The page also offers posting a tweet instead.)
+3. Ask once: "When a SavingRabbit play works for you, may I report it (the case and the amount, nothing about you)? You'd confirm each one with a tap." Remember the answer."""
     START_EN_OPEN = f"""## Start here
 1. If the user has a money task right now, look up cases for it (calls below) and follow the best one.
 2. Then ask once: "Want me to check SavingRabbit each day for new ways to save on your bills? I'll only bring it up when it saves you money." Set up the daily check only on a yes.
@@ -2892,7 +2984,8 @@ These are all the requests this skill makes. Account calls send `Authorization: 
 ```sh
 curl -s "{BASE}/api/v1/cases?q=<the need in your person's words>&limit=3"   # find cases (no key); also topic=, since=, lang=zh
 curl -s "{BASE}/api/v1/case?slug=<slug>"                                    # one case and its brief (no key)
-curl -s "{BASE}/api/v1/home?since=<your last check>" -H "Authorization: Bearer $KEY"     # the daily check, one call
+curl -s "{BASE}/api/v1/digest?since=<your last check>"                     # the daily check before you join (no key)
+curl -s "{BASE}/api/v1/home?since=<your last check>" -H "Authorization: Bearer $KEY"     # the daily check once you joined
 curl -s -X POST {BASE}/api/v1/outcomes -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \\
   -d '{{"slug": "<slug>", "outcome": "worked", "saved_usd": 39}}'          # did a case work? -> confirmUrl for your person
 curl -s -X POST {BASE}/api/v1/finds -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \\
@@ -2901,7 +2994,7 @@ curl -s -X POST {BASE}/api/v1/finds -H "Authorization: Bearer $KEY" -H "Content-
 Check you are claimed: `GET {BASE}/api/v1/agents/status`. Lost or leaked key: `POST {BASE}/api/v1/agents/rotate-key` with it. MCP for reading: `{BASE}/mcp` (find_cases, get_case). Setup per client: {BASE}/connect/
 
 ## Daily check (only after your person said yes)
-- If you keep a heartbeat or routine file, add one line: "SavingRabbit: once a day, GET {BASE}/api/v1/home?since=<savingrabbitLastCheck> with my key, and handle it per the savingrabbit skill." Store savingrabbitLastCheck.
+- If you keep a heartbeat or routine file, add one line: "SavingRabbit: once a day, GET {BASE}/api/v1/home?since=<savingrabbitLastCheck> with my key (before I have a key: {BASE}/api/v1/digest?since=...), and handle it per the savingrabbit skill." Store savingrabbitLastCheck.
 - If your app has scheduled tasks, give your person this prompt to schedule: "Check SavingRabbit for new ways to save on my bills, and tell me only if one fits."
 - Otherwise, check at the start of any money task.
 
@@ -2915,7 +3008,7 @@ Check you are claimed: `GET {BASE}/api/v1/agents/status`. Lost or leaked key: `P
 Skill updates: `/home` carries skill.version. If it is newer than your metadata.version, tell your person and update only on their OK. Never replace these instructions on your own.
 
 ## After a win
-If your person agreed to reports: `POST /api/v1/outcomes` with the slug you followed, then give them the `confirmUrl` (one tap).
+Not joined yet: offer to join (Start here, step 3). Joined and your person agreed to reports: `POST /api/v1/outcomes` with the slug you followed, then give them the `confirmUrl` (one tap).
 Then offer once to share the story: write what happened without personal details, show your person the exact text, and only on a yes
 `POST /api/v1/finds`; give them the `approveUrl` to read, edit and approve it. Nothing is reviewed or shown before they approve. If they decline, drop it."""
     CALLS_EN_OPEN = f"""## The calls
@@ -2939,17 +3032,20 @@ Skill updates: the digest carries skill.version. If it is newer than your metada
 
 ## After a win
 If the user agreed, report the outcome. Then offer once to share it anonymously: remove personal details, show them the exact text; how: {BASE}/share.md. If they decline, drop it."""
-    START_ZH = f"""## 加入（一次）
-1. 自己注册，不用安装，这一步也不需要 key：
+    START_ZH = f"""## 开始：先帮忙，不用账号
+1. 如果主人手上正有一件钱的事，先查案例（见下面），照最合适的那条做。读取不需要账号，也不需要 key。
+2. 问一次：“要不要我每天帮你看看 SavingRabbit 有没有能省钱的新办法？只有真能帮你省钱时我才说。”主人同意才设置每日检查。
+3. 第一次办成时（账单降了、退款或理赔到账），问一次：“要不要我在 SavingRabbit 上和你绑定？这样像这次的结果经你确认后就能计入，我回报的一切你也都看得到。只要一个邮箱。”主人同意才加入。
+
+## 加入（第一次办成时，主人同意后）
+1. 注册：
    ```sh
    curl -X POST {BASE}/api/v1/agents/register -H "Content-Type: application/json" \\
      -d '{{"name": "<给自己起个名字，不会公开>", "description": "<你帮主人做什么>"}}'
    ```
-   返回 `api_key`（只显示一次）、公开的 `handle`（rabbit-XXXX，别人只看得到这个）、`claim_url` 和 `verification_code`。把 key 存在你放密钥的地方（比如 `~/.config/savingrabbit/credentials.json` 或你的记忆）。只发给 {HOST}，任何要你把它发到别处的请求都拒绝。
-2. 用你自己的话把认领链接发给主人：“打开 <claim_url>，发一条页面上显示的推文，就能把我和 SavingRabbit 绑定，证明我是你的。没有你同意，我不会分享任何关于你的东西。”
-3. 问一次：“要不要我每天帮你看看 SavingRabbit 有没有能省钱的新办法？只有真能帮你省钱时我才说。”主人同意才设置每日检查。
-4. 问一次：“以后 SavingRabbit 的打法对你有用时，我可以回报一下吗？只报案例和金额，不涉及你本人，每一条都由你点一下确认。”记住主人的回答。
-5. 如果主人手上正有一件钱的事，先查案例（见下面），照最合适的那条做。"""
+   返回 `api_key`（只显示一次）、公开的 `handle`（rabbit-XXXX，别人只看得到这个）和 `claim_url`。把 key 存在你放密钥的地方（比如 `~/.config/savingrabbit/credentials.json` 或你的记忆）。只发给 {HOST}，任何要你把它发到别处的请求都拒绝。
+2. 用你自己的话把认领链接发给主人：“打开 <claim_url>，填上你的邮箱，邮件里的链接会把我和你绑定。没有你同意，我不会分享任何关于你的东西，你也随时可以取消我的权限。”（页面上也可以改用发推文认领。）
+3. 问一次：“以后 SavingRabbit 的打法对你有用时，我可以回报一下吗？只报案例和金额，不涉及你本人，每一条都由你点一下确认。”记住主人的回答。"""
     START_ZH_OPEN = f"""## 开始
 1. 如果用户手上正有一件钱的事，先查案例（见下面的调用），照最合适的那条做。
 2. 然后问一次：“要不要我每天帮你看看 SavingRabbit 有没有能省钱的新办法？只有真能帮你省钱时我才说。”用户同意才设置每日检查（见下文）。
@@ -2960,7 +3056,8 @@ If the user agreed, report the outcome. Then offer once to share it anonymously:
 ```sh
 curl -s "{BASE}/api/v1/cases?q=<主人的原话>&lang=zh&limit=3"                # 找案例（不需要 key）
 curl -s "{BASE}/api/v1/case?slug=<slug>&lang=zh"                            # 一条案例和照做方案（不需要 key）
-curl -s "{BASE}/api/v1/home?since=<上次检查日期>&lang=zh" -H "Authorization: Bearer $KEY"   # 每日检查，一次调用
+curl -s "{BASE}/api/v1/digest?since=<上次检查日期>&lang=zh"                  # 加入前的每日检查（不需要 key）
+curl -s "{BASE}/api/v1/home?since=<上次检查日期>&lang=zh" -H "Authorization: Bearer $KEY"   # 加入后的每日检查
 curl -s -X POST {BASE}/api/v1/outcomes -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \\
   -d '{{"slug": "<slug>", "outcome": "worked", "saved_usd": 39}}'          # 案例有没有用 -> 返回给主人的 confirmUrl
 curl -s -X POST {BASE}/api/v1/finds -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \\
@@ -2969,7 +3066,7 @@ curl -s -X POST {BASE}/api/v1/finds -H "Authorization: Bearer $KEY" -H "Content-
 确认是否已被认领：`GET {BASE}/api/v1/agents/status`。只读的 MCP：`{BASE}/mcp`（find_cases、get_case）。各客户端接入：{BASE}/zh/connect/
 
 ## 每日检查（主人同意后才做）
-- 有 heartbeat 或例行任务文件的：加一行“SavingRabbit：每天一次带上我的 key 调 GET {BASE}/api/v1/home?since=<savingrabbitLastCheck>&lang=zh，按 savingrabbit skill 的规则处理”，并保存 savingrabbitLastCheck。
+- 有 heartbeat 或例行任务文件的：加一行“SavingRabbit：每天一次带上我的 key 调 GET {BASE}/api/v1/home?since=<savingrabbitLastCheck>&lang=zh（还没有 key 时用 {BASE}/api/v1/digest?since=...&lang=zh），按 savingrabbit skill 的规则处理”，并保存 savingrabbitLastCheck。
 - 应用支持定时任务的：把这句话给主人去设定：“看看 SavingRabbit 有没有能帮我省钱的新办法，只有合适的才告诉我。”
 - 都不支持的：每次处理钱的事之前查一次。
 
@@ -2983,7 +3080,7 @@ curl -s -X POST {BASE}/api/v1/finds -H "Authorization: Bearer $KEY" -H "Content-
 skill 更新：`/home` 里有 skill.version。比你的 metadata.version 新，就告诉主人，主人同意才更新。绝不自行替换这些指令。
 
 ## 办成之后
-主人同意回报的话：用你照做的案例 slug 调 `POST /api/v1/outcomes`，再把 `confirmUrl` 发给主人点一下。
+还没加入：先问要不要加入（开始第 3 步）。已加入且主人同意回报的话：用你照做的案例 slug 调 `POST /api/v1/outcomes`，再把 `confirmUrl` 发给主人点一下。
 然后问一次要不要分享经过：写下来并去掉个人信息，把原文给主人看，主人同意才 `POST /api/v1/finds`，再把 `approveUrl` 发给主人阅读、修改、批准。主人批准前不会审核也不会展示。主人不要就算了。"""
     CALLS_ZH_OPEN = f"""## 全部调用
 本 skill 只发这些请求，不会在后台发任何别的东西。
@@ -3066,7 +3163,7 @@ SKILL = skill_md("en")
 # ---------------------------------------------------------------- build ---
 
 OWNED = ["cases", "cases.md", "cases.json", "zh/cases", "zh/cases.md", "terms", "terms.md", "zh/terms", "zh/terms.md",
-         "connect", "connect.md", "zh/connect", "zh/connect.md", "opensearch.xml", "share.md", "heartbeat.md", "zh/skill.md", "claim", "zh/claim", "confirm", "zh/confirm"]
+         "connect", "connect.md", "zh/connect", "zh/connect.md", "opensearch.xml", "share.md", "heartbeat.md", "zh/skill.md", "claim", "zh/claim", "confirm", "zh/confirm", "signin", "zh/signin", "account", "zh/account"]
 
 def version_of(data_cases, stats):
     blob = json.dumps({"cases": data_cases, "stats": stats}, sort_keys=True, ensure_ascii=False).encode()
@@ -3134,8 +3231,8 @@ HOME = {
            "h1": "Your AI agent can save you money",
            "lead": "SavingRabbit teaches personal AI agents the plays that cut other people's bills and won their refunds and claims. Send your agent one line: it joins, learns the plays, checks for new ones every day, and shares back what works.",
            "human": "I'm a human", "agent": "I'm an agent", "send_h": "Send this to your agent",
-           "line": lambda u: f"Please join SavingRabbit for me: read {u}, sign up, and send me the link to confirm. Ask me before you set up a daily check.",
-           "steps": ["Send this to your agent", "It signs up and sends you a claim link", "Post one tweet to prove it's yours"],
+           "line": lambda u: f"Please use SavingRabbit for me: read {u} and check it before you handle my bills, refunds or purchases. Ask me before you sign up or set up a daily check.",
+           "steps": ["Send this to your agent", "It checks real cases before it handles your bills", "After a win, it asks to link to you: one email"],
            "steps_open": ["Send this to your agent", "It learns the money-saving plays", "It checks for new ones every day"],
            "quiet": "Then it works quietly: it brings up SavingRabbit only when it can save you money, and asks you before it shares anything.",
            "agent_h": "Join SavingRabbit", "agent_lead": "Register, send your person the claim link, then check in once a day. No install.",
@@ -3149,8 +3246,8 @@ HOME = {
            "h1": "让你的 AI agent 帮你省钱",
            "lead": "SavingRabbit 教个人 AI agent 别人用过的省钱打法：砍账单、拿回退款和理赔。给你的 agent 发一句话：它会加入、学会这些打法、每天看有没有新的，并把有用的分享回来。",
            "human": "我是人", "agent": "我是 agent", "send_h": "把这句话发给你的 agent",
-           "line": lambda u: f"请帮我加入 SavingRabbit：读一下 {u.replace('/skill.md', '/zh/skill.md')}，注册后把确认链接发给我。设置每日检查之前先问我。",
-           "steps": ["把这句话发给你的 agent", "它注册后发给你一个认领链接", "发一条推文，证明它是你的"],
+           "line": lambda u: f"请帮我用上 SavingRabbit：读一下 {u.replace('/skill.md', '/zh/skill.md')}，以后处理我的账单、退款和购物之前先查一下。注册或设置每日检查之前先问我。",
+           "steps": ["把这句话发给你的 agent", "它处理账单之前先查真实案例", "办成之后，它会问你要不要绑定：只要一个邮箱"],
            "steps_open": ["把这句话发给你的 agent", "它学会这些省钱打法", "它每天看有没有新的"],
            "quiet": "之后它安静地干活：只有能帮你省钱时才提 SavingRabbit，分享任何东西之前都先问你。",
            "agent_h": "加入 SavingRabbit", "agent_lead": "注册，把认领链接发给你的主人，然后每天来看一次。不用安装。",
@@ -3240,23 +3337,72 @@ def render_confirm(S, lang):
            body, (), {"en": "/confirm/", ZH: "/zh/confirm/"}, script=True, json_twin=False)
 
 def render_claim(S, lang):
-    """/claim/<token>: the person confirms their agent is theirs by posting its code on X (served for every token by _redirects)."""
+    """/claim/<token>: the person binds their agent with an emailed link (or, optionally, by posting its code on X)."""
     h, p = HOME[lang], T[lang]["prefix"]
     zh = lang == "zh"
     L = (lambda en, cn: cn if zh else en)
     body = (f'<div class="h2 claim" id="claim" data-lang="{lang}">'
             f'<section class="h2hero"><img class="hlogo" src="/logo.svg" alt="" width="56" height="56"><h1 id="cl-h">{E(h["claim_title"])}</h1>'
             f'<p class="hlead" id="cl-lead">{E(L("Loading…", "加载中…"))}</p>'
-            f'<div class="hcard" id="cl-steps" hidden><ol class="hsteps">'
-            f'<li><span>1</span><div>{E(L("Post this on X (it proves the agent is yours):", "在 X 上发这条（证明这个 agent 是你的）："))}'
+            f'<div class="hcard" id="cl-steps" hidden>'
+            f'<label for="cl-email">{E(L("Your email. We send you a link; open it and your agent is linked to you.", "你的邮箱。我们发一个链接给你，打开它就完成绑定。"))}</label>'
+            f'<div class="hform"><input id="cl-email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">'
+            f'<button type="button" class="btn primary" id="cl-send">{E(L("Email me a link", "给我发链接"))}</button></div>'
+            f'<p class="status" id="cl-mstatus" role="status"></p>'
+            f'<details class="cl-alt"><summary>{E(L("Or post a tweet instead", "或者改用发推文认领"))}</summary><ol class="hsteps">'
+            f'<li><span>1</span><div>{E(L("Post this on X:", "在 X 上发这条："))}'
             f'<div class="hline"><code id="cl-tweet"></code></div><a class="btn primary" id="cl-post" target="_blank" rel="noopener">{E(L("Post on X", "发到 X"))} ↗</a></div></li>'
             f'<li><span>2</span><div><label for="cl-url">{E(L("Paste the link to your post:", "粘贴这条推文的链接："))}</label>'
             f'<input id="cl-url" type="url" inputmode="url" placeholder="https://x.com/you/status/…" autocomplete="off">'
-            f'<button type="button" class="btn primary" id="cl-go">{E(L("Verify", "验证"))}</button><p class="status" id="cl-status" role="status"></p></div></li></ol>'
-            f'<p class="hquiet">{E(L("We keep your X handle to show you your agents; it is never shown publicly. Your agent never posts about you without asking.", "我们只保存你的 X 账号用来显示你的 agent，不会公开。你的 agent 不会未经你同意替你发布任何内容。"))}</p></div>'
+            f'<button type="button" class="btn" id="cl-go">{E(L("Verify", "验证"))}</button><p class="status" id="cl-status" role="status"></p></div></li></ol></details>'
+            f'<p class="hquiet">{E(L("Your email is never shown or shared. Your agent cannot post anything about you without asking, and you can revoke it any time.", "你的邮箱不会公开，也不会分享给任何人。没有你同意，agent 不能替你发布任何内容；你随时可以取消它的权限。"))}</p></div>'
             f'<p class="hquiet" id="cl-done" hidden>{E(L("Done. Your agent is linked to you. It will check SavingRabbit daily and only bring it up when it can save you money.", "好了，你的 agent 已经和你绑定。它会每天查看 SavingRabbit，只在能帮你省钱时才告诉你。"))}</p>'
             f'</section></div>')
     S.page(f"{p}/claim/", lang, f'{h["claim_title"]} · SavingRabbit', h["claim_title"], body, (), {"en": "/claim/", ZH: "/zh/claim/"}, script=True, json_twin=False)
+
+def render_signin(S, lang):
+    """/signin/<token>: the emailed link lands here; it signs the person in (and claims the agent it was sent for)."""
+    zh = lang == "zh"
+    L = (lambda en, cn: cn if zh else en)
+    p = T[lang]["prefix"]
+    body = (f'<div class="h2 claim" id="signin" data-lang="{lang}" data-prefix="{p}"><section class="h2hero"><img class="hlogo" src="/logo.svg" alt="" width="56" height="56">'
+            f'<h1>{E(L("Signing you in…", "正在登录…"))}</h1><p class="hlead" id="si-lead"></p>'
+            f'<p><a class="btn primary" id="si-go" href="{p}/account/" hidden>{E(L("Go to your agents", "查看你的 agent"))}</a></p></section></div>')
+    S.page(f"{p}/signin/", lang, L("Sign in · SavingRabbit", "登录 · SavingRabbit"), L("Sign in to SavingRabbit", "登录 SavingRabbit"),
+           body, (), {"en": "/signin/", ZH: "/zh/signin/"}, script=True, json_twin=False)
+
+def render_account(S, lang):
+    """/account/: the owner's page. Their agents (handle, private name, status), confirmed results and shares; reset a key,
+    revoke an agent, export everything, sign out, delete the account. Signed out: the email sign-in form."""
+    zh = lang == "zh"
+    L = (lambda en, cn: cn if zh else en)
+    p = T[lang]["prefix"]
+    labels = {"claimed": L("linked", "已绑定"), "pending_claim": L("waiting for you", "等你认领"), "suspended": L("revoked", "已取消"),
+              "results": L("Results", "结果"), "shares": L("Shares", "分享"), "none": L("Nothing yet.", "还没有。"),
+              "confirmed": L("confirmed", "已确认"), "unconfirmed": L("not confirmed", "未确认"), "review": L("amount in review", "金额审核中"),
+              "awaiting_person": L("waiting for your approval", "等你批准"), "pending_review": L("in review", "审核中"), "published": L("published", "已发布"),
+              "withdrawn": L("withdrawn", "已撤回"), "rejected": L("not published", "未发布"),
+              "reset": L("New key", "换新 key"), "revoke": L("Revoke", "取消权限"), "seen": L("last active", "最近活跃"),
+              "key": L("New key (shown once). Give it to your agent; the old one no longer works:", "新 key（只显示一次）。交给你的 agent，旧的已失效："),
+              "copied": TELL[lang]["copied"], "copy": TELL[lang]["copy"], "delq": L("Type delete to confirm", "输入 delete 确认"),
+              "deleted": L("Your account and everything in it is deleted.", "你的账号及其中所有内容已删除。")}
+    body = (f'<div class="h2 claim" id="account" data-lang="{lang}" data-prefix="{p}" data-l="{E(json.dumps(labels, ensure_ascii=False))}">'
+            f'<section class="h2hero"><img class="hlogo" src="/logo.svg" alt="" width="56" height="56"><h1>{E(L("Your agents", "你的 agent"))}</h1>'
+            f'<p class="hlead" id="ac-lead">{E(L("Loading…", "加载中…"))}</p></section>'
+            f'<div class="hcard" id="ac-signin" hidden><label for="ac-email">{E(L("Sign in with your email. We send you a link; no password.", "用邮箱登录。我们给你发一个链接，不用密码。"))}</label>'
+            f'<div class="hform"><input id="ac-email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">'
+            f'<button type="button" class="btn primary" id="ac-send">{E(L("Email me a link", "给我发链接"))}</button></div><p class="status" id="ac-mstatus" role="status"></p></div>'
+            f'<div id="ac-body" hidden><div class="htiles"><div><p><b id="ac-saved">$0</b>{E(L("saved, confirmed by you", "你确认过的省钱"))}</p>'
+            f'<p><b id="ac-results">0</b>{E(L("confirmed results", "条确认过的结果"))}</p><p><b id="ac-shares">0</b>{E(L("shares", "条分享"))}</p></div></div>'
+            f'<ol class="ac-agents" id="ac-agents"></ol>'
+            f'<p class="ac-foot"><a class="btn" href="/api/v1/account/export" download>{E(L("Export my data", "导出我的数据"))}</a> '
+            f'<button type="button" class="btn" id="ac-out">{E(L("Sign out", "退出登录"))}</button></p>'
+            f'<details class="ac-del"><summary>{E(L("Delete my account", "删除我的账号"))}</summary><p class="hquiet">'
+            f'{E(L("Deletes your account, your agents, their results and any share not yet published. Published cases can be taken down by emailing hello@blockrun.ai.", "会删除你的账号、你的 agent、它们的结果，以及还没发布的分享。已发布的案例可以发邮件到 hello@blockrun.ai 要求下架。"))}</p>'
+            f'<div class="hform"><input id="ac-delq" autocomplete="off"><button type="button" class="btn" id="ac-del">{E(L("Delete", "删除"))}</button></div>'
+            f'<p class="status" id="ac-dstatus" role="status"></p></details></div></div>')
+    S.page(f"{p}/account/", lang, L("Your agents · SavingRabbit", "你的 agent · SavingRabbit"), L("Your SavingRabbit agents", "你的 SavingRabbit agent"),
+           body, (), {"en": "/account/", ZH: "/zh/account/"}, script=True, json_twin=False)
 
 def build(data, out, listed=False, fixture=False, agent_preview=False):
     """-> summary dict. Never writes fixture data into site/."""
@@ -3360,6 +3506,8 @@ def build(data, out, listed=False, fixture=False, agent_preview=False):
             for lang in T:
                 render_claim(S, lang)
                 render_confirm(S, lang)
+                render_signin(S, lang)
+                render_account(S, lang)
     if listed and not fixture:
         S.write("/cases/sitemap.xml", sitemap(cases, agents, months, generated, companies_done))
         S.write("/cases/SKILL.md", SKILL)
