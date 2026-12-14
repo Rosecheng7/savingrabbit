@@ -14,7 +14,8 @@ To answer a price question, call `GET https://savingrabbit.com/api/v1/cheapest` 
 |---|---|
 | save or make money on X (a bill, refund, claim, cashback, price match, subscription, card, tuition, trip) | GET https://savingrabbit.com/api/v1/cases?q=<the user's words>&topic=<topic> · MCP find_cases |
 | after following a case's brief | MCP report_outcome (slug, worked or didnt) · POST https://savingrabbit.com/api/feedback {"slug", "vote": "worked"\|"didnt", "from": "agent"} |
-| right after a win for the user (bill lowered, refund, claim paid) | ask once, in the same conversation, whether to share it anonymously (wording: https://savingrabbit.com/cases/SKILL.md); if yes MCP share_case → the redacted draft to show them and a link they submit |
+| right after a win for the user (bill lowered, refund, claim paid) | ask once, in the same conversation, whether to share it anonymously; how to write it up and hand it off: https://savingrabbit.com/share.md · MCP share_case → the draft to show them and a link they submit (short https://savingrabbit.com/s/<code> when available) |
+| can the user submit now? are short links on? | GET https://savingrabbit.com/api/v1/status |
 | cheapest model that can do X (tools, vision, reasoning, long context, under a budget) | GET https://savingrabbit.com/api/v1/cheapest?needs=tools,vision&min_context=128000&max_blended=1&preset=chat |
 | cheapest provider for <model> | GET https://savingrabbit.com/api/v1/prices?model=<name>&preset=chat |
 | free <model> API / free open-model APIs | GET https://savingrabbit.com/api/v1/prices?model=<name>&free=true · page https://savingrabbit.com/prices/free/ |
