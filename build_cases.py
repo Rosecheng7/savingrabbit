@@ -57,8 +57,12 @@ TOKEN_ENV = "SAVINGRABBIT_GCS_TOKEN"
 FETCH_TRIES, FETCH_WAIT = 3, 20            # mixed snapshot ids = export mid-copy into latest/: wait and refetch
 
 SCHEMAS = {"dataset": "savingrabbit.cases/v1", "case": "savingrabbit.case/v1", "agents": "savingrabbit.cases-agents/v1",
-           "agent": "savingrabbit.cases-agent/v1", "failures": "savingrabbit.cases-failures/v1"}
+           "agent": "savingrabbit.cases-agent/v1", "failures": "savingrabbit.cases-failures/v1", "topic": "savingrabbit.cases-topic/v1"}
 TASKS = ["shopping", "food_delivery", "travel", "tickets", "subscription", "other"]
+# Main classification: what the agent did for the person's money (DeepSeek classifies each case into one).
+TOPICS = ["earn_money", "medical", "insurance", "tuition", "travel", "cashback", "price_match", "credit_card", "bills_subscriptions", "other"]
+GAINS = ["saved", "earned", "refunded", "recovered", "avoided"]      # money_impact keys that count as money back or in
+LOSSES = ["overspend", "unauthorized_charge"]
 OUTCOMES = ["success", "partial"]          # failure cases never get a page
 MODES = ["wrong_item", "overspend", "price_hallucination", "unauthorized_action", "blocked", "loop_or_abandon",
          "bad_merchant", "fulfillment_issue", "refund_pain", "privacy_concern"]
@@ -68,6 +72,7 @@ K_MIN = 3                                  # the view drops cells under this; we
 MIN_SHARE_N = 10                           # a reported success share is shown only from this many reported outcomes
 PLATFORMS = {"x": ("X", ("x.com", "twitter.com")), "tiktok": ("TikTok", ("tiktok.com",)),
              "xhs": ("小红书 Xiaohongshu", ("xiaohongshu.com", "xhslink.com")), "reddit": ("Reddit", ("reddit.com",))}
+WEB_PLATFORM = "web"                        # a news article or blog post: any https host, shown by its domain
 SITE_PLATFORM = "savingrabbit"             # a story written on our own form: no original post, post_url is null
 SOURCES = ("social", "submission")
 EMBED = {"x", "tiktok"}                    # official embeds, loaded on click; xhs and reddit get a link
@@ -98,12 +103,33 @@ T = {
         "cons": {"budget": "Budget", "size": "Size", "deadline": "Deadline", "return_window": "Return window",
                  "allergies": "Allergies", "dietary": "Dietary", "brand": "Brand", "quantity": "Quantity", "delivery": "Delivery", "other": "Other"},
         "band": {"lt25": "Under $25", "25-100": "$25–100", "100-500": "$100–500", "500plus": "$500 and up", "": "No budget stated"},
-        "money_impact": {"overspend": "Overspent", "unauthorized_charge": "Charged without approval", "refunded": "Refunded"},
+        "money_impact": {"overspend": "Overspent", "unauthorized_charge": "Charged without approval", "refunded": "Refunded",
+                         "saved": "Saved", "earned": "Earned", "recovered": "Recovered", "avoided": "Avoided"},
+        "per": {"one-time": "", "per month": "/mo", "per year": "/yr"},
+        "topic": {"earn_money": "Make money", "medical": "Medical bills", "insurance": "Insurance", "tuition": "Tuition & school",
+                  "travel": "Travel", "cashback": "Cashback & rewards", "price_match": "Price match & price drops", "credit_card": "Credit cards",
+                  "bills_subscriptions": "Bills & subscriptions", "other": "Other"},
+        "topic_desc": {"earn_money": "Selling things, side income, unclaimed money and other money coming in.",
+                       "medical": "Hospital, dental and vet bills checked, disputed and cut.",
+                       "insurance": "Cheaper policies, and claims filed or won.",
+                       "tuition": "Scholarships, financial aid, student loans and school costs.",
+                       "travel": "Cheaper flights and hotels, and compensation for delays and cancellations.",
+                       "cashback": "Cashback, rebates, coupons and rewards turned into money.",
+                       "price_match": "Prices compared, price drops refunded, buying at the right price.",
+                       "credit_card": "Rewards, disputed charges, fees and card benefits.",
+                       "bills_subscriptions": "Bills negotiated down and forgotten subscriptions cancelled and refunded.",
+                       "other": "Other ways agents saved or made people money."},
+        "topics": "Categories", "f_topic": "Category", "join": ", ", "topic_title": lambda x: f"AI agents for {x.lower()}: real cases | SavingRabbit",
+        "topic_h1": lambda x: f"{x}: what AI agents did", "topic_lead": lambda n, d: f"{d} {n} real cases.",
+        "topic_agents": "Agents in these cases", "money_back": "Money", "worth": "Worth knowing",
+        "share_cta": "Saved or made money with an AI agent? Share what happened", "community": "Shared by a reader",
+        "reports": lambda n: f"{n} reports",
+        "seed_preview": "Preview: real cases from public posts, summarised by us and not yet through final review.",
         "inferred": "inferred", "inferred_title": "Not stated in the post; reconstructed from context.",
-        "idx_title": "Personal AI agent purchase cases: what agents bought and how it went | SavingRabbit",
-        "idx_h1": "What personal AI agents bought, and how it went",
-        "idx_desc": lambda n: f"{n} real cases of AI agents shopping, ordering food and booking travel for people: the request, the constraints, what the agent did, what it paid.",
-        "idx_lead": lambda n, a: f"{n} cases from public posts and from people who sent us their story, across {a} agents. Each one is a summary we wrote: what the person asked for, the limits they set, what the agent did, what it bought and for how much, and whether it worked.",
+        "idx_title": "How AI agents save and make people money: real cases | SavingRabbit",
+        "idx_h1": "How people's AI agents saved or made them money",
+        "idx_desc": lambda n: f"{n} real cases of personal AI agents like Grok, Meta Muse and ChatGPT Agent cutting bills, winning refunds, finding cashback and making money.",
+        "idx_lead": lambda n, a: f"{n} real cases across {a} agents: medical bills cut, insurance claims won, flight compensation, cashback, price-match refunds, cheaper bills, money made. Each is a summary we wrote, with what the agent did, how much it saved or made, and what to watch for.",
         "idx_box": ('We do not copy posts: a case from a public post links to the original. Fields marked <span class="tag inf">inferred</span> are our reading of the post, not '
                     'something it states; prices, merchants and constraints appear only when the post shows them. Cases where the agent failed are not listed one by one; '
                     'they are counted in the <a href="{p}/cases/failures/">failure report</a>.'),
@@ -201,12 +227,32 @@ T = {
         "cons": {"budget": "预算", "size": "尺码", "deadline": "截止时间", "return_window": "退货期", "allergies": "过敏",
                  "dietary": "饮食要求", "brand": "品牌", "quantity": "数量", "delivery": "配送", "other": "其他"},
         "band": {"lt25": "$25 以下", "25-100": "$25–100", "100-500": "$100–500", "500plus": "$500 以上", "": "未说明预算"},
-        "money_impact": {"overspend": "多花了", "unauthorized_charge": "未经确认被扣款", "refunded": "已退款"},
+        "money_impact": {"overspend": "多花了", "unauthorized_charge": "未经确认被扣款", "refunded": "退回",
+                         "saved": "省了", "earned": "赚了", "recovered": "追回", "avoided": "避免损失"},
+        "per": {"one-time": "", "per month": "/月", "per year": "/年"},
+        "topic": {"earn_money": "赚钱", "medical": "医疗账单", "insurance": "保险", "tuition": "学费与教育", "travel": "出行",
+                  "cashback": "返现与奖励", "price_match": "比价与价保", "credit_card": "信用卡", "bills_subscriptions": "账单与订阅", "other": "其他"},
+        "topic_desc": {"earn_money": "卖东西、副业收入、找回无人认领的钱等进账。",
+                       "medical": "医院、牙科、宠物医疗账单的核查、申诉和砍价。",
+                       "insurance": "找到更便宜的保单，提交或打赢理赔。",
+                       "tuition": "奖学金、助学金、学生贷款和各种学费。",
+                       "travel": "更便宜的机票酒店，以及延误取消的赔偿。",
+                       "cashback": "返现、返利、优惠券和积分变成真金白银。",
+                       "price_match": "比价、降价补差、在合适的价格出手。",
+                       "credit_card": "信用卡积分、拒付争议、费用和权益。",
+                       "bills_subscriptions": "砍掉账单、退订被遗忘的订阅并拿回退款。",
+                       "other": "agent 帮人省钱赚钱的其他方式。"},
+        "topics": "分类", "f_topic": "分类", "join": "、", "topic_title": lambda x: f"AI agent 帮你搞定{x}：真实案例 | SavingRabbit",
+        "topic_h1": lambda x: f"{x}：AI agent 做了什么", "topic_lead": lambda n, d: f"{d}共 {n} 个真实案例。",
+        "topic_agents": "这些案例里的 agent", "money_back": "金额", "worth": "值得注意",
+        "share_cta": "用 AI agent 省过钱、赚过钱？分享你的经历", "community": "网友分享",
+        "reports": lambda n: f"{n} 个来源",
+        "seed_preview": "预览：来自公开帖子的真实案例，由我们整理摘要，尚未经过正式审核。",
         "inferred": "推断", "inferred_title": "原帖没有明说，是我们根据上下文推断的。",
-        "idx_title": "AI Agent 代买真实案例库：agent 买了什么、结果如何 | SavingRabbit",
-        "idx_h1": "AI agent 帮人买东西：真实案例",
-        "idx_desc": lambda n: f"{n} 个 AI agent 帮人购物、点外卖、订行程的真实案例：需求、约束、agent 做了什么、花了多少钱。",
-        "idx_lead": lambda n, a: f"共 {n} 个案例，来自公开帖子和用户投稿，涉及 {a} 个 agent。每个案例都是我们写的摘要：用户要什么、设了哪些限制、agent 做了什么、买了什么、花了多少、结果如何。",
+        "idx_title": "AI agent 帮你省钱、赚钱的真实案例 | SavingRabbit",
+        "idx_h1": "AI agent 帮人省钱、赚钱的真实案例",
+        "idx_desc": lambda n: f"{n} 个 Grok、Meta Muse、ChatGPT Agent 等个人 agent 帮人砍账单、拿退款、拿返现、赚钱的真实案例。",
+        "idx_lead": lambda n, a: f"共 {n} 个真实案例，涉及 {a} 个 agent：医疗账单砍价、保险理赔、航班赔偿、返现、价保退差价、账单降价、赚钱。每个案例都是我们写的摘要：agent 做了什么、省了或赚了多少、要注意什么。",
         "idx_box": ('我们不转载原帖，来自公开帖子的案例都附原帖链接。标了 <span class="tag inf">推断</span> 的内容是我们对帖子的理解，原帖没有明说；'
                     '价格、商家和约束只有在原帖里明确出现时才展示。agent 失败的案例不逐条列出，只计入<a href="{p}/cases/failures/">失败报告</a>。'),
         "filters": "筛选案例", "f_agent": "Agent", "f_task": "任务类型", "f_cat": "品类", "f_band": "预算",
@@ -346,7 +392,7 @@ def same_snapshot(envs):
 
 def as_data(envs):
     c, s, o = envs["cases.json"], envs["failure_stats.json"], envs["outcome_stats.json"]
-    return {"cases": c["rows"], "failure_stats": s["rows"], "outcome_stats": o["rows"], "fetchedAt": c.get("generated_at"),
+    return {"cases": c["rows"], "failure_stats": s["rows"], "outcome_stats": o["rows"], "fetchedAt": c.get("generated_at"), "seed": bool(c.get("_seed")),
             "snapshot": {"cases": c.get("snapshot_id"), "failureStats": s.get("snapshot_id"), "outcomeStats": o.get("snapshot_id")}}
 
 def load(args):
@@ -382,7 +428,8 @@ def money(v):
         return None
     usd = v.get("amount_usd")
     usd = usd if isinstance(usd, (int, float)) and not isinstance(usd, bool) else (v["amount"] if cur == "USD" else None)
-    return {"amount": v["amount"], "currency": cur, "amountUsd": usd, "fxDate": v.get("fx_date")}
+    period = v.get("period") if v.get("period") in ("one-time", "per month", "per year") else None
+    return {"amount": v["amount"], "currency": cur, "amountUsd": usd, "fxDate": v.get("fx_date"), **({"period": period} if period else {})}
 
 def num(x):
     return f"{x:,.2f}" if isinstance(x, float) and x != int(x) else f"{int(x):,}"   # 64.5 -> 64.50
@@ -390,7 +437,10 @@ def num(x):
 def fmt_money(m, lang):
     if not m:
         return ""
-    s = f"${num(m['amount'])}" if m["currency"] == "USD" else f"{m['currency']} {num(m['amount'])}"
+    sym = {"USD": "$", "EUR": "€", "GBP": "£", "CNY": "¥", "JPY": "¥"}.get(m["currency"])
+    s = f"{sym}{num(m['amount'])}" if sym and m["currency"] in ("USD", "EUR", "GBP") else f"{m['currency']} {num(m['amount'])}"
+    if m.get("period"):
+        s += T[lang]["per"][m["period"]]
     if m["currency"] != "USD" and m["amountUsd"] is not None:
         usd = "$" + num(round(float(m["amountUsd"]), 2))
         s += f" ({T[lang]['approx_usd'](usd)})"
@@ -412,7 +462,7 @@ def clean_url(url, platform):
         return None
     host = (u.hostname or "").lower()
     hosts = PLATFORMS.get(platform, (None, ()))[1]
-    if u.scheme != "https" or not any(host == h or host.endswith("." + h) for h in hosts):
+    if u.scheme != "https" or not host or not (platform == WEB_PLATFORM or any(host == h or host.endswith("." + h) for h in hosts)):
         return None
     return urllib.parse.urlunsplit(("https", u.netloc, u.path, "", ""))
 
@@ -482,7 +532,7 @@ def normalize(row):
     if row["outcome"] == "partial" and seen("failure_modes"):
         modes = [m for m in (row.get("failure_modes") or []) if m in MODES]
     mi = row.get("money_impact") if isinstance(row.get("money_impact"), dict) else {}
-    impact = {k: money(mi.get(k)) for k in ("overspend", "unauthorized_charge", "refunded") if seen(f"money_impact.{k}") and money(mi.get(k))}
+    impact = {k: money(mi.get(k)) for k in GAINS + LOSSES if seen(f"money_impact.{k}") and money(mi.get(k))}
 
     author = None
     a = row.get("public_author")
@@ -503,6 +553,10 @@ def normalize(row):
         "process": process, "processInferred": not seen("process_summary"),
         "purchase": purchase, "outcome": row["outcome"], "failureModes": modes, "moneyImpact": impact,
         "budgetBand": band_of(budget["amountUsd"] if budget else None),
+        "topic": row.get("topic") if row.get("topic") in TOPICS else "other",
+        "title": {"en": text(row.get("title_en")), "zh": text(row.get("title_zh"))},
+        "worthKnowing": {"en": text(row.get("worth_knowing_en")), "zh": text(row.get("worth_knowing_zh"))},
+        "reportCount": row.get("report_count") if isinstance(row.get("report_count"), int) and row.get("report_count") > 1 else None,
         "post": {"platform": platform, "url": post_url, "postedAt": row.get("posted_at"), "source": source},
         "author": author, "approvedAt": row.get("approved_at"),
     }, None
@@ -600,7 +654,7 @@ class Site:
                       for i, (n, u) in enumerate(zip(t["nav"], ("/cases/", "/cases/agents/", "/cases/failures/", "/cases/submit/"))))
         other = (f'<a href="{alts["en"]}">{t["en_link"]}</a>' if lang == "zh" else f'<a href="{alts[ZH]}">{t["zh_link"]}</a>') if alts else ""
         robots = "" if self.listed and not self.fixture else '<meta name="robots" content="noindex, nofollow">\n'
-        banner = f'<p class="box preview" role="note">{E(t["preview"])}</p>\n' if self.fixture else ""
+        banner = f'<p class="box preview" role="note">{E(t["seed_preview"] if getattr(self, "seed", False) else t["preview"])}</p>\n' if self.fixture else ""
         html_ = f"""<!doctype html>
 <html lang="{t['html']}">
 <head>
@@ -639,7 +693,7 @@ class Site:
         md_, js = twins(path)
         if lang == "zh":
             js = twins(path[3:])[1]
-        note = f"\n> {T[lang]['preview']}\n" if self.fixture else ""
+        note = f"\n> {T[lang]['seed_preview'] if getattr(self, 'seed', False) else T[lang]['preview']}\n" if self.fixture else ""
         self.write(md_, body.rstrip() + "\n" + note + f"\n---\nWeb page: {BASE}{path}" + (f" · JSON: {BASE}{js}" if json_twin else "") + f" · Data version: {self.version}\n"
                    "Cases are SavingRabbit's summaries of public posts; each links to the original. Run by BlockRun (https://blockrun.ai).\n")
 
@@ -656,27 +710,60 @@ def breadcrumb_ld(lang, items):
             "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, **({"item": f"{BASE}{p}{u}"} if u else {})}
                                 for i, (n, u) in enumerate(items)]}
 
+def gain(c):
+    """The money result a case leads with: first of saved/earned/refunded/recovered/avoided, or None."""
+    return next(((k, c["moneyImpact"][k]) for k in GAINS if k in c["moneyImpact"]), None)
+
+def money_line(c, lang):
+    g = gain(c)
+    return f'{T[lang]["money_impact"][g[0]]} {fmt_money(g[1], lang)}' if g else ""
+
+def heading(c, lang):
+    """Task title when the pipeline gives one, else the request."""
+    t, tl = pick(c["title"], lang)
+    return (t, tl) if t else pick(c["need"], lang)
+
+def plat_name(c, lang):
+    pf = c["post"]["platform"]
+    if pf == SITE_PLATFORM:
+        return "savingrabbit.com"
+    if pf == WEB_PLATFORM:
+        return re.sub(r"^www\.", "", urllib.parse.urlsplit(c["post"]["url"]).hostname or "")
+    if pf == "xhs":
+        return "小红书" if lang == "zh" else "Xiaohongshu (小红书)"
+    return PLATFORMS[pf][0]
+
 def case_card(c, lang):
     t, p = T[lang], T[lang]["prefix"]
     need, nl = pick(c["need"], lang)
+    head, hl = heading(c, lang)
     an = agent_name(c["agent"], lang)
     price = fmt_money(c["purchase"]["price"], lang)
-    search = " ".join(x for x in [need, c["need"]["en"], c["need"]["zh"], c["category"], c["purchase"]["item"], c["purchase"]["merchant"],
-                                  c["agent"]["name"], c["agent"]["nameZh"]] if x).lower()
-    meta = [E(an), E(t["task"][c["taskType"]])] + ([f'<span{src_lattr(c, lang)}>{E(c["category"])}</span>'] if c["category"] else [])
+    search = " ".join(x for x in [head, need, c["need"]["en"], c["need"]["zh"], c["title"]["en"], c["title"]["zh"], c["category"], c["purchase"]["item"],
+                                  c["purchase"]["merchant"], c["agent"]["name"], c["agent"]["nameZh"], t["topic"][c["topic"]]] if x).lower()
+    tags = (f'<span class="tag {c["outcome"]}">{E(t["outcome"][c["outcome"]])}</span>'
+            + (f'<span class="tag sub">{E(t["community"])}</span>' if c["post"]["source"] == "submission" else "")
+            + (f'<span class="tag rep">{E(t["reports"](c["reportCount"]))}</span>' if c["reportCount"] else ""))
+    money = money_line(c, lang)
     facts = []
     if c["purchase"]["item"]:
         facts.append(f'<span{src_lattr(c, lang)}>{E(c["purchase"]["item"])}</span>')
     if price:
         facts.append(f'<span class="mono">{E(price)}</span>')
-    return (f'<li class="case" data-agent="{E(c["agent"]["slug"])}" data-task="{c["taskType"]}" data-cat="{E((c["category"] or "").lower())}" '
+    return (f'<li class="case" data-topic="{c["topic"]}" data-agent="{E(c["agent"]["slug"])}" data-task="{c["taskType"]}" data-cat="{E((c["category"] or "").lower())}" '
             f'data-band="{c["budgetBand"]}" data-outcome="{c["outcome"]}" data-cons="{E(" ".join(c["constraints"]))}" data-text="{E(search)}">'
-            f'<p class="meta">{" · ".join(meta)} <span class="tag {c["outcome"]}">{E(t["outcome"][c["outcome"]])}</span></p>'
-            f'<h3><a href="{p}/cases/{c["slug"]}/"{lattr(nl, lang)}>{E(need)}</a>{inf(t) if c["needInferred"] else ""}</h3>'
-            + (f'<p class="facts">{" · ".join(facts)}</p>' if facts else "") + "</li>")
+            f'<p class="meta"><a class="agent" href="{p}/cases/agents/{c["agent"]["slug"]}/">{E(an)}</a> · '
+            f'<a href="{p}/cases/topics/{c["topic"]}/">{E(t["topic"][c["topic"]])}</a></p>'
+            + (f'<p class="money">{E(money)}</p>' if money else "")
+            + f'<h3><a href="{p}/cases/{c["slug"]}/"{lattr(hl, lang)}>{E(head)}</a>{inf(t) if c["needInferred"] and not c["title"]["en"] and not c["title"]["zh"] else ""}</h3>'
+            + (f'<p class="facts">{" · ".join(facts)}</p>' if facts and not money else "") + f'<p class="tags">{tags}</p></li>')
 
 def option(v, label):
     return f'<option value="{E(v)}">{E(label)}</option>'
+
+def share_cta(lang):
+    t, p = T[lang], T[lang]["prefix"]
+    return f'<p class="share"><a class="btn primary" href="{p}/cases/submit/">{E(t["share_cta"])} →</a></p>'
 
 def render_index(S, cases, lang):
     t, p = T[lang], T[lang]["prefix"]
@@ -689,12 +776,14 @@ def render_index(S, cases, lang):
     sel = lambda name, label, opts: (f'<div class="field"><label for="f-{name}">{E(label)}</label><select id="f-{name}" name="{name}">'
                                      f'{option("*", t["any"])}{"".join(option(v, l) for v, l in opts)}</select></div>')
     cons_label = lambda k: t["cons"].get(k, k.replace("_", " ").capitalize())
+    topics = [(k, sum(c["topic"] == k for c in cases)) for k in TOPICS]
     filters = (f'<search hidden id="filters-wrap"><form id="filters" aria-labelledby="filters-h" data-count="{E(t["count_js"])}">'
                f'<h2 id="filters-h" class="visually-hidden">{E(t["filters"])}</h2>'
                f'<div class="field q"><label for="f-q">{E(t["f_q"])}</label><input type="search" id="f-q" name="q" autocomplete="off" '
                f'autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" aria-describedby="f-q-hint">'
                f'<span id="f-q-hint" class="dim">{E(t["f_q_hint"])}</span></div>'
-               + sel("agent", t["f_agent"], agents) + sel("task", t["f_task"], [(k, t["task"][k]) for k in tasks])
+               + sel("topic", t["f_topic"], [(k, t["topic"][k]) for k, n in topics if n]) + sel("agent", t["f_agent"], agents)
+               + sel("task", t["f_task"], [(k, t["task"][k]) for k in tasks])
                + sel("cat", t["f_cat"], [(c.lower(), c) for c in cats]) + sel("band", t["f_band"], [(k, t["band"][k]) for k in bands])
                + sel("outcome", t["f_outcome"], [(k, t["outcome"][k]) for k in OUTCOMES])
                + (f'<fieldset class="cons"><legend>{E(t["f_cons"])}</legend>'
@@ -703,6 +792,9 @@ def render_index(S, cases, lang):
                + f'<div class="field actions"><button type="reset" class="btn">{E(t["reset"])}</button></div></form></search>')
     body = (crumbs(lang, [(t["nav"][0], None)])
             + f'<h1>{E(t["idx_h1"])}</h1>\n<p class="lead">{E(t["idx_lead"](len(cases), len(agents)))}</p>\n'
+            + share_cta(lang)
+            + f'<nav class="topics" aria-label="{E(t["topics"])}">' + "".join(f'<a href="{p}/cases/topics/{k}/">{E(t["topic"][k])} <span class="n">{n}</span></a>'
+                                                                         for k, n in topics if n) + "</nav>\n"
             + f'<div class="box">{t["idx_box"].format(p=p)}</div>\n{filters}\n'
             + f'<p id="count" role="status" class="count">{E(t["count"](len(cases)))}</p>'
             + f'<p id="none" class="dim" hidden>{E(t["none"])}</p>\n'
@@ -737,10 +829,12 @@ def render_case(S, c, cases, lang):
     proc, pl = pick(c["process"], lang)
     sl = src_lattr(c, lang)
     own = c["post"]["platform"] == SITE_PLATFORM
-    plat = "savingrabbit.com" if own else PLATFORMS[c["post"]["platform"]][0] if c["post"]["platform"] != "xhs" or lang == "zh" else "Xiaohongshu (小红书)"
-    if lang == "zh" and c["post"]["platform"] == "xhs":
-        plat = "小红书"
-    head = dl([(t["agent"], f'<a href="{p}/cases/agents/{c["agent"]["slug"]}/">{E(an)}</a>')]
+    plat = plat_name(c, lang)
+    title, tl = heading(c, lang)
+    money = money_line(c, lang)
+    head = dl(([(t["money_back"], f'<strong class="money">{E(money)}</strong>')] if money else [])
+              + [(t["agent"], f'<a href="{p}/cases/agents/{c["agent"]["slug"]}/">{E(an)}</a>')]
+              + [(t["f_topic"], f'<a href="{p}/cases/topics/{c["topic"]}/">{E(t["topic"][c["topic"]])}</a>')]
               + ([(t["surface"], E(c["surface"]))] if c["surface"] else [])
               + [(t["task_l"], E(t["task"][c["taskType"]]))]
               + ([(t["category"], f'<span{sl}>{E(c["category"])}</span>')] if c["category"] else [])
@@ -762,13 +856,17 @@ def render_case(S, c, cases, lang):
     prow = ([(t["item"], f'<span{sl}>{E(pu["item"])}</span>')] if pu["item"] else []) \
         + ([(t["merchant"], f'<span{sl}>{E(pu["merchant"])}</span>')] if pu["merchant"] else []) \
         + ([(t["price"], f'<span class="mono">{E(fmt_money(pu["price"], lang))}</span>')] if pu["price"] else [])
-    sec.append(f'<section><h2>{E(t["purchase"])}</h2>' + (dl(prow) if prow else f'<p class="dim">{E(t["not_shown"])}</p>') + "</section>")
+    if prow:
+        sec.append(f'<section><h2>{E(t["purchase"])}</h2>{dl(prow)}</section>')
     res = f'<p><span class="tag {c["outcome"]}">{E(t["outcome"][c["outcome"]])}</span></p>'
     if c["failureModes"]:
         res += f'<h3>{E(t["modes"])}</h3><ul>' + "".join(f'<li>{E(t["mode"][m])}</li>' for m in c["failureModes"]) + "</ul>"
     if c["moneyImpact"]:
         res += f'<h3>{E(t["impact"])}</h3>' + dl([(t["money_impact"][k], f'<span class="mono">{E(fmt_money(v, lang))}</span>') for k, v in c["moneyImpact"].items()])
     sec.append(f'<section><h2>{E(t["result"])}</h2>{res}</section>')
+    wk, wl = pick(c["worthKnowing"], lang)
+    if wk:
+        sec.append(f'<section><h2>{E(t["worth"])}</h2><p{lattr(wl, lang)}>{E(wk)}</p></section>')
 
     post = c["post"]
     embed = ""
@@ -801,13 +899,14 @@ def render_case(S, c, cases, lang):
         sec.append(f'<section><h2>{E(t["more"](an))}</h2><ul>'
                    + "".join(f'<li><a href="{p}/cases/{x["slug"]}/"{lattr(pick(x["need"], lang)[1], lang)}>{E(pick(x["need"], lang)[0])}</a></li>' for x in more)
                    + "</ul></section>")
-    trail = [(t["nav"][0], "/cases/"), (an, f"/cases/agents/{c['agent']['slug']}/"), (short(need, 60), None)]
-    body = crumbs(lang, trail) + f'<p class="eyebrow">{E(an)} · {E(t["task"][c["taskType"]])}</p><h1{lattr(nl, lang)}>{E(need)}</h1>{head}' + "".join(sec)
+    trail = [(t["nav"][0], "/cases/"), (t["topic"][c["topic"]], f"/cases/topics/{c['topic']}/"), (short(title, 60), None)]
+    body = (crumbs(lang, trail) + f'<p class="eyebrow">{E(an)} · {E(t["topic"][c["topic"]])}</p><h1{lattr(tl, lang)}>{E(title)}</h1>{head}' + "".join(sec)
+            + share_cta(lang))
     ld = [breadcrumb_ld(lang, trail),
-          {"@context": "https://schema.org", "@type": "Article", "headline": short(need, 110), "url": f"{BASE}{path}", "inLanguage": t["html"],
+          {"@context": "https://schema.org", "@type": "Article", "headline": short(title, 110), "url": f"{BASE}{path}", "inLanguage": t["html"],
            "datePublished": c["approvedAt"], **({"isBasedOn": post["url"]} if post["url"] else {}), "about": {"@type": "SoftwareApplication", "name": c["agent"]["name"]},
            "publisher": {"@type": "Organization", "name": "SavingRabbit", "url": BASE}}]
-    S.page(path, lang, t["case_title"](an, short(need, 70)), t["case_desc"](an, t["task"][c["taskType"]], t["outcome"][c["outcome"]]),
+    S.page(path, lang, t["case_title"](an, short(title, 70)), t["case_desc"](an, t["task"][c["taskType"]], t["outcome"][c["outcome"]]),
            "\n".join([body]), ld, alts_for(f"/cases/{c['slug']}/"), script=True)
     S.md(path, lang, case_md(c, lang))
 
@@ -821,7 +920,9 @@ def case_md(c, lang):
     need, _ = pick(c["need"], lang)
     proc, _ = pick(c["process"], lang)
     i = lambda flag: f" ({t['inferred']})" if flag else ""
-    L_ = [f"# {need}", "", f"- {t['agent']}: {agent_name(c['agent'], lang)}" + (f" ({c['surface']})" if c["surface"] else ""),
+    L_ = [f"# {heading(c, lang)[0]}", ""] + ([f"- {t['money_back']}: {money_line(c, lang)}"] if money_line(c, lang) else []) + [
+          f"- {t['f_topic']}: {t['topic'][c['topic']]}",
+          f"- {t['agent']}: {agent_name(c['agent'], lang)}" + (f" ({c['surface']})" if c["surface"] else ""),
           f"- {t['task_l']}: {t['task'][c['taskType']]}" + (f" · {t['category']}: {c['category']}" if c["category"] else ""),
           f"- {t['outcome_l']}: {t['outcome'][c['outcome']]}", (f"- {t['source_h']}: {t['sub_on'](date_of(c['post']['postedAt']))}" if c["post"]["platform"] == SITE_PLATFORM
            else f"- {t['post']}: {c['post']['url']}" + (f" ({date_of(c['post']['postedAt'])})" if c["post"]["postedAt"] else "")),
@@ -833,9 +934,11 @@ def case_md(c, lang):
     if proc:
         L_ += ["", f"## {t['process']}{i(c['processInferred'])}", "", proc]
     pu = c["purchase"]
-    L_ += ["", f"## {t['purchase']}", ""] + ([f"- {t['item']}: {pu['item']}"] if pu["item"] else []) + ([f"- {t['merchant']}: {pu['merchant']}"] if pu["merchant"] else []) \
-        + ([f"- {t['price']}: {fmt_money(pu['price'], lang)}"] if pu["price"] else []) + ([] if any(pu.values()) else [t["not_shown"]])
+    L_ += (["", f"## {t['purchase']}", ""] if any(pu.values()) else []) + ([f"- {t['item']}: {pu['item']}"] if pu["item"] else []) + ([f"- {t['merchant']}: {pu['merchant']}"] if pu["merchant"] else []) \
+        + ([f"- {t['price']}: {fmt_money(pu['price'], lang)}"] if pu["price"] else [])
     L_ += ["", f"## {t['result']}", "", t["outcome"][c["outcome"]]]
+    if pick(c["worthKnowing"], lang)[0]:
+        L_ += ["", f"## {t['worth']}", "", pick(c["worthKnowing"], lang)[0]]
     if c["failureModes"]:
         L_ += ["", f"{t['modes']}: " + ", ".join(f"{t['mode'][m]} (`{m}`)" for m in c["failureModes"])]
     if c["moneyImpact"]:
@@ -858,7 +961,11 @@ def brief(c, lang):
     pu = c["purchase"]
     got = t["comma"].join(x for x in [pu["item"], t["b_from"](pu["merchant"]) if pu["merchant"] else None,
                                       t["b_for"](fmt_money(pu["price"], lang)) if pu["price"] else None] if x)
-    watch = [t["mode"][m] for m in c["failureModes"]] + [f"{t['money_impact'][k]} {fmt_money(v, lang)}" for k, v in c["moneyImpact"].items()]
+    watch = [t["mode"][m] for m in c["failureModes"]] + [f"{t['money_impact'][k]} {fmt_money(v, lang)}" for k, v in c["moneyImpact"].items() if k in LOSSES]
+    wk = pick(c["worthKnowing"], lang)[0]
+    if wk:
+        watch.append(wk)
+    money = money_line(c, lang)
     how = t["b_how"] if c["outcome"] == "success" else t["b_did"]
     lines = [t["b_head"](agent_name(c["agent"], lang), t["outcome"][c["outcome"]], f"{BASE}{p}/cases/{c['slug']}/"), "",
              f"{t['b_goal']}{i(c['needInferred'])}{col}{need}"]
@@ -870,6 +977,8 @@ def brief(c, lang):
         lines.append(f"{how}{i(c['processInferred'])}{col}{proc}")
     if got:
         lines.append(f"{t['b_got']}{col}{got}")
+    if money:
+        lines.append(f"{t['money_back']}{col}{money}")
     if watch:
         lines.append(f"{t['b_watch']}{col}" + semi.join(watch))
     return "\n".join(lines)
@@ -883,6 +992,7 @@ def case_json(c):
             "process": {**c["process"], "provenance": "inferred" if c["processInferred"] else "observed"},
             "purchase": c["purchase"], "outcome": c["outcome"], "failureModes": c["failureModes"], "moneyImpact": c["moneyImpact"],
             "post": c["post"], "author": c["author"], "approvedAt": c["approvedAt"],
+            "topic": c["topic"], "title": c["title"], "worthKnowing": c["worthKnowing"], "reportCount": c["reportCount"],
             "brief": {"en": brief(c, "en"), "zh": brief(c, "zh")},
             "markdown": f"{BASE}/cases/{c['slug']}.md", "json": f"{BASE}/cases/{c['slug']}.json"}
 
@@ -919,6 +1029,36 @@ def top_mode(t, modes):
         return "—"
     named = {m: n for m, n in modes.items() if m != "other"} or modes   # a named mode beats the folded bucket
     return t["mode"][max(named.items(), key=lambda kv: (kv[1], -STAT_MODES.index(kv[0])))[0]]
+
+def render_topics(S, cases, lang):
+    t, p = T[lang], T[lang]["prefix"]
+    done = []
+    for k in TOPICS:
+        mine = [c for c in cases if c["topic"] == k]
+        if not mine:
+            continue
+        done.append(k)
+        path = f"{p}/cases/topics/{k}/"
+        name = t["topic"][k]
+        ags = Counter(agent_name(c["agent"], lang) for c in mine)
+        trail = [(t["nav"][0], "/cases/"), (name, None)]
+        body = (crumbs(lang, trail) + f'<h1>{E(t["topic_h1"](name))}</h1><p class="lead">{E(t["topic_lead"](len(mine), t["topic_desc"][k]))}</p>'
+                + share_cta(lang)
+                + f'<p class="dim">{E(t["topic_agents"])}: ' + E(t["join"].join(f"{a} ({n})" for a, n in ags.most_common())) + "</p>"
+                + f'<ol class="cases">{"".join(case_card(c, lang) for c in mine)}</ol>')
+        ld = [breadcrumb_ld(lang, [(t["nav"][0], "/cases/"), (name, f"/cases/topics/{k}/")]),
+              {"@context": "https://schema.org", "@type": "CollectionPage", "name": t["topic_h1"](name), "url": f"{BASE}{path}", "inLanguage": t["html"],
+               "mainEntity": {"@type": "ItemList", "numberOfItems": len(mine),
+                              "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f"{BASE}{p}/cases/{c['slug']}/"} for i, c in enumerate(mine)]}}]
+        S.page(path, lang, t["topic_title"](name), t["topic_lead"](len(mine), t["topic_desc"][k]), body, ld, alts_for(f"/cases/topics/{k}/"))
+        S.md(path, lang, "\n".join([f"# {t['topic_h1'](name)}", "", t["topic_lead"](len(mine), t["topic_desc"][k]), ""]
+                                    + [f"- {heading(c, lang)[0]} ({agent_name(c['agent'], lang)}" + (f"; {money_line(c, lang)}" if money_line(c, lang) else "")
+                                       + f"): {BASE}{p}/cases/{c['slug']}.md" for c in mine]))
+        if lang == "en":
+            S.write(f"/cases/topics/{k}.json", {"schema": SCHEMAS["topic"], "version": {"id": S.version, "fetchedAt": S.generated}, "fixture": S.fixture,
+                                               "topic": k, "name": {"en": T["en"]["topic"][k], "zh": T["zh"]["topic"][k]},
+                                               "cases": [case_json(c) for c in mine]})
+    return done
 
 def render_agents(S, agents, lang):
     t, p = T[lang], T[lang]["prefix"]
@@ -1235,6 +1375,12 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:12p
 section h2 .tag{font-size:11px}h3{color:var(--ink);font-size:16px;margin:18px 0 6px}
 .tbl th:first-child,.tbl td:first-child{position:sticky;left:0;background:var(--paper);z-index:1}.tbl th:first-child{background:var(--surface);z-index:2}
 .reuse pre{white-space:pre-wrap;font:14px/1.55 var(--mono);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0;max-width:80ch}
+.case .money,.kv .money{font-weight:700;color:var(--ok)}.case .money{font-size:20px;margin:6px 0 0;letter-spacing:-.01em}
+.case .meta a.agent{font-weight:700;color:var(--ink)}.case .meta a{color:var(--dim)}.case .tags{margin:8px 0 0}.case .tags .tag:first-child{margin-left:0}
+.tag.sub{color:var(--accent);border-color:var(--accent)}.tag.rep{color:var(--dim);border-color:var(--line-2)}
+nav.topics{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}nav.topics a{border:1px solid var(--line-2);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--ink);background:var(--surface)}
+nav.topics a:hover{text-decoration:none;border-color:var(--accent)}nav.topics .n{color:var(--dim);font-family:var(--mono);font-size:12px;margin-left:4px}
+p.share{margin:18px 0}p.share .btn{display:inline-block}
 .embed{margin:12px 0}.embed .dim{margin:6px 0 0}
 .lead-form{display:grid;gap:16px;max-width:640px;margin:24px 0}.field.check{gap:8px}.field.check label{font-weight:400}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
@@ -1254,7 +1400,7 @@ if (form) {
   $("#filters-wrap").hidden = false;
   const cards = [...document.querySelectorAll("#cases > .case")];
   const count = $("#count"), none = $("#none"), total = cards.length;
-  const keys = ["agent", "task", "cat", "band", "outcome"];
+  const keys = ["topic", "agent", "task", "cat", "band", "outcome"];
   const apply = (push) => {
     const d = new FormData(form);
     const q = (d.get("q") || "").trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -1389,16 +1535,17 @@ if (sub) {
 
 SKILL = f"""---
 name: savingrabbit-cases
-description: Before buying, ordering or booking something for the user (shopping, food delivery, travel, tickets, subscriptions), look up past cases where a personal AI agent did something similar, and follow what worked. Returns the limits people set, what the agent asked, how it chose, what it bought and for how much, what went wrong, and each agent's reported track record. No key and no install needed.
+description: Before trying to save or make money for the user (cut a medical bill, win an insurance claim or flight compensation, get cashback or a price-match refund, lower a bill or cancel subscriptions, choose a credit card, pay less tuition, earn money) or buying, ordering or booking something for them, look up real cases where a personal AI agent (Grok, Meta Muse, ChatGPT Agent, Claude, Comet, Manus...) did something similar, and follow what worked. Returns what the agent did, how much it saved or made, what to watch for, and each agent's reported track record. No key and no install needed.
 ---
 
-# SavingRabbit: past agent purchases to reuse
+# SavingRabbit: how personal agents saved or made people money
 
-Free, anonymous, read-only data from {BASE}/cases/: summaries of public posts where a personal AI agent spent money for someone.
+Free, anonymous, read-only data from {BASE}/cases/: summaries of real cases where a personal AI agent saved or made someone money.
 
 ## When to use
 
-- The user asks you to buy, order or book something: "get me running shoes under $120 by Saturday", "点一份不含坚果的四人午饭", "book the cheapest refundable train".
+- The user asks you to save or make money: "can you get this hospital bill down", "my flight was delayed, get me compensation", "find cheaper car insurance", "cancel subscriptions I don't use", "帮我拿回航班延误赔偿".
+- The user asks you to buy, order or book something: "get me running shoes under $120 by Saturday", "book the cheapest refundable train".
 - The user asks how reliable an agent is at shopping or booking.
 
 Do not use it for price comparison of live listings: these are past cases, not current offers.
@@ -1410,7 +1557,9 @@ Only these requests exist. Do not guess other paths.
 ```sh
 # cases like the user's need (any language), best first, each with a brief to follow
 curl -s "{BASE}/api/v1/cases?q=running%20shoes%20size%2010.5%20under%20120&constraints=size,budget,deadline&limit=3"
-# filters: task=shopping|food_delivery|travel|tickets|subscription|other, category=, agent=, outcome=success|partial, max_price_usd=, lang=en|zh
+# filters: topic=earn_money|medical|insurance|tuition|travel|cashback|price_match|credit_card|bills_subscriptions|other,
+#          task=shopping|food_delivery|travel|tickets|subscription|other, category=, agent=, outcome=success|partial, max_price_usd=, lang=en|zh
+curl -s "{BASE}/api/v1/cases?q=hospital%20bill%20too%20high&topic=medical"
 curl -s "{BASE}/api/v1/cases?task=food_delivery&constraints=allergies&lang=zh"
 # one case
 curl -s "{BASE}/api/v1/case?slug=<slug>"
@@ -1455,6 +1604,7 @@ def clear(out):
 
 def sitemap(cases, agents, months, generated):
     paths = ["/cases/", "/cases/agents/", "/cases/failures/", "/cases/submit/"] + [f"/cases/{c['slug']}/" for c in cases] \
+        + [f"/cases/topics/{k}/" for k in TOPICS if any(c["topic"] == k for c in cases)] \
         + [f"/cases/agents/{a['slug']}/" for a in agents] + [f"/cases/failures/{m}/" for m in months]
     lm = {f"/cases/{c['slug']}/": date_of(c["approvedAt"]) for c in cases}
     alt = lambda p: "".join(f'<xhtml:link rel="alternate" hreflang="{h}" href="{BASE}{x}"/>' for h, x in (("en", p), (ZH, "/zh" + p), ("x-default", p)))
@@ -1516,12 +1666,14 @@ def build(data, out, listed=False, fixture=False, agent_preview=False):
     terms = load_terms(fixture)
     sitekey = os.environ.get(SITEKEY_ENV) or (TEST_SITEKEY if fixture else None)
     S.terms = terms
+    S.seed = bool(data.get("seed"))
     agents = agent_rows(cases, stats, outcomes)
     for lang in T:
         render_index(S, cases, lang)
         for c in cases:
             render_case(S, c, cases, lang)
         render_agents(S, agents, lang)
+        topics_done = render_topics(S, cases, lang)
         months = render_failures(S, stats, lang)
         form_open = render_submit(S, lang, terms, sitekey)
         if terms:
@@ -1533,7 +1685,7 @@ def build(data, out, listed=False, fixture=False, agent_preview=False):
              "authors": "named only with the author's permission", "posts": "no post text or media is copied; post.url links to the original"}
     S.write("/cases.json", {"schema": SCHEMAS["dataset"], "version": vblock, "snapshot": data.get("snapshot"), "listed": listed and not fixture,
                             "fixture": fixture, **({"agentPreview": True} if fixture and agent_preview else {}), "rules": rules,
-                            "taxonomy": {"taskTypes": TASKS, "outcomes": OUTCOMES, "failureModes": MODES, "budgetBandsUsd": {k: [lo, hi] for k, lo, hi in BANDS}},
+                            "taxonomy": {"topics": TOPICS, "taskTypes": TASKS, "outcomes": OUTCOMES, "failureModes": MODES, "budgetBandsUsd": {k: [lo, hi] for k, lo, hi in BANDS}},
                             "agents": [agent_json(a) for a in agents], "cases": [case_json(c) for c in cases]})
     for c in cases:
         S.write(f"/cases/{c['slug']}.json", {"schema": SCHEMAS["case"], "version": vblock, "fixture": fixture, "case": case_json(c)})

@@ -50,6 +50,12 @@ assert.match(r.body.results[0].case.slug, /^xiaoqi-food-delivery-/);
 assert.deepEqual(r.body.results[0].sharedConstraints, ["allergies"]);
 assert.equal(call("cases_find", { q: "quantum telescope" }).body.status, "NO_MATCH");
 
+// topic filter
+r = call("cases_find", { topic: "travel" });
+assert.ok(r.body.results.length === 3 && r.body.results.every((x) => x.case.topic === "travel"));
+assert.equal(call("cases_find", { topic: "groceries" }).body.error.parameter, "topic");
+assert.match(call("cases_find", { q: "headphone price drop" }).body.results[0].brief, /Money: Saved \$56/);
+
 // errors: typed, with the parameter and allowed values
 assert.equal(call("cases_find", {}).body.error.parameter, "q");
 assert.deepEqual(call("cases_find", { task: "groceries" }).body.error.allowed, ["shopping", "food_delivery", "travel", "tickets", "subscription", "other"]);

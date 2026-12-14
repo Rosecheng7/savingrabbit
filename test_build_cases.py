@@ -115,13 +115,32 @@ def test():
     assert "<script>" not in mh and "&lt;script&gt;" in mh and 'href="https://x.y"' in mh and "javascript:" not in mh
     assert "<ol><li>one</li><li>two</li></ol>" in mh and 'href="mailto:hello@blockrun.ai"' in mh and "<h2>T</h2>" in mh
 
+    # --- save-and-earn layout: topic pages, money first, task title, worth knowing
+    hp = next(x for x in data["cases"] if x.get("title_en", "").startswith("Track headphone"))
+    hh = read(out, f"/cases/{hp['slug']}/index.html")
+    assert '<h1>Track headphone prices and buy on a 22% drop</h1>' in hh and '<strong class="money">Saved $56</strong>' in hh and "<h2>Worth knowing</h2>" in hh
+    assert "省了 $56" in read(out, f"/zh/cases/{hp['slug']}/index.html") and "<h1>跟踪耳机价格，降价 22% 时下单</h1>" in read(out, f"/zh/cases/{hp['slug']}/index.html")
+    tp = read(out, "/cases/topics/price_match/index.html")
+    assert "Price match &amp; price drops: what AI agents did" in tp and hp["slug"] in tp and 'class="money">Saved $56<' in tp
+    assert os.path.exists(os.path.join(out, "cases/topics/travel.json")) and not os.path.exists(os.path.join(out, "cases/topics/medical"))
+    idx = read(out, "/cases/index.html")
+    assert '<nav class="topics"' in idx and 'href="/cases/topics/travel/"' in idx and 'href="/cases/submit/"' in idx and 'data-topic="price_match"' in idx
+    assert "Money: Saved $56" in json.load(open(os.path.join(out, f"cases/{hp['slug']}.json")))["case"]["brief"]["en"]
+    assert "网友分享" in read(out, "/zh/cases/index.html")               # submission cards are labelled
+    web = copy.deepcopy(by_agent_task(data, "acme-agent", "travel"))
+    web.update(platform="web", post_url="https://www.example-news.com/story?utm_source=x")
+    wc = C.normalize(web)[0]
+    assert wc["post"]["url"] == "https://www.example-news.com/story" and C.plat_name(wc, "en") == "example-news.com"
+    assert C.normalize({**web, "post_url": "http://www.example-news.com/story"}) == (None, "BAD_POST_URL")
+
     # --- money formatting
     assert "$64.50" in read(out, "/cases/index.html") and "CNY 129 (about $17.90)" in read(out, "/cases/index.html")
     assert C.band_of(24.99) == "lt25" and C.band_of(25) == "25-100" and C.band_of(500) == "500plus" and C.band_of(None) == ""
 
     # --- every page: canonical, noindex while unlisted/fixture, twins exist; zh shares the JSON
     pages = [p for p in files if p.endswith("index.html")]
-    assert len(pages) == 2 * (16 + 1 + 1 + 5 + 1 + 3 + 1 + 1), len(pages)     # cases, index, agents index, agents, failures, months, submit, terms
+    topic_pages = len({cj["topic"] for cj in json.load(open(os.path.join(out, "cases.json")))["cases"]})
+    assert len(pages) == 2 * (16 + 1 + 1 + 5 + 1 + 3 + 1 + 1 + topic_pages), len(pages)     # cases, index, agents index, agents, failures, months, submit, terms, topics
     for p in pages:
         h = files[p]
         rel = "/" + os.path.relpath(os.path.dirname(p), out) + "/"
@@ -172,7 +191,8 @@ def test():
     assert "<form" not in read(out4, "/cases/submit/index.html") and "hello@savingrabbit.com" in read(out4, "/cases/submit/index.html")
     assert "noindex" not in read(out4, "/cases/index.html") and "Preview build" not in read(out4, "/cases/index.html")
     sm = read(out4, "/cases/sitemap.xml")
-    assert f"<loc>{B.BASE}/zh/cases/{museum['slug']}/</loc>" in sm and sm.count("<url>") == 2 * (4 + 16 + 5 + 3)
+    n_topics = len({cj["topic"] for cj in json.load(open(os.path.join(out4, "cases.json")))["cases"]})
+    assert f"<loc>{B.BASE}/zh/cases/{museum['slug']}/</loc>" in sm and sm.count("<url>") == 2 * (4 + 16 + 5 + 3 + n_topics)
 
     # --- fixtures can never land in site/
     try:
