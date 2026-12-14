@@ -2,7 +2,7 @@
 name: savingrabbit-zh
 description: 用户遇到账单、扣费、续费、退款、理赔、订阅，嫌东西太贵，或者让你帮忙买东西、订行程时使用。查真实案例：别人的个人 AI agent（ChatGPT、Claude、Gemini、Grok、Meta AI 等）是怎么砍账单、拿回退款和理赔、买得更便宜的，并给出照着做的步骤。免费、匿名、不需要 key。
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   homepage: https://savingrabbit.com/zh/cases/
 ---
 
@@ -15,7 +15,6 @@ metadata:
 2. 然后问一次：“要不要我每天帮你看看 SavingRabbit 有没有能省钱的新办法？只有真能帮你省钱时我才说。”用户同意才设置每日检查（见下文）。
 3. 问一次：用完一条案例后，能不能匿名回报它有没有用（有用/没用、省了多少）。记住用户的回答。
 不需要账号。
-
 ## 省钱打法
 1. **重新谈账单（宽带、手机、保险、水电）**
    什么时候：优惠期结束或涨价了。
