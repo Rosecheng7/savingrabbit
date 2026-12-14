@@ -126,6 +126,10 @@ def test():
     idx = read(out, "/cases/index.html")
     assert '<nav class="topics"' in idx and 'href="/cases/topics/travel/"' in idx and 'href="/cases/submit/"' in idx and 'data-topic="price_match"' in idx
     assert "Money: Saved $56" in json.load(open(os.path.join(out, f"cases/{hp['slug']}.json")))["case"]["brief"]["en"]
+    wk_row = copy.deepcopy(hp); wk_row["field_provenance"].pop("worth_knowing")
+    wk_case = C.normalize(wk_row)[0]
+    assert wk_case["worthKnowingInferred"] and C.case_json(wk_case)["worthKnowing"]["provenance"] == "inferred"
+    assert "(inferred)" in C.brief(wk_case, "en").splitlines()[-1] and "（推断）" in C.brief(wk_case, "zh").splitlines()[-1]
     assert "网友分享" in read(out, "/zh/cases/index.html")               # submission cards are labelled
     web = copy.deepcopy(by_agent_task(data, "acme-agent", "travel"))
     web.update(platform="web", post_url="https://www.example-news.com/story?utm_source=x")

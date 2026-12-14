@@ -557,6 +557,7 @@ def normalize(row):
         "topic": row.get("topic") if row.get("topic") in TOPICS else "other",
         "title": {"en": text(row.get("title_en")), "zh": text(row.get("title_zh"))},
         "worthKnowing": {"en": text(row.get("worth_knowing_en")), "zh": text(row.get("worth_knowing_zh"))},
+        "worthKnowingInferred": not seen("worth_knowing"),     # narrative: shown when inferred, but marked
         "reportCount": row.get("report_count") if isinstance(row.get("report_count"), int) and row.get("report_count") > 1 else None,
         "post": {"platform": platform, "url": post_url, "postedAt": row.get("posted_at"), "source": source},
         "author": author, "approvedAt": row.get("approved_at"),
@@ -867,7 +868,7 @@ def render_case(S, c, cases, lang):
     sec.append(f'<section><h2>{E(t["result"])}</h2>{res}</section>')
     wk, wl = pick(c["worthKnowing"], lang)
     if wk:
-        sec.append(f'<section><h2>{E(t["worth"])}</h2><p{lattr(wl, lang)}>{E(wk)}</p></section>')
+        sec.append(f'<section><h2>{E(t["worth"])}{inf(t) if c["worthKnowingInferred"] else ""}</h2><p{lattr(wl, lang)}>{E(wk)}</p></section>')
 
     post = c["post"]
     embed = ""
@@ -939,7 +940,7 @@ def case_md(c, lang):
         + ([f"- {t['price']}: {fmt_money(pu['price'], lang)}"] if pu["price"] else [])
     L_ += ["", f"## {t['result']}", "", t["outcome"][c["outcome"]]]
     if pick(c["worthKnowing"], lang)[0]:
-        L_ += ["", f"## {t['worth']}", "", pick(c["worthKnowing"], lang)[0]]
+        L_ += ["", f"## {t['worth']}{i(c['worthKnowingInferred'])}", "", pick(c["worthKnowing"], lang)[0]]
     if c["failureModes"]:
         L_ += ["", f"{t['modes']}: " + ", ".join(f"{t['mode'][m]} (`{m}`)" for m in c["failureModes"])]
     if c["moneyImpact"]:
@@ -965,7 +966,7 @@ def brief(c, lang):
     watch = [t["mode"][m] for m in c["failureModes"]] + [f"{t['money_impact'][k]} {fmt_money(v, lang)}" for k, v in c["moneyImpact"].items() if k in LOSSES]
     wk = pick(c["worthKnowing"], lang)[0]
     if wk:
-        watch.append(wk)
+        watch.append(wk + i(c["worthKnowingInferred"]))
     money = money_line(c, lang)
     how = t["b_how"] if c["outcome"] == "success" else t["b_did"]
     lines = [t["b_head"](agent_name(c["agent"], lang), t["outcome"][c["outcome"]], f"{BASE}{p}/cases/{c['slug']}/"), "",
@@ -993,7 +994,8 @@ def case_json(c):
             "process": {**c["process"], "provenance": "inferred" if c["processInferred"] else "observed"},
             "purchase": c["purchase"], "outcome": c["outcome"], "failureModes": c["failureModes"], "moneyImpact": c["moneyImpact"],
             "post": c["post"], "author": c["author"], "approvedAt": c["approvedAt"],
-            "topic": c["topic"], "title": c["title"], "worthKnowing": c["worthKnowing"], "reportCount": c["reportCount"],
+            "topic": c["topic"], "title": c["title"], "reportCount": c["reportCount"],
+            "worthKnowing": {**c["worthKnowing"], "provenance": "inferred" if c["worthKnowingInferred"] else "observed"},
             "brief": {"en": brief(c, "en"), "zh": brief(c, "zh")},
             "markdown": f"{BASE}/cases/{c['slug']}.md", "json": f"{BASE}/cases/{c['slug']}.json"}
 

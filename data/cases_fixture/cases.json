@@ -530,7 +530,8 @@
     "purchase.merchant": "observed",
     "purchase.price": "observed",
     "constraints.budget": "observed",
-    "money_impact.saved": "observed"
+    "money_impact.saved": "observed",
+    "worth_knowing": "observed"
    },
    "platform": "tiktok",
    "post_url": "https://www.tiktok.com/@example_10/video/7400000000000000010",
