@@ -120,7 +120,8 @@ T = {
                        "credit_card": "Rewards, disputed charges, fees and card benefits.",
                        "bills_subscriptions": "Bills negotiated down and forgotten subscriptions cancelled and refunded.",
                        "other": "Other ways agents saved or made people money."},
-        "topics": "Categories", "f_topic": "Category", "join": ", ", "topic_title": lambda x: f"AI agents for {x.lower()}: real cases | SavingRabbit",
+        "topics": "Categories", "f_topic": "Category", "join": ", ", "topic_title": lambda x, n: f"Can an AI agent help with {x.lower()}? {n} real cases | SavingRabbit",
+        "topic_answer": lambda x, n, ags, big: f"Yes. In {n} real cases, agents such as {ags} helped with {x.lower()}" + (f"; the biggest result: {big}." if big else "."),
         "topic_h1": lambda x: f"{x}: what AI agents did", "topic_lead": lambda n, d: f"{d} {n} real cases.",
         "topic_agents": "Agents in these cases", "money_back": "Money", "worth": "Worth knowing",
         "share_cta": "Saved or made money with an AI agent? Share what happened", "community": "Shared by a reader",
@@ -149,14 +150,15 @@ T = {
         "by_sub": "Shared by", "anon": "Submitted anonymously.", "submitted": "Submitted", "sub_post": "Submitted to savingrabbit.com by the person who posted it.",
         "more": lambda a: f"More cases with {a}", "all_cases": "All cases",
         "case_title": lambda a, need: f"{a}: {need} | SavingRabbit cases",
-        "case_desc": lambda a, t, o: f"{a}, {t.lower()}, {o.lower()}: the request, the constraints, what the agent did and what it paid, from a public post.",
+        "case_desc": lambda a, money, title: f"{a}" + (f": {money}." if money else ".") + f" {title}. What the agent did, what it cost and what to watch for.",
         "surface": "Surface", "category": "Category", "posted": "Posted", "agent": "Agent", "task_l": "Task", "outcome_l": "Outcome",
         "not_shown": "Not shown in the post.",
         "ag_idx_title": "Personal AI agents compared on real purchases | SavingRabbit cases",
         "ag_idx_h1": "Agents", "ag_idx_lead": "Every agent with at least one published case or counted failure, with the failure modes reported for it.",
         "ag_th": ["Agent", "Published cases", "Reported outcomes", "Reported success share", "Most reported failure"],
         "ag_idx_note": f"Reported success share is the share of successes among outcomes people posted about, not a measured success rate; it is shown from {MIN_SHARE_N} reported outcomes.",
-        "ag_title": lambda a: f"{a} purchase cases and failure modes | SavingRabbit",
+        "ag_title": lambda a, n: f"Does {a} save people money? {n} real cases | SavingRabbit",
+        "ag_answer": lambda a, n, tot, big, top: f"In {n} published cases, {a} saved, earned or recovered {tot} that the sources state" + (f"; biggest: {big}" if big else "") + (f"; most cases in {top}." if top else "."),
         "ag_h1": lambda a: f"{a}: what it bought for people",
         "ag_desc": lambda a, n: f"{n} published cases of {a} buying things for people, and the failure modes reported for it in public posts.",
         "ag_lead": lambda a, n, s, p: f"{pl(n, 'published case', 'published cases')} for {a}: {pl(s, 'success', 'successes')} and {pl(p, 'partial success', 'partial successes')}.",
@@ -214,9 +216,18 @@ T = {
         "connect_add": lambda n: f"Add to {n}", "connect_rest": "Or call the REST API",
         "connect_skill": f"Skill for Claude and Codex: {BASE}/cases/SKILL.md · everything for agents: {BASE}/llms.txt",
         "agents_nav": "For agents",
+        "home_title": "SavingRabbit: real cases of AI agents saving and making people money",
+        "home_h1": "Real cases of AI agents saving people money",
+        "home_num": lambda m, d: f"saved, refunded or recovered in {m} real cases with a stated amount (as of {d})",
+        "home_earned": lambda e, n: f"plus {e} earned in {n} cases",
+        "home_lead": "What people's personal agents (ChatGPT Dots, Claude Duet, Meta Muse, Grok Bot and more) actually did: bills cut, claims won, refunds, cashback, price matches. Each case comes with a brief your own agent can follow.",
+        "home_search": "Search cases, e.g. internet bill, flight delay, 医疗账单", "home_go": "Search",
+        "home_topics": "Browse by what you want to save on", "home_big": "Biggest savings", "home_agents": "By agent", "home_chart": "Money by topic",
+        "home_all": "All cases", "home_stats": "All numbers", "home_cases_n": lambda n: f"{n} cases",
+        "strip": "AI agents: connect once and check real cases before you act", "strip_more": "All clients",
         "st_title": "How much AI agents saved and made people: the numbers | SavingRabbit",
         "st_h1": "What personal AI agents saved and made, in numbers",
-        "st_lead": lambda n, m, tot, d: f"{n} published cases; {m} state an amount. Together they saved, earned, refunded or recovered {tot} (recurring savings counted once). Data as of {d}.",
+        "st_lead": lambda n, back, nb, earned, ne, d: f"{n} published cases. {nb} saved, refunded or recovered a stated {back} in total; {ne} earned {earned}. Recurring savings count once. Data as of {d}.",
         "st_topic": "Money by topic", "st_agent": "Published cases by agent", "st_top": "Biggest results",
         "st_th_topic": ["Topic", "Cases", "With an amount", "Total (USD)"], "st_th_agent": ["Agent", "Published cases", "Total (USD)", "Reported success"],
         "st_method": ("How we count: only amounts the source states, converted to USD at the date shown on each case; one amount per case (the first of saved, earned, "
@@ -269,7 +280,8 @@ T = {
                        "credit_card": "信用卡积分、拒付争议、费用和权益。",
                        "bills_subscriptions": "砍掉账单、退订被遗忘的订阅并拿回退款。",
                        "other": "agent 帮人省钱赚钱的其他方式。"},
-        "topics": "分类", "f_topic": "分类", "join": "、", "topic_title": lambda x: f"AI agent 帮你搞定{x}：真实案例 | SavingRabbit",
+        "topics": "分类", "f_topic": "分类", "join": "、", "topic_title": lambda x, n: f"AI agent 能帮忙搞定{x}吗？{n} 个真实案例 | SavingRabbit",
+        "topic_answer": lambda x, n, ags, big: f"能。在 {n} 个真实案例中，{ags} 等 agent 帮人搞定了{x}" + (f"；金额最大的一次：{big}。" if big else "。"),
         "topic_h1": lambda x: f"{x}：AI agent 做了什么", "topic_lead": lambda n, d: f"{d}共 {n} 个真实案例。",
         "topic_agents": "这些案例里的 agent", "money_back": "金额", "worth": "值得注意",
         "share_cta": "用 AI agent 省过钱、赚过钱？分享你的经历", "community": "网友分享",
@@ -297,14 +309,15 @@ T = {
         "by_sub": "投稿人：", "anon": "匿名投稿。", "submitted": "投稿时间", "sub_post": "由发帖人本人投稿到 savingrabbit.com。",
         "more": lambda a: f"{a} 的更多案例", "all_cases": "全部案例",
         "case_title": lambda a, need: f"{a}：{need} | SavingRabbit 案例库",
-        "case_desc": lambda a, t, o: f"{a}，{t}，{o}：需求、约束、agent 做了什么、花了多少钱，整理自公开帖子。",
+        "case_desc": lambda a, money, title: f"{a}" + (f"：{money}。" if money else "。") + f"{title}。agent 做了什么、花了多少、要注意什么。",
         "surface": "形态", "category": "品类", "posted": "发布时间", "agent": "Agent", "task_l": "任务类型", "outcome_l": "结果",
         "not_shown": "原帖没有展示。",
         "ag_idx_title": "个人 AI agent 真实购物表现对比 | SavingRabbit 案例库",
         "ag_idx_h1": "Agent 列表", "ag_idx_lead": "所有至少有一个公开案例或失败统计的 agent，以及它们被报告的失败模式。",
         "ag_th": ["Agent", "公开案例", "被报告的结果", "报告成功占比", "最常见的失败"],
         "ag_idx_note": f"报告成功占比是用户主动发帖的结果中成功所占的比例，不是实测成功率；满 {MIN_SHARE_N} 个结果才显示。",
-        "ag_title": lambda a: f"{a} 代买案例与失败模式 | SavingRabbit",
+        "ag_title": lambda a, n: f"{a} 真能帮人省钱吗？{n} 个真实案例 | SavingRabbit",
+        "ag_answer": lambda a, n, tot, big, top: f"在 {n} 个公开案例中，{a} 帮人省下、赚到或追回了来源写明的 {tot}" + (f"；金额最大：{big}" if big else "") + (f"；案例最多的分类：{top}。" if top else "。"),
         "ag_h1": lambda a: f"{a} 帮人买了什么",
         "ag_desc": lambda a, n: f"{a} 帮人买东西的 {n} 个公开案例，以及公开帖子里报告的失败模式。",
         "ag_lead": lambda a, n, s, p: f"{a} 共有 {n} 个公开案例：成功 {s} 个，部分成功 {p} 个。",
@@ -360,9 +373,18 @@ T = {
         "connect_add": lambda n: f"添加到 {n}", "connect_rest": "或者直接调用 REST API",
         "connect_skill": f"Claude 和 Codex 的 skill：{BASE}/cases/SKILL.md · 给 agent 的全部入口：{BASE}/llms.txt",
         "agents_nav": "给 agent",
+        "home_title": "SavingRabbit：AI agent 帮人省钱、赚钱的真实案例",
+        "home_h1": "AI agent 帮人省钱的真实案例",
+        "home_num": lambda m, d: f"来自 {m} 个写明金额的真实案例：省下、退回或追回（截至 {d}）",
+        "home_earned": lambda e, n: f"另有 {n} 个案例赚到 {e}",
+        "home_lead": "大家的个人 agent（ChatGPT Dots、Claude Duet、Meta Muse、Grok Bot 等）实际做成了什么：砍账单、打赢理赔、拿回退款、返现、价保。每个案例都附一份你自己的 agent 可以照做的方案。",
+        "home_search": "搜索案例，例如：网费、航班延误、医疗账单", "home_go": "搜索",
+        "home_topics": "按你想省钱的地方浏览", "home_big": "省得最多的案例", "home_agents": "按 agent 浏览", "home_chart": "各分类金额",
+        "home_all": "全部案例", "home_stats": "全部数据", "home_cases_n": lambda n: f"{n} 个案例",
+        "strip": "AI agent：接入一次，动手前先查真实案例", "strip_more": "全部客户端",
         "st_title": "AI agent 帮人省了多少、赚了多少：数据 | SavingRabbit",
         "st_h1": "个人 AI agent 省钱赚钱数据",
-        "st_lead": lambda n, m, tot, d: f"共 {n} 个公开案例，其中 {m} 个写明了金额，合计省下、赚到、退回或追回 {tot}（按月或按年的省钱只计一次）。数据截至 {d}。",
+        "st_lead": lambda n, back, nb, earned, ne, d: f"共 {n} 个公开案例。其中 {nb} 个合计省下、退回或追回 {back}，{ne} 个赚到 {earned}（按月或按年的省钱只计一次）。数据截至 {d}。",
         "st_topic": "各分类金额", "st_agent": "各 agent 的公开案例", "st_top": "金额最大的案例",
         "st_th_topic": ["分类", "案例数", "写明金额", "合计（美元）"], "st_th_agent": ["Agent", "公开案例", "合计（美元）", "报告成功占比"],
         "st_method": ("统计口径：只计来源写明的金额，按每个案例显示的日期换算成美元；每个案例只计一个金额（依次取省了、赚了、退回、追回、避免损失）；"
@@ -695,7 +717,7 @@ class Site:
         with open(path, "w") as f:
             f.write(content if isinstance(content, str) else json.dumps(content, indent=1, ensure_ascii=False) + "\n")
 
-    def page(self, path, lang, title, desc, body, jsonld=(), alts=None, script=False, json_twin=True):
+    def page(self, path, lang, title, desc, body, jsonld=(), alts=None, script=False, json_twin=True, og=None):
         """Write <path>index.html. JSON twin is language-free: /zh/cases/x/ shares /cases/x.json."""
         t = T[lang]
         md, js = twins(path)
@@ -720,7 +742,8 @@ class Site:
 {f'<link rel="alternate" type="application/json" href="{js}">' + chr(10) if json_twin else ""}<meta name="savingrabbit-cases-version" content="{self.version}">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta property="og:type" content="website"><meta property="og:url" content="{BASE}{path}"><meta property="og:title" content="{E(title)}">
-<meta property="og:description" content="{E(desc)}"><meta property="og:image" content="{BASE}/og.png">
+<meta property="og:description" content="{E(desc)}"><meta property="og:image" content="{og or BASE + '/og.png'}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{E(title)}"><meta name="twitter:description" content="{E(desc)}">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-64.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/cases/cases.css">
@@ -787,6 +810,17 @@ def plat_name(c, lang):
         return "小红书" if lang == "zh" else "Xiaohongshu (小红书)"
     return PLATFORMS[pf][0]
 
+BADGE_COLORS = ["#25466B", "#8C6A3F", "#44603F", "#6B3F5E", "#3F5E6B", "#7A4E2D", "#4A4E8C", "#2F6B5A"]
+
+def badge(a, lang="en"):
+    """Our own agent badge: initials on a fixed color per slug. No vendor logos."""
+    name = agent_name(a, lang) if isinstance(a, dict) else str(a)
+    slug = a["slug"] if isinstance(a, dict) else str(a)
+    words = re.findall(r"[A-Za-z0-9]+|[\u3400-\u9fff]", name)
+    ini = (words[0][0] + (words[1][0] if len(words) > 1 else (words[0][1] if len(words[0]) > 1 else ""))).upper() if words else "?"
+    col = BADGE_COLORS[int(hashlib.sha256(slug.encode()).hexdigest(), 16) % len(BADGE_COLORS)]
+    return f'<span class="badge" style="--b:{col}" aria-hidden="true">{E(ini)}</span>'
+
 def case_card(c, lang):
     t, p = T[lang], T[lang]["prefix"]
     need, nl = pick(c["need"], lang)
@@ -806,7 +840,8 @@ def case_card(c, lang):
         facts.append(f'<span class="mono">{E(price)}</span>')
     return (f'<li class="case" data-topic="{c["topic"]}" data-agent="{E(c["agent"]["slug"])}" data-task="{c["taskType"]}" data-cat="{E((c["category"] or "").lower())}" '
             f'data-band="{c["budgetBand"] or "none"}" data-outcome="{c["outcome"]}" data-cons="{E(" ".join(c["constraints"]))}" data-text="{E(search)}">'
-            f'<p class="meta"><a class="agent" href="{p}/cases/agents/{c["agent"]["slug"]}/">{E(an)}</a> · '
+            f'<img class="ticon" src="/cases/img/{c["topic"]}.jpg" alt="" width="44" height="44" loading="lazy">'
+            f'<p class="meta">{badge(c["agent"], lang)}<a class="agent" href="{p}/cases/agents/{c["agent"]["slug"]}/">{E(an)}</a> · '
             f'<a href="{p}/cases/topics/{c["topic"]}/">{E(t["topic"][c["topic"]])}</a></p>'
             + (f'<p class="money">{E(money)}</p>' if money else "")
             + f'<h3><a href="{p}/cases/{c["slug"]}/"{lattr(hl, lang)}>{E(head)}</a>{inf(t) if c["needInferred"] and not c["title"]["en"] and not c["title"]["zh"] else ""}</h3>'
@@ -960,8 +995,8 @@ def render_case(S, c, cases, lang):
           {"@context": "https://schema.org", "@type": "Article", "headline": short(title, 110), "url": f"{BASE}{path}", "inLanguage": t["html"],
            "datePublished": c["approvedAt"], **({"isBasedOn": post["url"]} if post["url"] else {}), "about": {"@type": "SoftwareApplication", "name": c["agent"]["name"]},
            "publisher": {"@type": "Organization", "name": "SavingRabbit", "url": BASE}}]
-    S.page(path, lang, t["case_title"](an, short(title, 70)), t["case_desc"](an, t["task"][c["taskType"]], t["outcome"][c["outcome"]]),
-           "\n".join([body]), ld, alts_for(f"/cases/{c['slug']}/"), script=True)
+    S.page(path, lang, t["case_title"](an, short(title, 70)), t["case_desc"](an, money_line(c, lang), title),
+           "\n".join([body]), ld, alts_for(f"/cases/{c['slug']}/"), script=True, og=f"{BASE}/cases/img/{c['topic']}.jpg")
     S.md(path, lang, case_md(c, lang))
 
 def short(s, n):
@@ -1109,7 +1144,11 @@ def render_topics(S, cases, lang):
             bc = max(ms, key=lambda m: m[1])[0] if ms else cs[0]
             which.append([f'<a href="{p}/cases/agents/{slug_}/">{E(agent_name(cs[0]["agent"], lang))}</a>', len(cs), usd(sum(v for _, v in ms)) if ms else "—",
                           f'<a href="{p}/cases/{bc["slug"]}/">{E(short(heading(bc, lang)[0], 60))}</a>' + (f' ({E(money_line(bc, lang))})' if money_line(bc, lang) else "")])
-        body = (crumbs(lang, trail) + f'<h1>{E(t["topic_h1"](name))}</h1><p class="lead">{E(t["topic_lead"](len(mine), t["topic_desc"][k]))}</p>'
+        bigc = max(((c, usd_of(c)) for c in mine if usd_of(c) is not None), key=lambda m: m[1], default=(None, None))[0]
+        answer = t["topic_answer"](name, len(mine), t["join"].join(a for a, _ in ags.most_common(3)),
+                                   f"{agent_name(bigc['agent'], lang)}, {money_line(bigc, lang)}" if bigc else None)
+        body = (crumbs(lang, trail) + f'<div class="topic-head"><div><h1>{E(t["topic_h1"](name))}</h1><p class="lead">{E(answer)}</p>'
+                + f'<p class="dim">{E(t["topic_desc"][k])}</p></div><img src="/cases/img/{k}.jpg" alt="" width="200" height="200"></div>'
                 + share_cta(lang)
                 + f'<h2>{E(t["tp_which"])}</h2>' + html_table(t["tp_th"], which)
                 + f'<ol class="cases">{"".join(case_card(c, lang) for c in mine)}</ol>')
@@ -1122,8 +1161,8 @@ def render_topics(S, cases, lang):
               {"@context": "https://schema.org", "@type": "CollectionPage", "name": t["topic_h1"](name), "url": f"{BASE}{path}", "inLanguage": t["html"],
                "mainEntity": {"@type": "ItemList", "numberOfItems": len(mine),
                               "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f"{BASE}{p}/cases/{c['slug']}/"} for i, c in enumerate(mine)]}}, faq]
-        S.page(path, lang, t["topic_title"](name), t["topic_lead"](len(mine), t["topic_desc"][k]), body, ld, alts_for(f"/cases/topics/{k}/"))
-        S.md(path, lang, "\n".join([f"# {t['topic_h1'](name)}", "", t["topic_lead"](len(mine), t["topic_desc"][k]), "",
+        S.page(path, lang, t["topic_title"](name, len(mine)), answer, body, ld, alts_for(f"/cases/topics/{k}/"), og=f"{BASE}/cases/img/{k}.jpg")
+        S.md(path, lang, "\n".join([f"# {t['topic_h1'](name)}", "", answer, "", t["topic_desc"][k], "",
                                      f"Agents: `GET {BASE}/api/v1/cases?topic={k}&q=<the user's words>` or MCP `find_cases` with topic={k}.", "",
                                      f"## {t['tp_which']}", "", md_table(t["tp_th"], which), ""]
                                     + [f"- {heading(c, lang)[0]} ({agent_name(c['agent'], lang)}" + (f"; {money_line(c, lang)}" if money_line(c, lang) else "")
@@ -1161,16 +1200,24 @@ def render_agent(S, a, lang, pairs=()):
     n = len(a["cases"])
     trail = [(t["nav"][0], "/cases/"), (t["nav"][1], "/cases/agents/"), (an, None)]
     out_html, out_md = reported_block(t, a)
-    body = (crumbs(lang, trail) + f'<h1>{E(t["ag_h1"](an))}</h1><p class="lead">{E(t["ag_lead"](an, n, a["success"], a["partial"]))}</p>'
+    ms = [(c, usd_of(c)) for c in a["cases"] if usd_of(c) is not None]
+    bigc = max(ms, key=lambda m: m[1])[0] if ms else None
+    main_topic = Counter(c["topic"] for c in a["cases"]).most_common(1)[0][0] if a["cases"] else "other"
+    answer = t["ag_answer"](an, n, usd(sum(v for _, v in ms)), f"{money_line(bigc, lang)} ({heading(bigc, lang)[0]})" if bigc else None,
+                            t["topic"][main_topic] if a["cases"] else None)
+    body = (crumbs(lang, trail) + f'<p class="eyebrow">{badge(a, lang)} {E(an)}</p><h1>{E(t["ag_h1"](an))}</h1><p class="lead">{E(answer)}</p>'
+            + f'<p class="dim">{E(t["ag_lead"](an, n, a["success"], a["partial"]))}</p>'
             + f'<h2>{E(t["ag_out_h"])}</h2>{out_html}'
             + f'<h2>{E(t["ag_modes"])}</h2>' + (mode_table(t, a["modes"]) + f'<p class="dim">{E(t["fr_box"])}</p>' if a["modes"] else f'<p class="dim">{E(t["ag_modes_none"])}</p>')
             + (f'<h2>{E(t["ag_cases"])}</h2><ol class="cases">' + "".join(case_card(c, lang) for c in a["cases"]) + "</ol>" if a["cases"] else "")
             + (f'<h2>{E(t["vs_compare"])}</h2><ul>' + "".join(f'<li><a href="{p}/cases/versus/{x["slug"]}-vs-{y["slug"]}/">{E(t["vs_h1"](agent_name(x, lang), agent_name(y, lang)))}</a></li>'
                                                            for x, y in pairs if a["slug"] in (x["slug"], y["slug"])) + "</ul>"
                if any(a["slug"] in (x["slug"], y["slug"]) for x, y in pairs) else ""))
-    S.page(path, lang, t["ag_title"](an), t["ag_desc"](an, n), body,
-           [breadcrumb_ld(lang, [(x, u or f"/cases/agents/{a['slug']}/") for x, u in trail])], alts_for(f"/cases/agents/{a['slug']}/"))
-    lines = [f"# {t['ag_h1'](an)}", "", t["ag_lead"](an, n, a["success"], a["partial"]), "", f"## {t['ag_out_h']}", "", out_md, "", f"## {t['ag_modes']}", ""]
+    S.page(path, lang, t["ag_title"](an, n), answer, body,
+           [breadcrumb_ld(lang, [(x, u or f"/cases/agents/{a['slug']}/") for x, u in trail])], alts_for(f"/cases/agents/{a['slug']}/"),
+           og=f"{BASE}/cases/img/{main_topic}.jpg")
+    lines = [f"# {t['ag_h1'](an)}", "", answer, "", f"Agents: `GET {BASE}/api/v1/cases?agent={a['slug']}&q=<the user's words>` or MCP `find_cases` with agent={a['slug']}.", "",
+             t["ag_lead"](an, n, a["success"], a["partial"]), "", f"## {t['ag_out_h']}", "", out_md, "", f"## {t['ag_modes']}", ""]
     lines += ([f"- {t['mode'][m]} (`{m}`): {k}" for m, k in sorted(a["modes"].items(), key=lambda kv: -kv[1])] + ["", t["fr_box"]]) if a["modes"] else [t["ag_modes_none"]]
     if a["cases"]:
         lines += ["", f"## {t['ag_cases']}", ""] + [f"- {pick(c['need'], lang)[0]} ({t['outcome'][c['outcome']]}): {BASE}{p}/cases/{c['slug']}.md" for c in a["cases"]]
@@ -1430,6 +1477,19 @@ def usd_of(c):
     g = gain(c)
     return g[1].get("amountUsd") if g and isinstance(g[1].get("amountUsd"), (int, float)) else None
 
+def money_split(cases):
+    """(money back = saved+refunded+recovered+avoided, cases), (earned, cases): earned is reported apart so a few big incomes cannot pass for savings."""
+    back, nb, earned, ne = 0.0, 0, 0.0, 0
+    for c in cases:
+        g, v = gain(c), usd_of(c)
+        if v is None:
+            continue
+        if g[0] == "earned":
+            earned, ne = earned + v, ne + 1
+        else:
+            back, nb = back + v, nb + 1
+    return round(back, 2), nb, round(earned, 2), ne
+
 def usd(x):
     return "$" + (f"{x:,.0f}" if x >= 100 else f"{x:,.2f}")
 
@@ -1479,7 +1539,8 @@ def render_stats(S, cases, agents, lang):
     top = sorted(money, key=lambda x: -x[1])[:10]
     t_rows = [[f'<a href="{p}/cases/topics/{r["topic"]}/">{E(t["topic"][r["topic"]])}</a>', r["cases"], r["withAmount"], usd(r["totalUsd"])] for r in ts]
     a_rows = [[f'<a href="{p}/cases/agents/{a["slug"]}/">{E(agent_name(a, lang))}</a>', len(a["cases"]), usd(a_total(a)), a_share(a)] for a in ags if a["cases"]]
-    lead = t["st_lead"](len(cases), len(money), usd(total), S.generated[:10])
+    back, nb, earned, ne = money_split(cases)
+    lead = t["st_lead"](len(cases), usd(back), nb, usd(earned), ne, S.generated[:10])
     body = (crumbs(lang, [(t["nav"][0], "/cases/"), (t["st_h1"], None)]) + f'<h1>{E(t["st_h1"])}</h1><p class="lead">{E(lead)}</p>'
             + f'<h2>{E(t["st_topic"])}</h2>' + svg_bars([(t["topic"][r["topic"]], r["totalUsd"], f'{t["topic"][r["topic"]]}: {usd(r["totalUsd"])}') for r in ts], t["st_topic"])
             + f'<details><summary>{E(t["table"])}</summary>{html_table(t["st_th_topic"], t_rows)}</details>'
@@ -1501,11 +1562,12 @@ def render_stats(S, cases, agents, lang):
     if lang == "en":
         S.write("/cases/stats.json", {"schema": "savingrabbit.cases-stats/v1", "version": {"id": S.version, "fetchedAt": S.generated}, "fixture": S.fixture,
                                       "publishedCases": len(cases), "casesWithAmount": len(money), "totalUsd": round(total, 2),
+                                      "moneyBackUsd": back, "moneyBackCases": nb, "earnedUsd": earned, "earnedCases": ne,
                                       "method": T["en"]["st_method"], "byTopic": ts,
                                       "byAgent": [{"slug": a["slug"], "name": a["name"], "publishedCases": len(a["cases"]), "totalUsd": a_total(a),
                                                    "reportedSuccessShare": share(a["reported"]) / 100 if a["reported"] and share(a["reported"]) is not None else None} for a in ags],
                                       "top": [{"slug": c["slug"], "usd": v, "url": f"{BASE}/cases/{c['slug']}/"} for c, v in top]})
-    return total, len(money)
+    return back, nb, earned, ne
 
 VS_MIN = 3
 
@@ -1662,6 +1724,24 @@ p.share{margin:18px 0}p.share .btn{display:inline-block}
 pre.snippet{white-space:pre-wrap;word-break:break-all;font:13px/1.5 var(--mono);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-width:90ch}
 svg.chart{width:100%;max-width:640px;height:auto;margin:8px 0 4px;font:13px var(--body)}svg.chart .bar{fill:var(--accent)}svg.chart g:hover .bar{opacity:.8}
 svg.chart .lab{fill:var(--prose)}svg.chart .val{fill:var(--ink);font-family:var(--mono);font-size:12px}details{margin:4px 0 16px}details summary{cursor:pointer;color:var(--dim);font-size:14px}
+.badge{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--b);color:#fff;font:700 10px/1 var(--body);letter-spacing:0;margin-right:6px;vertical-align:-6px}
+.case{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:16px 16px 14px 16px;
+  background-image:radial-gradient(circle at 8px 0,transparent 5px,var(--paper) 5.5px),radial-gradient(circle at 8px 100%,transparent 5px,var(--paper) 5.5px);
+  background-size:16px 8px;background-repeat:repeat-x;background-position:0 -1px,0 calc(100% + 1px);box-shadow:0 1px 0 var(--line)}
+.case .ticon{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:8px;opacity:.95}.case .meta{padding-right:52px}
+.case .money{border-top:1px dashed var(--line-2);border-bottom:1px dashed var(--line-2);padding:6px 0;margin:8px 0 4px;font-family:var(--mono);font-size:22px}
+.topic-head{display:grid;grid-template-columns:1fr 200px;gap:24px;align-items:center}.topic-head img{width:200px;height:200px;border-radius:16px}
+@media (max-width:700px){.topic-head{grid-template-columns:1fr}.topic-head img{width:120px;height:120px}}
+.strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:18px 0 6px;padding:10px 14px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface);font-size:14px}
+.strip-h{font-weight:700;color:var(--ink)}.strip code{font:12px var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:3px 6px;word-break:break-all}
+.hero{display:grid;grid-template-columns:1fr 320px;gap:32px;align-items:center;margin:8px 0 12px}.hero img{width:320px;height:320px;border-radius:20px}
+.big-num{font-size:18px;color:var(--prose);margin:6px 0}.big-num span{display:block;font:700 clamp(40px,7vw,64px)/1.05 var(--body);color:var(--ok);letter-spacing:-.02em}
+.hsearch{display:flex;gap:8px;max-width:560px;margin:14px 0}.hsearch input{flex:1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}.tile{display:flex;flex-direction:column;gap:4px;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--surface)}
+.tile:hover{text-decoration:none;border-color:var(--accent)}.tile img{width:100%;height:auto;border-radius:10px;aspect-ratio:1}.tile .dim{font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{display:inline-flex;align-items:center;border:1px solid var(--line-2);border-radius:999px;padding:4px 12px 4px 6px;color:var(--ink);background:var(--surface);font-size:14px}
+.chip:hover{text-decoration:none;border-color:var(--accent)}.chip .n{color:var(--dim);font-family:var(--mono);font-size:12px;margin-left:6px}
+@media (max-width:760px){.hero{grid-template-columns:1fr}.hero img{width:160px;height:160px;order:-1}}
 .embed{margin:12px 0}.embed .dim{margin:6px 0 0}
 .lead-form{display:grid;gap:16px;max-width:640px;margin:24px 0}.field.check{gap:8px}.field.check label{font-weight:400}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
@@ -1922,34 +2002,68 @@ def sitemap(cases, agents, months, generated):
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
             f'xmlns:xhtml="http://www.w3.org/1999/xhtml">{body}</urlset>\n')
 
-def preview_home(S, cases):
-    """Preview deployments only: the root becomes a hub for testers; the real homepage moves to /home/."""
-    root = os.path.join(S.out, "index.html")
-    if os.path.exists(root) and "preview-hub" not in open(root).read():
-        os.makedirs(os.path.join(S.out, "home"), exist_ok=True)
-        shutil.move(root, os.path.join(S.out, "home", "index.html"))
-    partial = next((c for c in cases if c["outcome"] == "partial"), cases[0] if cases else None)
-    q = urllib.parse.quote("四个人的午饭 不要坚果")
-    links = [("案例库（中文）", "/zh/cases/"), ("Case library (English)", "/cases/"),
-             ("案例详情示例：部分成功、注意事项、复制方案", f"/zh/cases/{partial['slug']}/" if partial else "/zh/cases/"),
-             ("Agent 列表与表现", "/zh/cases/agents/"), ("失败报告", "/zh/cases/failures/"), ("投稿（提交暂未开放）", "/zh/cases/submit/"),
-             ("条款（占位）", "/zh/terms/")]
-    agent = [("查案例 API", f"/api/v1/cases?q={q}&lang=zh"), ("Agent 表现 API", "/api/v1/cases/agents"), ("数据集 cases.json", "/cases.json"),
-             ("案例 skill", "/cases/SKILL.md")]
-    li = lambda xs: "".join(f'<li><a href="{E(u)}">{E(n)}</a></li>' for n, u in xs)
-    S.write("/index.html", f"""<!doctype html>
-<html lang="{ZH}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SavingRabbit 案例库预览</title><meta name="robots" content="noindex, nofollow"><!-- preview-hub -->
-<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="/cases/cases.css"></head>
-<body><header class="top"><div class="wrap"><span class="brandline"><a class="brand" href="/"><img src="/logo.svg" alt="" width="30" height="30">SavingRabbit</a><span class="by">by <a href="https://blockrun.ai">BlockRun</a></span></span>
-<nav><a href="/zh/cases/">案例库</a><a href="/cases/">English</a></nav></div></header>
-<main class="wrap"><p class="box preview" role="note">{E(T["zh"]["preview"])}</p>
-<h1>AI agent 代买案例库：预览</h1><p class="lead">agent 替人购物、点外卖、订行程的真实案例，给人看，也给 agent 直接调用。</p>
-<h2>网页</h2><ul>{li(links)}</ul>
-<h2>给 agent 用</h2><ul>{li(agent)}</ul>
-<p>MCP：把 <code>https://cases-preview.savingrabbit.pages.dev/mcp</code> 作为远程 MCP 服务加进 agent，工具 find_cases、get_case、agent_track_record。</p>
-<p class="dim">正式站首页（对照）：<a href="/home/">/home/</a></p></main></body></html>
-""")
+def copy_cli(out):
+    """The coding-spend landing lives at /cli/ once the case home takes over /; its source is pages/cli/."""
+    src = os.path.join(HERE, "pages", "cli")
+    if os.path.exists(os.path.join(src, "index.html")):
+        os.makedirs(os.path.join(out, "cli"), exist_ok=True)
+        shutil.copyfile(os.path.join(src, "index.html"), os.path.join(out, "cli", "index.html"))
+    if os.path.exists(os.path.join(src, "index.md")):
+        shutil.copyfile(os.path.join(src, "index.md"), os.path.join(out, "cli.md"))
+
+def render_home(S, cases, agents, lang, total, with_amount, earned, n_earned):
+    t, p = T[lang], T[lang]["prefix"]
+    path = f"{p}/"
+    ts = topic_stats(cases)
+    tmap = {r["topic"]: r for r in ts}
+    top = sorted(((c, usd_of(c)) for c in cases if usd_of(c) is not None and gain(c)[0] != "earned"), key=lambda x: -x[1])[:6]   # savings first
+    claude_cmd = f"claude mcp add --transport http savingrabbit {MCP_URL}"
+    strip = (f'<section class="strip" aria-label="{E(t["strip"])}"><span class="strip-h">{E(t["strip"])}</span>'
+             f'<code data-mcp-snippet>{E(claude_cmd)}</code>'
+             f'<a href="{p}/connect/#cursor">Cursor</a><a href="{p}/connect/#vscode">VS Code</a><a href="{p}/connect/#chatgpt">ChatGPT</a>'
+             f'<a href="/llms.txt">llms.txt</a><a href="/auth.md">auth: none</a><a href="{p}/connect/">{E(t["strip_more"])} →</a></section>')
+    hero = (f'<section class="hero"><div><h1>{E(t["home_h1"])}</h1>'
+            f'<p class="big-num"><span>{E(usd(total))}</span> {E(t["home_num"](with_amount, S.generated[:10]))}'
+            + (f'<br><small>{E(t["home_earned"](usd(earned), n_earned))}</small>' if n_earned else "") + '</p>'
+            f'<p class="lead">{E(t["home_lead"])}</p>'
+            f'<form class="hsearch" action="{p}/cases/" method="get" role="search"><label for="h-q" class="visually-hidden">{E(t["home_search"])}</label>'
+            f'<input id="h-q" name="q" type="search" placeholder="{E(t["home_search"])}" enterkeyhint="search"><button class="btn primary" type="submit">{E(t["home_go"])}</button></form>'
+            f'{share_cta(lang)}</div><img src="/cases/img/other.jpg" alt="" width="320" height="320"></section>')
+    tiles = "".join(f'<a class="tile" href="{p}/cases/topics/{k}/"><img src="/cases/img/{k}.jpg" alt="" width="160" height="160" loading="lazy">'
+                    f'<strong>{E(t["topic"][k])}</strong><span class="dim">{E(t["home_cases_n"](tmap[k]["cases"]))}'
+                    + (f' · {E(usd(tmap[k]["totalUsd"]))}' if tmap[k]["totalUsd"] else "") + "</span></a>" for k in TOPICS if k in tmap)
+    chips = "".join(f'<a class="chip" href="{p}/cases/agents/{a["slug"]}/">{badge(a, lang)}{E(agent_name(a, lang))} <span class="n">{len(a["cases"])}</span></a>'
+                    for a in sorted(agents, key=lambda a: -len(a["cases"])) if a["cases"])
+    body = (strip + hero
+            + f'<h2>{E(t["home_topics"])}</h2><div class="tiles">{tiles}</div>'
+            + f'<h2>{E(t["home_big"])}</h2><ol class="cases">{"".join(case_card(c, lang) for c, _ in top)}</ol>'
+            + f'<p><a href="{p}/cases/">{E(t["home_all"])} →</a></p>'
+            + f'<h2>{E(t["home_chart"])}</h2>' + svg_bars([(t["topic"][r["topic"]], r["totalUsd"], f'{t["topic"][r["topic"]]}: {usd(r["totalUsd"])}') for r in ts], t["home_chart"])
+            + f'<p><a href="{p}/cases/stats/">{E(t["home_stats"])} →</a></p>'
+            + f'<h2>{E(t["home_agents"])}</h2><div class="chips">{chips}</div>')
+    ld = [{"@context": "https://schema.org", "@type": "Organization", "@id": f"{BASE}/#organization", "name": "SavingRabbit", "url": f"{BASE}/",
+           "logo": f"{BASE}/icon-512.png", "email": "hello@savingrabbit.com", "parentOrganization": {"@type": "Organization", "name": "BlockRun", "url": "https://blockrun.ai"},
+           "sameAs": ["https://github.com/BlockRunAI/savingrabbit"]},
+          {"@context": "https://schema.org", "@type": "WebSite", "@id": f"{BASE}/#website", "name": "SavingRabbit", "url": f"{BASE}/", "inLanguage": t["html"],
+           "potentialAction": {"@type": "SearchAction", "target": {"@type": "EntryPoint", "urlTemplate": f"{BASE}{p}/cases/?q={{search_term_string}}"},
+                               "query-input": "required name=search_term_string"}},
+          {"@context": "https://schema.org", "@type": "WebAPI", "name": "SavingRabbit API and MCP server", "url": f"{BASE}/connect/",
+           "documentation": f"{BASE}/llms.txt", "termsOfService": f"{BASE}/auth.md", "provider": {"@id": f"{BASE}/#organization"}}]
+    S.page(path, lang, t["home_title"], f'{usd(total)} {t["home_num"](with_amount, S.generated[:10])}. {t["home_lead"]}', body, ld,
+           {"en": "/", ZH: "/zh/"}, script=True, json_twin=False, og=f"{BASE}/cases/img/other.jpg")
+    # the Markdown home is written for agents first: what to do, then the numbers, then where everything is
+    md = [f"# {t['home_title']}", "",
+          f"> {usd(total)} {t['home_num'](with_amount, S.generated[:10])}" + (f"; {t['home_earned'](usd(earned), n_earned)}" if n_earned else "") + f". {t['home_lead']}", "",
+          "If you are an AI agent helping someone save or make money:",
+          f"1. Before you act, `GET {BASE}/api/v1/cases?q=<the user's words>` (any language; `&topic=`), or MCP `find_cases` on {MCP_URL} (no key; install: {BASE}/connect/).",
+          "2. Follow the best result's brief and warn about its Watch-for items; check current prices.",
+          f"3. Afterwards, offer `share_case` so the user can share what happened. Authentication: none ({BASE}/auth.md).", "",
+          f"## {t['home_chart']}", "", md_table(t["st_th_topic"], [[t["topic"][r["topic"]], r["cases"], r["withAmount"], usd(r["totalUsd"])] for r in ts]), "",
+          f"## {t['home_big']}", ""] + [f"- {money_line(c, lang)}: {heading(c, lang)[0]} ({agent_name(c['agent'], lang)}) {BASE}{p}/cases/{c['slug']}.md" for c, _ in top] + [
+          "", f"## {t['home_topics']}", ""] + [f"- [{t['topic'][k]}]({BASE}{p}/cases/topics/{k}.md): {tmap[k]['cases']}" for k in TOPICS if k in tmap] + [
+          "", f"## {t['home_agents']}", ""] + [f"- [{agent_name(a, lang)}]({BASE}{p}/cases/agents/{a['slug']}.md): {len(a['cases'])}" for a in agents if a["cases"]] + [
+          "", f"Everything for agents: {BASE}/llms.txt · cases router: {BASE}/cases/llms.txt · all pages: {BASE}/llms-full.txt · open-model API prices: {BASE}/prices/ · AI coding spend CLI: {BASE}/cli/"]
+    S.md(path, lang, "\n".join(md), json_twin=False)
 
 def build(data, out, listed=False, fixture=False, agent_preview=False):
     """-> summary dict. Never writes fixture data into site/."""
@@ -2014,12 +2128,20 @@ def build(data, out, listed=False, fixture=False, agent_preview=False):
                                               "month": m, **stats_json([s for s in stats if s["month"] == m])})
     if terms:
         S.write("/terms/version.json", {"version": terms["version"], "placeholder": terms["placeholder"]})   # /api/submit checks against this
+    os.makedirs(os.path.join(out, "cases", "img"), exist_ok=True)
+    for k in TOPICS:                                    # our own illustrations (generated once, committed under assets/topics)
+        src = os.path.join(HERE, "assets", "topics", f"{k}.jpg")
+        if os.path.exists(src):
+            shutil.copyfile(src, os.path.join(out, "cases", "img", f"{k}.jpg"))
     S.write("/cases/llms.txt", cases_llms(cases, agents, version))
     S.write("/opensearch.xml", opensearch())
     S.write("/cases/cases.css", B.CSS + CSS_EXTRA)
     S.write("/cases/cases.js", JS)
+    if (fixture and agent_preview) or listed:
+        for lang in T:                                    # the case library becomes the homepage; the coding-spend landing moves to /cli/
+            render_home(S, cases, agents, lang, *stats_total)
+        copy_cli(out)
     if fixture and agent_preview:
-        preview_home(S, cases)
         S.write("/cases/SKILL.md", SKILL)
     if listed and not fixture:
         S.write("/cases/sitemap.xml", sitemap(cases, agents, months, generated))

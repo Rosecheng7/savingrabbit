@@ -232,6 +232,26 @@ def test():
     assert not os.path.exists(os.path.join(out, "cases", shoes["slug"])) and not os.path.exists(os.path.join(out, f"cases/{shoes['slug']}.json"))
     assert not os.path.exists(os.path.join(out, "zh/cases", shoes["slug"])) and shoes["slug"] not in read(out, "/cases.json")
 
+    # --- the case home (preview / listed builds): agent strip first, honest split of money back vs earned, CLI moved to /cli/
+    outp = tempfile.mkdtemp(prefix="cases-home-")
+    C.build(data, outp, fixture=True, agent_preview=True)
+    hm = read(outp, "/index.html")
+    assert hm.index('class="strip"') < hm.index('class="hero"') and "claude mcp add --transport http savingrabbit" in hm
+    assert '"@type":"Organization"' in hm and '"@type":"WebSite"' in hm and "search_term_string" in hm and 'class="tiles"' in hm
+    imd = read(outp, "/index.md")
+    assert imd.index("If you are an AI agent") < imd.index("## Money by topic") and "/auth.md" in imd
+    back, nb, earned, ne = C.money_split([C.normalize(r)[0] for r in data["cases"] if C.normalize(r)[0]])
+    assert C.usd(back) in hm and (ne == 0 or C.usd(earned) in hm)
+    assert os.path.exists(os.path.join(outp, "cli/index.html")) and "savingrabbit.com/cli/" in read(outp, "/cli/index.html")
+    assert os.path.exists(os.path.join(outp, "zh/index.html")) and os.path.exists(os.path.join(outp, "cases/img/medical.jpg"))
+    assert 'og:image" content="https://savingrabbit.com/cases/img/' in read(outp, f"/cases/{hp['slug']}/index.html")
+    assert "Can an AI agent help with travel?" in read(outp, "/cases/topics/travel/index.html").split("<title>")[1].split("</title>")[0]
+    shutil.rmtree(outp)
+    nohome = tempfile.mkdtemp(prefix="cases-nohome-")
+    C.build(data, nohome, fixture=True)                                 # plain fixture build: the homepage is not touched
+    assert not os.path.exists(os.path.join(nohome, "index.html")) and not os.path.exists(os.path.join(nohome, "cli"))
+    shutil.rmtree(nohome)
+
     # --- listed (real data): no noindex, a sitemap with en/zh pairs
     out4, r4 = build(data, listed=True, fixture_=False)
     # real builds: no terms/ yet -> no /terms/ page, no version file, submit page closed with the email fallback
