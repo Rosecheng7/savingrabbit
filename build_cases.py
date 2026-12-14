@@ -80,7 +80,7 @@ SITE_PLATFORM = "savingrabbit"             # a story written on our own form: no
 SOURCES = ("social", "submission")
 EMBED = {"x", "tiktok", "youtube"}         # official embeds: X loads on its own (do-not-track on), TikTok and YouTube (nocookie) on click; xhs and reddit get a link
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
-RESERVED = {"agents", "failures", "submit", "stats", "topics", "versus", "img", "skill", "llms", "sitemap", "cases"}   # generated paths under /cases/
+RESERVED = {"agents", "failures", "submit", "stats", "topics", "versus", "img", "skill", "llms", "sitemap", "cases", "companies"}   # generated paths under /cases/
 NARRATIVE = ("user_need", "agent_questions", "process_summary")
 CONSTRAINT_ORDER = ["budget", "size", "color", "deadline", "return_window", "allergies", "dietary", "brand", "quantity", "delivery_speed", "delivery", "other"]
 CONSTRAINT_KEYS = {"budget", "size", "color", "quantity", "deadline", "return_window", "brand", "dietary", "allergies", "delivery_speed"}   # pipeline's whitelist
@@ -154,7 +154,15 @@ T = {
         "open": lambda p: f"Open on {p}", "by": "Shared with permission by", "no_author": "Author not named: we show authors only with their permission.",
         "source_h": "Source", "sub_on": lambda d: "Written by the person it happened to, on savingrabbit.com" + (f", {d}" if d else "") + ".",
         "by_sub": "Shared by", "anon": "Submitted anonymously.", "submitted": "Submitted", "sub_post": "Submitted to savingrabbit.com by the person who posted it.",
-        "more": lambda a: f"More with {a}", "all_cases": "All cases", "similar_h": lambda tp: f"More in {tp}", "show_brief": "Show the brief", "sort_l": "Sort", "sort_big": "Biggest result", "sort_new": "Newest",
+        "more": lambda a: f"More with {a}", "all_cases": "All cases", "similar_h": lambda tp: f"More in {tp}", "show_brief": "Show the brief",
+        "co_h1": "Companies in these cases", "co_title": "Companies in AI agent cases: refunds, credits and price matches",
+        "co_lead": lambda n, k: f"{n} companies are named in the posts behind these cases. A company gets its own page from {k} cases.",
+        "co_page_h1": lambda c: f"{c}: real cases of AI agents getting money back",
+        "co_page_title": lambda c, n: f"{c}: {n} real cases of AI agents getting money back",
+        "co_page_lead": lambda c, n, tot, ags: f"{n} published cases name {c}" + (f"; the amounts the posts state add up to {tot}" if tot else "") + (f". Agents: {ags}." if ags else "."),
+        "co_note": "Facts from public posts and videos, summarised by us and not verified with the people or companies in them.",
+        "co_company": lambda c: f"Are you {c}, or in one of these cases? To correct or remove a case, email hello@blockrun.ai.",
+        "co_agents": "Agents in these cases", "co_topics": "Situations", "sort_l": "Sort", "sort_big": "Biggest result", "sort_new": "Newest",
         "fb_q": "Did you try this?", "fb_worked": "It worked for me too", "fb_thanks": "Thanks, counted.", "fb_again": "You already said so today.",
         "fb_agents": "{n} agents that followed this brief report it worked.", "fb_people": "{n} people say it worked for them too", "fb_copies": "brief copied {n} times",
         "fb_saved_q": "What did it save you? (optional)", "fb_saved_send": "Add", "fb_report": "Didn't work, or out of date? Tell us privately",
@@ -333,7 +341,15 @@ T = {
         "open": lambda p: f"在 {p} 打开", "by": "经作者授权展示：", "no_author": "未署名：只有作者授权后我们才展示作者。",
         "source_h": "来源", "sub_on": lambda d: "由当事人在 savingrabbit.com 投稿" + (f"，{d}" if d else "") + "。",
         "by_sub": "投稿人：", "anon": "匿名投稿。", "submitted": "投稿时间", "sub_post": "由发帖人本人投稿到 savingrabbit.com。",
-        "more": lambda a: f"{a} 的更多案例", "all_cases": "全部案例", "similar_h": lambda tp: f"更多「{tp}」案例", "show_brief": "展开方案", "sort_l": "排序", "sort_big": "金额最大", "sort_new": "最新",
+        "more": lambda a: f"{a} 的更多案例", "all_cases": "全部案例", "similar_h": lambda tp: f"更多「{tp}」案例", "show_brief": "展开方案",
+        "co_h1": "案例中涉及的公司", "co_title": "AI agent 案例中涉及的公司：退款、补偿与价保",
+        "co_lead": lambda n, k: f"这些案例的原帖里提到了 {n} 家公司。同一家公司有 {k} 个以上案例时，才会有单独的页面。",
+        "co_page_h1": lambda c: f"{c}：AI agent 帮人讨回钱的真实案例",
+        "co_page_title": lambda c, n: f"{c}：{n} 个 AI agent 帮人讨回钱的真实案例",
+        "co_page_lead": lambda c, n, tot, ags: f"有 {n} 个公开案例提到 {c}" + (f"；原帖写明的金额合计 {tot}" if tot else "") + (f"。涉及的 agent：{ags}。" if ags else "。"),
+        "co_note": "以上内容来自公开帖子和视频，由我们整理摘要，未经当事人或相关公司核实。",
+        "co_company": lambda c: f"如果你是 {c} 或者案例当事人，需要更正或下架，请发邮件到 hello@blockrun.ai。",
+        "co_agents": "涉及的 agent", "co_topics": "情况", "sort_l": "排序", "sort_big": "金额最大", "sort_new": "最新",
         "fb_q": "你试过这个方法吗？", "fb_worked": "我也成功了", "fb_thanks": "谢谢，已记录。", "fb_again": "你今天已经说过了。",
         "fb_agents": "照这个方案做过的 agent 中，有 {n} 个报告成功。", "fb_people": "{n} 个人说对他们也管用", "fb_copies": "方案被复制了 {n} 次",
         "fb_saved_q": "帮你省了多少？（选填）", "fb_saved_send": "添加", "fb_report": "没用，或者已经过时？私下告诉我们",
@@ -860,7 +876,7 @@ class Site:
 </main>
 <footer><div class="wrap">
 <p>{t['foot']}</p>
-<p>{f'<a href="{p}/terms/">{t["terms_nav"]}</a> · ' if getattr(self, "terms", None) else ""}<a href="{p}/connect/">{t["agents_nav"]}</a> · <a href="{p}/cases/failures/">{t["nav"][2]}</a> · <a href="{p}/cases/stats/">{t["home_stats"]}</a> · <a href="/prices/">{t["prices_nav"]}</a> · {t['foot_twins']} <a href="{md}">Markdown</a>{f' · <a href="{js}">JSON</a>' if json_twin else ""} · {t['for_agents']}: <a href="/cases.json">cases.json</a> · {t['data_version']} <span class="mono">{self.version}</span>{' · ' + other if other else ''}</p>
+<p>{f'<a href="{p}/terms/">{t["terms_nav"]}</a> · ' if getattr(self, "terms", None) else ""}<a href="{p}/connect/">{t["agents_nav"]}</a> · <a href="{p}/cases/failures/">{t["nav"][2]}</a> · <a href="{p}/cases/companies/">{t["co_h1"]}</a> · <a href="{p}/cases/stats/">{t["home_stats"]}</a> · <a href="/prices/">{t["prices_nav"]}</a> · {t['foot_twins']} <a href="{md}">Markdown</a>{f' · <a href="{js}">JSON</a>' if json_twin else ""} · {t['for_agents']}: <a href="/cases.json">cases.json</a> · {t['data_version']} <span class="mono">{self.version}</span>{' · ' + other if other else ''}</p>
 </div></footer>
 {'<script src="/cases/cases.js" type="module"></script>' if script else ''}
 </body>
@@ -1443,6 +1459,60 @@ def render_topics(S, cases, lang):
                                                "topic": k, "name": {"en": T["en"]["topic"][k], "zh": T["zh"]["topic"][k]},
                                                "cases": [case_json(c) for c in mine]})
     return done
+
+COMPANY_MIN = 3   # a company gets its own page only from this many published cases (the owner's rule, with the pipeline's)
+
+def company_groups(cases):
+    """slug -> (name, [cases]) for cases whose post names the company (observed only)."""
+    g = {}
+    for c in cases:
+        co = c.get("company")
+        if co:
+            g.setdefault(co["slug"], [co["name"], []])[1].append(c)
+    return {k: (v[0], v[1]) for k, v in g.items()}
+
+def render_companies(S, cases, lang):
+    """Company pages: facts only (cases, the amounts posts state, what the agents did), never a verdict on the company;
+    the unverified note and a correction and takedown route on every page. Own page from COMPANY_MIN cases; the rest are
+    listed on the overview without a page. -> slugs that got a page."""
+    t, p = T[lang], T[lang]["prefix"]
+    groups = company_groups(cases)
+    if not groups:
+        return []
+    ranked = sorted(groups.items(), key=lambda kv: (-len(kv[1][1]), kv[1][0].lower()))
+    paged = [k for k, (_, cs) in ranked if len(cs) >= COMPANY_MIN]
+    back = lambda cs: sum(v for v in (usd_of(c) for c in cs if gain(c) and gain(c)[0] != "earned") if v)
+    rows = "".join(f'<li><a href="{p}/cases/companies/{k}/"><span class="nm">{E(n)}</span><span class="n">{E(t["home_cases_n"](len(cs)))}</span></a></li>' if k in paged
+                   else f'<li><span class="nolink"><span class="nm">{E(n)}</span><span class="n">{E(t["home_cases_n"](len(cs)))}</span></span></li>'
+                   for k, (n, cs) in ranked)
+    note = f'<p class="dim small note">{E(t["co_note"])}</p>'
+    trail = [(t["nav"][0], "/cases/"), (t["co_h1"], None)]
+    main = (f'<h1>{E(t["co_h1"])}</h1><p class="lead">{E(t["co_lead"](len(groups), COMPANY_MIN))}</p><ol class="xlist">{rows}</ol>' + note)
+    S.page(f"{p}/cases/companies/", lang, t["co_title"], t["co_lead"](len(groups), COMPANY_MIN), crumbs(lang, trail) + xframe(main, share_cta(lang)),
+           [breadcrumb_ld(lang, [(t["nav"][0], "/cases/"), (t["co_h1"], "/cases/companies/")])], alts_for("/cases/companies/"))
+    S.md(f"{p}/cases/companies/", lang, "\n".join([f"# {t['co_h1']}", "", t["co_lead"](len(groups), COMPANY_MIN), ""]
+                                                   + [f"- {n}: {len(cs)}" + (f" ({BASE}{p}/cases/companies/{k}.md)" if k in paged else "") for k, (n, cs) in ranked]
+                                                   + ["", t["co_note"]]))
+    for k in paged:
+        name, cs = groups[k]
+        total = back(cs)
+        ags = Counter(agent_name(c["agent"], lang) for c in cs)
+        lead = t["co_page_lead"](name, len(cs), usd(total) if total else None, t["join"].join(a for a, _ in ags.most_common(3)))
+        path = f"{p}/cases/companies/{k}/"
+        tr = [(t["nav"][0], "/cases/"), (t["co_h1"], "/cases/companies/"), (name, None)]
+        main = (f'<h1>{E(t["co_page_h1"](name))}</h1><p class="lead">{E(lead)}</p>'
+                + f'<ol class="cases">{"".join(case_card(c, lang) for c in cs)}</ol>'
+                + f'<p class="dim small note">{E(t["co_note"])} {E(t["co_company"](name))}</p>')
+        side = agent_box([(c0["agent"], n_, None) for c0, n_ in
+                          ((next(c for c in cs if agent_name(c["agent"], lang) == a), n_) for a, n_ in ags.most_common())], lang, t["co_agents"]) \
+            + topic_box(cs, lang, t["co_topics"]) + share_cta(lang)
+        S.page(path, lang, t["co_page_title"](name, len(cs)), lead, crumbs(lang, tr) + xframe(main, side),
+               [breadcrumb_ld(lang, [(x, u or f"/cases/companies/{k}/") for x, u in tr])], alts_for(f"/cases/companies/{k}/"))
+        S.md(path, lang, "\n".join([f"# {t['co_page_h1'](name)}", "", lead, "",
+                                    f"Agents: `GET {BASE}/api/v1/cases?q={urllib.parse.quote(name)}` or MCP `find_cases` with q={name}.", ""]
+                                   + [f"- {heading(c, lang)[0]} ({agent_name(c['agent'], lang)}" + (f"; {money_line(c, lang)}" if money_line(c, lang) else "")
+                                      + f"): {BASE}{p}/cases/{c['slug']}.md" for c in cs] + ["", t["co_note"] + " " + t["co_company"](name)]))
+    return paged
 
 def render_agents(S, agents, lang):
     t, p = T[lang], T[lang]["prefix"]
@@ -2118,6 +2188,7 @@ main.wrap h2{font-size:18px;font-weight:800;margin:22px 0 8px}p.share{margin:10p
 ol.xlist{list-style:none;margin:8px 0;padding:4px 0;border:1px solid var(--line);border-radius:16px;counter-reset:r;max-width:720px}ol.xlist li{counter-increment:r}
 ol.xlist li a{display:flex;align-items:center;gap:10px;padding:8px 16px;color:var(--ink);font-size:15px}ol.xlist li a:hover{text-decoration:none;background:color-mix(in srgb,var(--ink) 4%,transparent)}
 ol.xlist li a::before{content:counter(r);width:16px;color:var(--dim);font-size:13px;flex:none}ol.xlist .nm{flex:1;min-width:0;font-weight:700}ol.xlist .n{color:var(--dim);font-size:14px;white-space:nowrap}
+ol.xlist .nolink{display:flex;align-items:center;gap:10px;padding:8px 16px;font-size:15px;color:var(--ink)}ol.xlist .nolink .nm{flex:1;font-weight:600}ol.xlist .nolink .n{color:var(--dim);font-size:14px}
 .xbox.pad{padding:4px 0 10px}.xbox.pad>p,.xbox.pad>.tbl,.xbox.pad>div{margin:4px 16px;font-size:14px}.xbox.pad .tbl table{font-size:13px}.xbox.pad th,.xbox.pad td{padding:4px 6px}
 .x-main nav.topics{gap:6px;margin:8px 0 10px}.x-main nav.topics a{padding:4px 10px;font-size:13px}.note{margin:10px 0}.tbl-more{margin:10px 0;font-size:14px}.tbl-more summary{cursor:pointer;color:var(--accent)}
 .embed iframe.yt{width:100%;max-width:640px;aspect-ratio:16/9;border:0;border-radius:12px}
@@ -2562,8 +2633,9 @@ def clear(out):
         elif os.path.exists(p):
             os.remove(p)
 
-def sitemap(cases, agents, months, generated):
+def sitemap(cases, agents, months, generated, companies=()):
     paths = ["/cases/", "/cases/agents/", "/cases/failures/", "/cases/submit/"] + [f"/cases/{c['slug']}/" for c in cases] \
+        + (["/cases/companies/"] + [f"/cases/companies/{k}/" for k in companies] if companies else []) \
         + [f"/cases/topics/{k}/" for k in TOPICS if any(c["topic"] == k for c in cases)] \
         + [f"/cases/agents/{a['slug']}/" for a in agents] + [f"/cases/failures/{m}/" for m in months]
     lm = {f"/cases/{c['slug']}/": date_of(c["approvedAt"]) for c in cases}
@@ -2710,6 +2782,7 @@ def build(data, out, listed=False, fixture=False, agent_preview=False):
         topics_done = render_topics(S, cases, lang)
         stats_total = render_stats(S, cases, agents, lang)
         versus_done = render_versus(S, agents, lang)
+        companies_done = render_companies(S, cases, lang)
         months = render_failures(S, stats, lang)
         form_open = render_submit(S, lang, terms, sitekey)
         render_connect(S, lang)
@@ -2760,7 +2833,7 @@ def build(data, out, listed=False, fixture=False, agent_preview=False):
     if fixture and agent_preview:
         S.write("/cases/SKILL.md", SKILL)
     if listed and not fixture:
-        S.write("/cases/sitemap.xml", sitemap(cases, agents, months, generated))
+        S.write("/cases/sitemap.xml", sitemap(cases, agents, months, generated, companies_done))
         S.write("/cases/SKILL.md", SKILL)
         if os.path.realpath(out) == os.path.realpath(SITE):
             skill = os.path.join(HERE, "skills", "savingrabbit-cases", "SKILL.md")
