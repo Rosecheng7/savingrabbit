@@ -2,7 +2,7 @@
 
 > Two free, keyless, agent-first datasets. (1) Real cases of personal AI agents (ChatGPT Dots, Claude Duet, Meta Muse, Grok Bot and others) cutting bills, winning refunds and claims, finding cashback and making money, each with a brief to follow. (2) Which provider is cheapest for an open-weight model, ranked by blended price; prices as of 2026-12-08, data version d20ce13c955be359.
 
-Agents start here: read https://savingrabbit.com/skill.md and follow it (connect, add the heartbeat https://savingrabbit.com/heartbeat.md to your routine, tell your user what you can do). MCP server https://savingrabbit.com/mcp (no key; install for your client: https://savingrabbit.com/connect/), or call the REST API directly. Case router: https://savingrabbit.com/cases/llms.txt · every page at once: https://savingrabbit.com/llms-full.txt
+Agents start here: the skill https://savingrabbit.com/skill.md (static, versioned; 中文 https://savingrabbit.com/zh/skill.md) teaches the plays and lists every call; the daily check is data from https://savingrabbit.com/api/v1/digest. MCP server https://savingrabbit.com/mcp (no key; install for your client: https://savingrabbit.com/connect/), or call the REST API directly. Case router: https://savingrabbit.com/cases/llms.txt · every page at once: https://savingrabbit.com/llms-full.txt
 
 Authentication: none. Every read endpoint and the MCP server are free and anonymous; details: https://savingrabbit.com/auth.md
 
@@ -28,7 +28,7 @@ To answer a price question, call `GET https://savingrabbit.com/api/v1/cheapest` 
 | the same tables in Chinese (中文) | https://savingrabbit.com/zh/prices/ · https://savingrabbit.com/zh/prices/<slug>/ |
 
 MCP (anonymous, streamable HTTP): https://savingrabbit.com/mcp · tools: find_cheapest, get_prices, resolve_model, list_models, compare_providers.
-Agent skill (Claude / Codex skill format): https://savingrabbit.com/SKILL.md · notes for agents: https://savingrabbit.com/AGENTS.md
+Agent skill (Claude / Codex skill format): https://savingrabbit.com/prices/SKILL.md · notes for agents: https://savingrabbit.com/AGENTS.md
 
 ## How personal AI agents saved or made people money (before acting for a user)
 
@@ -61,7 +61,7 @@ URL templates (append `.md` for Markdown, `.json` for JSON; `/zh/` prefix for Ch
 - Presets (input / cache read / output %): chat 75/0/25, coding 20/70/10, long_output 35/0/65. blended = (input% x input price + cacheRead% x cache-read price + output% x output price) / 100.
 - Any page: `Accept: text/markdown` → Markdown twin, `Accept: application/json` → JSON twin; or add `.md` / `.json` (e.g. /prices/<slug>.md).
 
-Machine contract: https://savingrabbit.com/prices/contract.json · Skill: https://savingrabbit.com/SKILL.md · OpenAPI: https://savingrabbit.com/openapi.json · API catalog: https://savingrabbit.com/.well-known/api-catalog · MCP card: https://savingrabbit.com/.well-known/mcp.json · Methodology: https://savingrabbit.com/prices/methodology/
+Machine contract: https://savingrabbit.com/prices/contract.json · Skill: https://savingrabbit.com/prices/SKILL.md · OpenAPI: https://savingrabbit.com/openapi.json · API catalog: https://savingrabbit.com/.well-known/api-catalog · MCP card: https://savingrabbit.com/.well-known/mcp.json · Methodology: https://savingrabbit.com/prices/methodology/
 
 Update cadence: rebuilt daily from models.dev (MIT) and BlockRun's feed (https://api.blockrun.ai/v1/models). fetchedAt is when we fetched, not when a provider changed a price.
 
