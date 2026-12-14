@@ -255,6 +255,16 @@ def test():
                  [r["callUrl"] for e in lj["free"] for r in e["providers"] if r.get("callUrl")]
         assert linked and all(checked.get(u, {}).get("status") == 200 for u in linked), [u for u in linked if checked.get(u, {}).get("status") != 200]
 
+    # --- the data version moves when only a capability or call recipe changes (a pin must not drift)
+    import copy as _copy
+    m2 = _copy.deepcopy(models)
+    v0 = B.version_of(m2)
+    m2[0]["providers"][0]["capabilities"] = {**(m2[0]["providers"][0]["capabilities"] or {}), "tools": not (m2[0]["providers"][0]["capabilities"] or {}).get("tools")}
+    assert B.version_of(m2) != v0
+    m3 = _copy.deepcopy(models)
+    m3[0]["providers"][0]["call"] = {"baseUrl": "https://changed.example/v1", "model": "x", "apiKeyEnv": None, "auth": "none", "docs": "https://changed.example", "source": "models.dev"}
+    assert B.version_of(m3) != B.version_of(models)
+
     # --- scenario 2: BlockRun is cheapest -> it ranks first and only then gets the word
     site2, (models2, *_rest) = build(fixture({"input": 0.01, "output": 0.1, "cache_read": 0.001}))
     f2 = next(m for m in models2 if m["slug"] == "deepseek-v4.1-flash")

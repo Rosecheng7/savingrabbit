@@ -203,6 +203,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--in", dest="src", required=True)
     ap.add_argument("--out", default=os.path.join(HERE, "data", "cases_seed"))
+    ap.add_argument("--workers", type=int, default=1)
     args = ap.parse_args()
     key = open(KEY_FILE).read().strip()
     cases, seen, dropped = [], set(), Counter()
@@ -220,11 +221,11 @@ def main():
                 dropped["promotional"] += 1
                 continue
             norm = urllib.parse.urlunsplit(urllib.parse.urlsplit(url)._replace(query="", fragment=""))
-            key = (norm, (c.get("title_en") or "").strip().lower())       # one article can report two different cases
-            if key in seen:
+            dedupe = (norm, (c.get("title_en") or "").strip().lower())    # one article can report two different cases
+            if dedupe in seen:
                 dropped["duplicate_case"] += 1
                 continue
-            seen.add(key)
+            seen.add(dedupe)
             c["source_url"] = norm
             cases.append(c)
     os.makedirs(args.out, exist_ok=True)
@@ -242,7 +243,7 @@ def main():
             cache[case_key(c)] = cls
             cost[0] += usd
             json.dump(cache, open(cache_path, "w"), indent=1, ensure_ascii=False)
-    with cf.ThreadPoolExecutor(3) as ex:
+    with cf.ThreadPoolExecutor(args.workers) as ex:              # alpha.sh keys answer 401 to concurrent calls: default 1
         list(ex.map(work, todo))
     if failed:
         sys.exit("classification failed (rerun to retry; finished ones are cached):\n  " + "\n  ".join(failed))

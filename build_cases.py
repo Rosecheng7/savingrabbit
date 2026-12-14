@@ -1301,8 +1301,9 @@ def render_terms(S, terms, lang):
 def render_submit(S, lang, terms, sitekey):
     t, p = T[lang], T[lang]["prefix"]
     path = f"{p}/cases/submit/"
+    star = ' <span aria-hidden="true">*</span>'     # outside the f-string: Python < 3.12 rejects backslashes in f-string expressions
     f = lambda id_, label, inp, hint=None, err=None, req=False: (
-        f'<div class="field"><label for="{id_}">{E(label)}{" <span aria-hidden=\"true\">*</span>" if req else ""}</label>{inp}'
+        f'<div class="field"><label for="{id_}">{E(label)}{star if req else ""}</label>{inp}'
         + (f'<span id="{id_}-hint" class="dim">{E(hint)}</span>' if hint else "")
         + (f'<span id="{id_}-err" class="error-msg"><span role="img" aria-label="{E(t["error"])}">✕</span> {E(err)}</span>' if err else "") + "</div>")
     trail = [(t["nav"][0], "/cases/"), (t["nav"][3], None)]

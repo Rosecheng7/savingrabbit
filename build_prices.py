@@ -443,7 +443,9 @@ def free_json(e):
             "modelPage": e["modelPage"], "providers": [free_row_json(f) for f in e["providers"]]}
 
 def version_of(models, free=()):
-    core = [[f["slug"], r["providerId"], r["modelId"], "free", r["contextWindow"]] for f in free for r in f["providers"]] + [[m["slug"], r["providerId"], r["modelId"], s(r["input"]), s(r["output"]), s(r["cacheRead"]), r["contextWindow"]]
+    """Everything an answer can depend on: ids, prices, context, capabilities and the call recipe (a pin must not drift)."""
+    extra = lambda r: json.dumps([r.get("capabilities"), r.get("call")], sort_keys=True, separators=(",", ":"))
+    core = [[f["slug"], r["providerId"], r["modelId"], "free", r["contextWindow"], extra(r)] for f in free for r in f["providers"]] + [[m["slug"], r["providerId"], r["modelId"], s(r["input"]), s(r["output"]), s(r["cacheRead"]), r["contextWindow"], extra(r)]
             for m in models for r in m["providers"]]
     return hashlib.sha256(json.dumps(sorted(core, key=str), separators=(",", ":")).encode()).hexdigest()[:16]
 

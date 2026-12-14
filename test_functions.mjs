@@ -205,6 +205,16 @@ res = await A.middleware(ctx("/", { headers: { accept: "application/json" } }));
 assert.match(res.headers.get("content-type"), /text\/html/);
 // twin paths
 assert.deepEqual(A.twinsOf("/prices/"), { md: "/prices.md", json: "/prices.json" });
+// JSON is language-free: Chinese pages negotiate to the English-path JSON twin
+assert.deepEqual(A.twinsOf("/zh/prices/deepseek-v4.1-flash/"), { md: "/zh/prices/deepseek-v4.1-flash.md", json: "/prices/deepseek-v4.1-flash.json" });
+assert.deepEqual(A.twinsOf("/zh/cases/x/"), { md: "/zh/cases/x.md", json: "/cases/x.json" });
+assert.deepEqual(A.twinsOf("/zh/"), { md: "/zh.md", json: null });
+// find_cheapest with free=true: the MCP text summary must not dereference the null preset
+{
+  const res = A.mcpHandle(d, { jsonrpc: "2.0", id: 99, method: "tools/call", params: { name: "find_cheapest", arguments: { free: true } } });
+  assert.equal(res.result.isError, false);
+  assert.match(res.result.content[0].text, /free tiers/);
+}
 assert.equal(A.twinsOf("/prices.json"), null);
 assert.equal(A.twinsOf("/.well-known/api-catalog"), null);
 
