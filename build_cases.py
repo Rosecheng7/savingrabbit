@@ -79,7 +79,7 @@ EMBED = {"x", "tiktok"}                    # official embeds, loaded on click; x
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 RESERVED = {"agents", "failures", "submit"}
 NARRATIVE = ("user_need", "agent_questions", "process_summary")
-CONSTRAINT_ORDER = ["budget", "size", "deadline", "return_window", "allergies", "dietary", "brand", "quantity", "delivery", "other"]
+CONSTRAINT_ORDER = ["budget", "size", "color", "deadline", "return_window", "allergies", "dietary", "brand", "quantity", "delivery_speed", "delivery", "other"]
 DEL = "hello@blockrun.ai"                   # deletion requests and impersonation reports (pipeline sets withdrawn_at / rejected)
 SUBMIT = "/api/submit"                     # Pages Function -> Supabase public.submissions (lib/submit_api.mjs)
 TERMS_DIR = os.path.join(HERE, "terms")     # counsel's text: VERSION, en.md, zh.md, optional summary.en.md / summary.zh.md
@@ -101,7 +101,7 @@ T = {
                  "fulfillment_issue": "Fulfillment error", "refund_pain": "Hard to refund or cancel",
                  "privacy_concern": "Privacy concern", "other": "Other (small counts combined)"},
         "cons": {"budget": "Budget", "size": "Size", "deadline": "Deadline", "return_window": "Return window",
-                 "allergies": "Allergies", "dietary": "Dietary", "brand": "Brand", "quantity": "Quantity", "delivery": "Delivery", "other": "Other"},
+                 "allergies": "Allergies", "dietary": "Dietary", "brand": "Brand", "quantity": "Quantity", "delivery": "Delivery", "delivery_speed": "Delivery speed", "color": "Color", "other": "Other"},
         "band": {"lt25": "Under $25", "25-100": "$25–100", "100-500": "$100–500", "500plus": "$500 and up", "none": "No budget stated"},
         "money_impact": {"overspend": "Overspent", "unauthorized_charge": "Charged without approval", "refunded": "Refunded",
                          "saved": "Saved", "earned": "Earned", "recovered": "Recovered", "avoided": "Avoided"},
@@ -225,7 +225,7 @@ T = {
                  "bad_merchant": "商家不靠谱", "fulfillment_issue": "配送/预订信息出错", "refund_pain": "退款或取消困难",
                  "privacy_concern": "隐私担忧", "other": "其他（小样本合并）"},
         "cons": {"budget": "预算", "size": "尺码", "deadline": "截止时间", "return_window": "退货期", "allergies": "过敏",
-                 "dietary": "饮食要求", "brand": "品牌", "quantity": "数量", "delivery": "配送", "other": "其他"},
+                 "dietary": "饮食要求", "brand": "品牌", "quantity": "数量", "delivery": "配送", "delivery_speed": "配送时效", "color": "颜色", "other": "其他"},
         "band": {"lt25": "$25 以下", "25-100": "$25–100", "100-500": "$100–500", "500plus": "$500 以上", "none": "未说明预算"},
         "money_impact": {"overspend": "多花了", "unauthorized_charge": "未经确认被扣款", "refunded": "退回",
                          "saved": "省了", "earned": "赚了", "recovered": "追回", "avoided": "避免损失"},

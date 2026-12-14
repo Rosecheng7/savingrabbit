@@ -44,6 +44,13 @@ AGENTS = {  # slug: (name, name_zh). Personal agent market as of 2026-12; check 
     "doubao": ("Doubao", "豆包"), "qwen": ("Qwen", "千问"), "lingguang": ("Lingguang", "灵光"), "kimi": ("Kimi", "Kimi"),
     "donotpay": ("DoNotPay", "DoNotPay"), "custom-agent": ("Custom agent", "自建 agent"),
 }
+# DeepSeek sometimes coins a slug for a product variant; fold those into the canonical agent.
+ALIASES = {"qwen-go": "qwen", "qianwen-go": "qwen", "qianwen": "qwen", "chatgpt-pro": "chatgpt", "chatgpt-plus": "chatgpt",
+           "grok-chatbot": "grok", "meta-ai-muse": "meta-muse", "muse": "meta-muse", "dots": "chatgpt-dots", "duet": "claude-duet",
+           "opencode-deepseek-research-agent": "custom-agent", "counterforce-health-ai-assistant": "custom-agent",
+           "clawdbot": "openclaw", "perplexity-computer": "perplexity-computer"}
+AGENTS_EXTRA = {"perplexity-computer": ("Perplexity Computer", "Perplexity Computer")}
+
 FX_USD = {"USD": 1.0, "EUR": 1.08, "GBP": 1.27, "CNY": 0.14, "CAD": 0.73, "AUD": 0.66, "INR": 0.012, "JPY": 0.0067, "HKD": 0.128, "SGD": 0.74}
 FX_DATE = "2026-12-13"   # approximate rates, for budget bands and sorting only
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
@@ -80,7 +87,7 @@ def case_key(c):
 
 
 def deepseek(case_text, key):
-    body = {"model": MODEL, "temperature": 0, "max_tokens": 600, "response_format": {"type": "json_object"},
+    body = {"model": MODEL, "temperature": 0, "max_tokens": 2000, "response_format": {"type": "json_object"},
             "messages": [{"role": "user", "content": PROMPT.format(agents=", ".join(f"{k}: {v[0]}" for k, v in AGENTS.items()), case=case_text)}]}
     req = urllib.request.Request(ENDPOINT, data=json.dumps(body).encode(), method="POST",
                                  headers={"Authorization": f"Bearer {key}", "content-type": "application/json"})
@@ -137,8 +144,8 @@ def platform_of(case):
 def row(case, cls):
     url = case["source_url"]
     rid = str(uuid.uuid5(uuid.NAMESPACE_URL, url + "|" + (case.get("title_en") or "").strip().lower()))
-    agent = cls["agent_slug"]
-    name, name_zh = AGENTS.get(agent, (cls.get("agent_name") or agent, cls.get("agent_name_zh") or cls.get("agent_name") or agent))
+    agent = ALIASES.get(cls["agent_slug"], cls["agent_slug"])
+    name, name_zh = {**AGENTS, **AGENTS_EXTRA}.get(agent, (cls.get("agent_name") or agent, cls.get("agent_name_zh") or cls.get("agent_name") or agent))
     prov = dict(case.get("field_provenance") or {})
     mr = case.get("money_result") or None
     impact, mprov = {}, prov.pop("money_result", None)

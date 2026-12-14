@@ -70,9 +70,10 @@ const ins = calls[1];
 assert.equal(ins.url, "https://submissions-api.example.run.app/v1/submissions");
 assert.equal(ins.init.headers.authorization, "Bearer api-secret");
 assert.equal(ins.init.headers["content-type"], "application/json");
-assert.deepEqual(Object.keys(JSON.parse(ins.init.body)).sort(), ["agent_name_raw", "contact_email", "display_name", "source_url", "story", "terms_version"]);
+assert.deepEqual(Object.keys(JSON.parse(ins.init.body)).sort(), ["agent_name_raw", "contact_email", "display_name", "source_url", "story", "terms_accepted", "terms_version"]);
+assert.equal(JSON.parse(ins.init.body).terms_accepted, true);
 assert.deepEqual(JSON.parse(ins.init.body), { contact_email: "me@example.com", source_url: null, story: "My agent bought the wrong size.",
-  agent_name_raw: "Acme", display_name: null, terms_version: VERSION });
+  agent_name_raw: "Acme", display_name: null, terms_version: VERSION, terms_accepted: true });
 calls.length = 0;
 
 // a link to the submitter's own post, credited
@@ -109,6 +110,7 @@ assert.ok(socialUrl("https://x.com/a/status/1") && socialUrl("https://vm.tiktok.
 assert.equal(extractSocialUrl("xhslink.com/a/Zz9"), "https://xhslink.com/a/Zz9");
 assert.equal(extractSocialUrl("http://x.com/a/status/1."), "https://x.com/a/status/1");
 assert.equal(extractSocialUrl("https://evil.example/x.com/a"), null);
+assert.ok(!socialUrl("https://user:pw@x.com/a/status/1") && !socialUrl("https://x.com:8443/a/status/1") && socialUrl("https://x.com:443/a/status/1"));
 assert.equal(validate({ ...good }, null).error[1], "TERMS_CHANGED");     // no terms published -> nothing accepted
 
 // honeypot: looks accepted, stores nothing
