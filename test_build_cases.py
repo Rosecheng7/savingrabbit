@@ -267,6 +267,8 @@ def test():
     assert why is None and sc["draftedBy"] == "claude" and "Drafted by their Claude" in C.case_card(sc, "en") and "由 TA 的 Claude 起草" in C.case_card(sc, "zh")
     assert C.normalize(dict(vid, source_type="social", via="agent", client="claude"))[0]["draftedBy"] is None     # only a reader's own submission can be agent-drafted
     assert "AI advised, person did it" in C.case_card(vc, "en") and "Business" in C.case_card(vc, "en") and "AI 出主意" in C.case_card(vc, "zh")
+    assert json.load(open(os.path.join(outp, "cases.json")))["base"] == B.BASE      # API links follow the host the data was built for
+    assert 'name="sort"' in read(outp, "/cases/index.html") and 'data-date="' in read(outp, "/cases/index.html")
     assert "data-agent-site-index" in hm and "data-agent-site-index" in read(outp, f"/cases/{hp['slug']}/index.html")   # agents reading only HTML still find llms.txt
     assert os.path.exists(os.path.join(outp, "cli/index.html")) and "savingrabbit.com/cli/" in read(outp, "/cli/index.html")
     assert os.path.exists(os.path.join(outp, "zh/index.html")) and os.path.exists(os.path.join(outp, "cases/img/medical.jpg"))

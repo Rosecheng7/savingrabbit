@@ -154,7 +154,7 @@ T = {
         "open": lambda p: f"Open on {p}", "by": "Shared with permission by", "no_author": "Author not named: we show authors only with their permission.",
         "source_h": "Source", "sub_on": lambda d: "Written by the person it happened to, on savingrabbit.com" + (f", {d}" if d else "") + ".",
         "by_sub": "Shared by", "anon": "Submitted anonymously.", "submitted": "Submitted", "sub_post": "Submitted to savingrabbit.com by the person who posted it.",
-        "more": lambda a: f"More with {a}", "all_cases": "All cases", "similar_h": lambda tp: f"More in {tp}", "show_brief": "Show the brief",
+        "more": lambda a: f"More with {a}", "all_cases": "All cases", "similar_h": lambda tp: f"More in {tp}", "show_brief": "Show the brief", "sort_l": "Sort", "sort_big": "Biggest result", "sort_new": "Newest",
         "fb_q": "Did you try this?", "fb_worked": "It worked for me too", "fb_thanks": "Thanks, counted.", "fb_again": "You already said so today.",
         "fb_agents": "{n} agents that followed this brief report it worked.", "fb_people": "{n} people say it worked for them too", "fb_copies": "brief copied {n} times",
         "fb_saved_q": "What did it save you? (optional)", "fb_saved_send": "Add", "fb_report": "Didn't work, or out of date? Tell us privately",
@@ -217,7 +217,10 @@ T = {
         "sb_delete": f"To delete your submission, or to report someone submitting your post as theirs, email {DEL}.",
         "sb_err": "Couldn't send. You can also email hello@savingrabbit.com.", "sb_req": "Fields marked * are required.",
         "sb_e_email": "Add an email we can reach you at.", "sb_e_story": "Tell us what happened, or add a link to your post.",
-        "sb_agent_h": "Let your agent fill it in", "sb_agent_p": "If your agent is connected to SavingRabbit, ask it to share what it did: it drafts this form for you (share_case), and you check it and press send.",
+        "sb_agent_h": "Easiest: let your agent write it up", "sb_agent_p": "Your agent has the whole conversation. Paste this to it: it removes your personal details, shows you the exact text, and gives you a link that opens this form filled in. You just check it and send.",
+        "sb_self": "Or write it yourself below.",
+        "sb_safe": "We never contact the company. Delete any time with your deletion code. We don't sell your story.",
+        "sb_safe_h": "Worried the company will see it?", "sb_safe_long": "We never contact the company, and we don't show your name, handle or anything that identifies you unless you ask. Links to your own post are optional. You can send it later, and delete it any time.",
         "sb_full_h": "Most useful to send",
         "sb_full": ("Full conversations are the most useful thing you can send: they let other people's agents reuse what worked. "
                     "For now, paste the relevant part into the box; a file upload is coming."),
@@ -329,7 +332,7 @@ T = {
         "open": lambda p: f"在 {p} 打开", "by": "经作者授权展示：", "no_author": "未署名：只有作者授权后我们才展示作者。",
         "source_h": "来源", "sub_on": lambda d: "由当事人在 savingrabbit.com 投稿" + (f"，{d}" if d else "") + "。",
         "by_sub": "投稿人：", "anon": "匿名投稿。", "submitted": "投稿时间", "sub_post": "由发帖人本人投稿到 savingrabbit.com。",
-        "more": lambda a: f"{a} 的更多案例", "all_cases": "全部案例", "similar_h": lambda tp: f"更多「{tp}」案例", "show_brief": "展开方案",
+        "more": lambda a: f"{a} 的更多案例", "all_cases": "全部案例", "similar_h": lambda tp: f"更多「{tp}」案例", "show_brief": "展开方案", "sort_l": "排序", "sort_big": "金额最大", "sort_new": "最新",
         "fb_q": "你试过这个方法吗？", "fb_worked": "我也成功了", "fb_thanks": "谢谢，已记录。", "fb_again": "你今天已经说过了。",
         "fb_agents": "照这个方案做过的 agent 中，有 {n} 个报告成功。", "fb_people": "{n} 个人说对他们也管用", "fb_copies": "方案被复制了 {n} 次",
         "fb_saved_q": "帮你省了多少？（选填）", "fb_saved_send": "添加", "fb_report": "没用，或者已经过时？私下告诉我们",
@@ -391,7 +394,10 @@ T = {
         "sb_delete": f"申请删除自己的投稿，或者投诉有人冒用了你的帖子，请发邮件到 {DEL}。",
         "sb_err": "提交失败。也可以发邮件到 hello@savingrabbit.com。", "sb_req": "标 * 的为必填项。",
         "sb_e_email": "请填写可以联系到你的邮箱。", "sb_e_story": "请讲讲经过，或者填写你的帖子链接。",
-        "sb_agent_h": "让你的 agent 帮你填", "sb_agent_p": "如果你的 agent 已经接入 SavingRabbit，让它分享刚才做的事：它会替你填好这张表（share_case），你检查一下再点发送。",
+        "sb_agent_h": "最省事：让你的 agent 帮你写", "sb_agent_p": "你的 agent 手里有完整的对话。把下面这段话发给它：它会去掉你的个人信息，先给你看原文，再给你一个打开就已填好这张表的链接。你只要检查一下，点发送。",
+        "sb_self": "也可以在下面自己写。",
+        "sb_safe": "我们从不联系涉及的公司。凭删除码随时可删。我们不卖你的故事。",
+        "sb_safe_h": "担心公司看到？", "sb_safe_long": "我们从不联系涉及的公司，除非你要求，否则不显示你的名字、账号或任何能认出你的信息。附上自己的帖子是选填。你可以晚点再发，也可以随时删除。",
         "sb_full_h": "最有价值的内容",
         "sb_full": "完整的 agent 对话最有价值：别人的 agent 可以直接复用成功的做法。目前请把相关部分粘贴到文本框里，文件上传功能稍后上线。",
         "sb_closed": "条款正式发布后开放投稿。在那之前，可以把你的经历发邮件到 hello@savingrabbit.com。",
@@ -946,7 +952,8 @@ def case_card(c, lang):
     if price:
         facts.append(f'<span class="mono">{E(price)}</span>')
     return (f'<li class="case" data-topic="{c["topic"]}" data-agent="{E(c["agent"]["slug"])}" data-task="{c["taskType"]}" data-cat="{E((c["category"] or "").lower())}" '
-            f'data-band="{c["budgetBand"] or "none"}" data-outcome="{c["outcome"]}" data-cons="{E(" ".join(c["constraints"]))}" data-text="{E(search)}">'
+            f'data-band="{c["budgetBand"] or "none"}" data-outcome="{c["outcome"]}" data-cons="{E(" ".join(c["constraints"]))}" data-text="{E(search)}" '
+            f'data-date="{E(str(c["post"]["postedAt"] or "")[:10])}">'
             f'<p class="meta">{badge(c["agent"], lang)}<a class="agent" href="{p}/cases/agents/{c["agent"]["slug"]}/">{E(an)}</a>'
             f'<span class="sep">·</span><a href="{p}/cases/topics/{c["topic"]}/">{E(t["topic"][c["topic"]])}</a>'
             + (f'<span class="sep">·</span><time datetime="{E(date_of(when))}">{E(date_of(when))}</time>' if when else "") + '</p>'
@@ -1060,6 +1067,7 @@ def render_index(S, cases, lang):
                + (f'<fieldset class="cons"><legend>{E(t["f_cons"])}</legend>'
                   + "".join(f'<label><input type="checkbox" name="cons" value="{E(k)}"> {E(cons_label(k))}</label>' for k in cons_keys)
                   + "</fieldset>" if cons_keys else "")
+               + f'<div class="field"><label for="f-sort">{E(t["sort_l"])}</label><select id="f-sort" name="sort">{option("big", t["sort_big"])}{option("new", t["sort_new"])}</select></div>'
                + f'<div class="field actions"><button type="reset" class="btn">{E(t["reset"])}</button></div></form></search>')
     by_agent = Counter(c["agent"]["slug"] for c in cases)
     first = {}
@@ -1706,9 +1714,10 @@ def render_submit(S, lang, terms, sitekey):
         + (f'<span id="{id_}-hint" class="dim">{E(hint)}</span>' if hint else "")
         + (f'<span id="{id_}-err" class="error-msg"><span role="img" aria-label="{E(t["error"])}">✕</span> {E(err)}</span>' if err else "") + "</div>")
     trail = [(t["nav"][0], "/cases/"), (t["nav"][3], None)]
-    head_ = f'<h1 id="sb-h">{E(t["sb_h1"])}</h1><p class="lead">{E(t["sb_lead"])}</p>'
-    side_ = (f'<section class="xbox pad"><h2>{E(t["sb_agent_h"])}</h2><p>{E(t["sb_agent_p"])}</p><p><a href="{p}/connect/">{E(t["strip_more"])} →</a></p></section>'
-             f'<section class="xbox pad"><h2>{E(t["sb_full_h"])}</h2><p>{E(t["sb_full"])}</p></section>')
+    head_ = (f'<h1 id="sb-h">{E(t["sb_h1"])}</h1><p class="lead">{E(t["sb_lead"])}</p>'
+             + f'<section class="agent-cta"><h2>{E(t["sb_agent_h"])}</h2><p>{E(t["sb_agent_p"])}</p>{tell_box(lang, ("after",))}<p class="dim small">{E(t["sb_self"])}</p></section>')
+    side_ = (f'<section class="xbox pad"><h2>{E(t["sb_safe_h"])}</h2><p>{E(t["sb_safe_long"])}</p></section>'
+             f'<section class="xbox pad"><h2>{E(t["sb_full_h"])}</h2><p>{E(t["sb_full"])}</p><p><a href="{p}/connect/">{E(t["strip_more"])} →</a></p></section>')
     intro = crumbs(lang, trail) + head_ + f'<p>{E(t["sb_full"])}</p>'
     if not (terms and sitekey):
         body = (intro + f'<p class="box">{md_inline(t["sb_closed"])}</p>'
@@ -1724,9 +1733,6 @@ def render_submit(S, lang, terms, sitekey):
             f'<p class="box" id="sb-code" role="status" hidden></p>'
             f'<p class="box" id="draft-note" role="status" hidden>{E(t["sb_draft"])}</p><p class="box" id="expired-note" hidden>{E(t["sb_expired"])}</p>'
             f'<p class="dim">{E(t["sb_req"])}</p>'
-            + f("f-email", t["sb_email"], '<input id="f-email" name="contact_email" type="email" autocomplete="email" maxlength="200" autocorrect="off" '
-                'autocapitalize="none" spellcheck="false" aria-describedby="f-email-hint" data-error="f-email-err">', t["sb_email_hint"], t["sb_e_email"])
-            + f'<div class="field check"><label for="f-reply"><input type="checkbox" id="f-reply" name="wants_reply" value="yes"> {E(t["sb_reply"])}</label></div>'
             + '<input type="hidden" name="via"><input type="hidden" name="client">'
             + f("f-story", t["sb_story"], '<textarea id="f-story" name="story" rows="9" maxlength="20000" aria-describedby="f-story-hint" data-error="f-story-err"></textarea>',
                 t["sb_story_hint"], t["sb_e_story"])
@@ -1736,6 +1742,10 @@ def render_submit(S, lang, terms, sitekey):
                 + '<datalist id="agent-names">' + "".join(f'<option value="{E(n)}">' for n in AGENT_SUGGEST) + '</datalist>')
             + f("f-display", t["sb_display"], '<input id="f-display" name="display_name" maxlength="80" autocomplete="nickname" aria-describedby="f-display-hint">',
                 t["sb_display_hint"])
+            + f("f-email", t["sb_email"], '<input id="f-email" name="contact_email" type="email" autocomplete="email" maxlength="200" autocorrect="off" '
+                'autocapitalize="none" spellcheck="false" aria-describedby="f-email-hint" data-error="f-email-err">', t["sb_email_hint"], t["sb_e_email"])
+            + f'<div class="field check"><label for="f-reply"><input type="checkbox" id="f-reply" name="wants_reply" value="yes"> {E(t["sb_reply"])}</label></div>'
+            + f'<p class="safe">{E(t["sb_safe"])}</p>'
             + (f'<div class="box terms-short"><strong>{E(t["sb_short"])}</strong><p>{md_inline(summary)}</p></div>' if summary else "")
             + f'<div class="field check"><label for="f-terms"><input type="checkbox" id="f-terms" name="terms_accepted" value="yes" required data-error="f-terms-err"> '
             f'{E(t["sb_terms"])} <a href="{p}/terms/" target="_blank" rel="noopener">{E(t["sb_terms_link"])}</a> <span aria-hidden="true">*</span></label>'
@@ -2118,7 +2128,9 @@ ol.xlist li a::before{content:counter(r);width:16px;color:var(--dim);font-size:1
 .bcard{border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:10px 14px;margin:8px 0 0}.bcard .bhead{font-size:13px;color:var(--dim);margin:0 0 4px}
 .bcard .bsec{padding:6px 0;border-top:1px dashed var(--line)}.bcard .bsec:first-of-type{border-top:0}.bcard h3{font-size:13px;font-weight:700;color:var(--dim);margin:0 0 2px}
 .bcard p,.bcard ul{margin:0;font-size:14px}.bcard ul{padding-left:18px}.bcard li{margin:2px 0}
-#submit-case{max-width:620px}#submit-case .field{margin:0 0 10px}#submit-case label{font-size:14px}#submit-case input:not([type=checkbox]){min-height:40px;padding:8px 12px}
+#submit-case{max-width:620px}.agent-cta{border:1px solid var(--accent);border-radius:14px;padding:10px 14px;margin:10px 0 16px;max-width:620px}
+main.wrap .agent-cta h2{margin:0 0 4px;font-size:17px}.agent-cta>p{margin:0 0 6px;font-size:14px}.agent-cta .tell{border:0;background:none;margin:0}.agent-cta .tell h2{display:none}
+.agent-cta .tell ul{padding:0 !important}.safe{font-size:14px;font-weight:600;color:var(--ok);margin:8px 0}#submit-case .field{margin:0 0 10px}#submit-case label{font-size:14px}#submit-case input:not([type=checkbox]){min-height:40px;padding:8px 12px}
 #submit-case textarea{min-height:150px}#submit-case .dim{font-size:13px}#submit-case .terms-short{font-size:13px;padding:10px 12px;margin:10px 0}#submit-case .terms-short p{margin:4px 0 0}
 #submit-case button[type=submit]{width:auto;padding:10px 28px;border-radius:999px}
 ol.xlist.bars li a{display:grid;grid-template-columns:16px 24px minmax(120px,200px) minmax(0,1fr) 36px;gap:0 10px}ol.xlist.bars li a::before{grid-column:1}
@@ -2213,9 +2225,12 @@ if (form) {
       c.hidden = !ok;
       if (ok) n++;
     }
-    // same order rule as the API: more of the query's terms first, then the list's own order
-    const list = $("#cases");
-    (qt.length ? [...cards].sort((a, b) => b._m - a._m || cards.indexOf(a) - cards.indexOf(b)) : cards).forEach((c) => list.append(c));
+    // a query orders like the API (more of its terms first); otherwise the chosen sort: biggest result (the list's own
+    // order) or newest (dated posts first)
+    const list = $("#cases"), idx = (c) => cards.indexOf(c);
+    const order = qt.length ? [...cards].sort((a, b) => b._m - a._m || idx(a) - idx(b))
+      : d.get("sort") === "new" ? [...cards].sort((a, b) => (b.dataset.date || "").localeCompare(a.dataset.date || "") || idx(a) - idx(b)) : cards;
+    order.forEach((c) => list.append(c));
     count.textContent = form.dataset.count.replace("{n}", n).replace("{total}", total);
     none.hidden = n > 0;
     if (push) {
@@ -2699,7 +2714,7 @@ def build(data, out, listed=False, fixture=False, agent_preview=False):
              "authors": "named only with the author's permission", "posts": "no post text or media is copied; post.url links to the original"}
     S.write("/cases.json", {"schema": SCHEMAS["dataset"], "version": vblock, "snapshot": data.get("snapshot"), "listed": listed and not fixture,
                             "fixture": fixture, **({"agentPreview": True} if fixture and agent_preview else {}), "rules": rules,
-                            "submissionsOpen": bool(form_open),
+                            "submissionsOpen": bool(form_open), "base": BASE,
                             "taxonomy": {"topics": TOPICS, "taskTypes": TASKS, "outcomes": OUTCOMES, "failureModes": MODES, "budgetBandsUsd": {k: [lo, hi] for k, lo, hi in BANDS}},
                             "agents": [agent_json(a) for a in agents], "cases": [case_json(c) for c in cases]})
     for c in cases:
