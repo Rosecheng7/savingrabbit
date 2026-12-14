@@ -34,11 +34,15 @@ export class SubmitLimiter {
 }
 
 /**
- * CaseFeedback: one Durable Object per case slug holding four counters: people's "worked for me too" / "didn't work for
- * me" (worked, didnt) and agents' report_outcome after following the case's brief (agent_worked, agent_didnt).
- * The Pages Function /api/feedback limits votes (one per salted IP per case per day, via SubmitLimiter) before it calls
- * POST /vote; GET / reads the counts. The object only counts: it never sees an IP or anything else about the voter.
+ * CaseFeedback: one Durable Object per case slug. Public signals are positive only (people's "worked for me too", agents'
+ * "worked" reports, brief copies). "Didn't work" and its reasons are private: kept for review, never shown as a public
+ * count, so a contributor is never publicly marked down. Optional savings people report are summed (n, sum).
+ *   POST /vote?v=<counter>[&usd=<amount>]   counters: worked didnt agent_worked agent_didnt copied reason_<key>
+ *   GET  /                                   all counters (the Pages Function decides what is public)
  */
+const COUNTERS = ["worked", "didnt", "agent_worked", "agent_didnt", "copied",
+  "reason_didnt_work", "reason_outdated", "reason_amount_wrong", "reason_looks_fake", "reason_other", "saved_n"];
+
 export class CaseFeedback {
   constructor(state) {
     this.state = state;
@@ -46,11 +50,16 @@ export class CaseFeedback {
 
   async fetch(request) {
     const url = new URL(request.url);
-    const c = { worked: 0, didnt: 0, agent_worked: 0, agent_didnt: 0, ...((await this.state.storage.get("c")) || {}) };
+    const c = { saved_sum: 0, ...Object.fromEntries(COUNTERS.map((k) => [k, 0])), ...((await this.state.storage.get("c")) || {}) };
     if (request.method === "POST" && url.pathname === "/vote") {
       const v = url.searchParams.get("v");
-      if (!(v in c)) return Response.json({ error: "INVALID_PARAMETER" }, { status: 400 });
+      if (!COUNTERS.includes(v) || v === "saved_n") return Response.json({ error: "INVALID_PARAMETER" }, { status: 400 });
       c[v] += 1;
+      const usd = Number(url.searchParams.get("usd"));
+      if ((v === "worked" || v === "agent_worked") && Number.isFinite(usd) && usd > 0 && usd < 1e6) {
+        c.saved_n += 1;
+        c.saved_sum = Math.round((c.saved_sum + usd) * 100) / 100;
+      }
       await this.state.storage.put("c", c);
     }
     return Response.json(c);

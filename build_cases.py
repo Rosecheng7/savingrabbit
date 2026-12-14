@@ -127,7 +127,7 @@ T = {
         "topic_answer": lambda x, n, ags, big: f"Yes. In {n} real cases, agents such as {ags} helped with {x.lower()}" + (f"; the biggest result: {big}." if big else "."),
         "topic_h1": lambda x: f"{x}: what AI agents did", "topic_lead": lambda n, d: f"{d} {n} real cases.",
         "topic_agents": "Agents in these cases", "money_back": "Money", "worth": "Worth knowing",
-        "share_cta": "Saved or made money with an AI agent? Share what happened", "community": "Shared by a reader",
+        "share_cta": "Did your agent save you money, or get it wrong? Share what happened", "community": "Shared by a reader",
         "reports": lambda n: f"{n} reports",
         "seed_preview": "Preview: real cases from public posts, summarised by us and not yet through final review.",
         "unverified": "Our summaries of public posts and videos, not verified with the people in them. Spot a mistake? Email hello@blockrun.ai.",
@@ -154,7 +154,11 @@ T = {
         "source_h": "Source", "sub_on": lambda d: "Written by the person it happened to, on savingrabbit.com" + (f", {d}" if d else "") + ".",
         "by_sub": "Shared by", "anon": "Submitted anonymously.", "submitted": "Submitted", "sub_post": "Submitted to savingrabbit.com by the person who posted it.",
         "more": lambda a: f"More with {a}", "all_cases": "All cases", "similar_h": lambda tp: f"More in {tp}", "show_brief": "Show the brief",
-        "fb_q": "Did this work for you too?", "fb_worked": "Worked for me too", "fb_didnt": "Didn't work for me", "fb_thanks": "Thanks, counted.", "fb_again": "You already voted on this case today.", "fb_agents": "Agents that followed this brief reported: {w} worked, {d} didn't.",
+        "fb_q": "Did you try this?", "fb_worked": "It worked for me too", "fb_thanks": "Thanks, counted.", "fb_again": "You already said so today.",
+        "fb_agents": "{n} agents that followed this brief report it worked.", "fb_people": "{n} people say it worked for them too", "fb_copies": "brief copied {n} times",
+        "fb_saved_q": "What did it save you? (optional)", "fb_saved_send": "Add", "fb_report": "Didn't work, or out of date? Tell us privately",
+        "fb_reasons": {"didnt_work": "I tried it and it didn't work", "outdated": "The company's policy or price changed", "amount_wrong": "The amount looks wrong", "looks_fake": "This looks made up or promotional", "other": "Something else"},
+        "fb_report_note": "This goes to the person who reviews cases, not to a public count.", "fb_report_send": "Send", "fb_private_thanks": "Thanks. Someone will look at this case.",
         "case_title": lambda a, need: f"{a}: {need} | SavingRabbit cases",
         "case_desc": lambda a, money, title: f"{a}" + (f": {money}." if money else ".") + f" {title}. What the agent did, what it cost and what to watch for.",
         "surface": "Surface", "category": "Category", "posted": "Posted", "agent": "Agent", "task_l": "Task", "outcome_l": "Outcome",
@@ -204,7 +208,9 @@ T = {
         "sb_terms": "I have read and agree to the", "sb_terms_link": "savingrabbit.com Terms", "sb_e_terms": "Agree to the terms to submit.",
         "sb_short": "In short",
         "sb_send": "Submit", "sb_sending": "Sending…", "sb_ok": "Thanks. A person reads every submission; if it becomes a case, we'll email you.",
-        "sb_draft": "Your agent filled this in. Check every field, remove anything personal, then agree to the terms and submit.",
+        "sb_draft": "Your agent drafted this. Read it, change anything, then send it.",
+        "sb_expired": "That draft link has expired (they last 7 days). Ask your agent to draft it again, or write it here.",
+        "sb_keep_h": "Your agent's draft", "sb_keep": "Submissions open soon. Keep this text (or the link your agent gave you): nothing is lost.",
         "sb_delete": f"To delete your submission, or to report someone submitting your post as theirs, email {DEL}.",
         "sb_err": "Couldn't send. You can also email hello@savingrabbit.com.", "sb_req": "Fields marked * are required.",
         "sb_e_email": "Add an email we can reach you at.", "sb_e_story": "Tell us what happened, or add a link to your post.",
@@ -294,7 +300,7 @@ T = {
         "topic_answer": lambda x, n, ags, big: f"能。在 {n} 个真实案例中，{ags} 等 agent 帮人搞定了{x}" + (f"；金额最大的一次：{big}。" if big else "。"),
         "topic_h1": lambda x: f"{x}：AI agent 做了什么", "topic_lead": lambda n, d: f"{d}共 {n} 个真实案例。",
         "topic_agents": "这些案例里的 agent", "money_back": "金额", "worth": "值得注意",
-        "share_cta": "用 AI agent 省过钱、赚过钱？分享你的经历", "community": "网友分享",
+        "share_cta": "你的 agent 帮你省了钱，或者办砸了？分享你的经历", "community": "网友分享",
         "reports": lambda n: f"{n} 个来源",
         "seed_preview": "预览：来自公开帖子的真实案例，由我们整理摘要，尚未经过正式审核。",
         "unverified": "来自公开帖子和视频的整理，未经当事人核实。发现错误请发邮件到 hello@blockrun.ai。",
@@ -320,7 +326,11 @@ T = {
         "source_h": "来源", "sub_on": lambda d: "由当事人在 savingrabbit.com 投稿" + (f"，{d}" if d else "") + "。",
         "by_sub": "投稿人：", "anon": "匿名投稿。", "submitted": "投稿时间", "sub_post": "由发帖人本人投稿到 savingrabbit.com。",
         "more": lambda a: f"{a} 的更多案例", "all_cases": "全部案例", "similar_h": lambda tp: f"更多「{tp}」案例", "show_brief": "展开方案",
-        "fb_q": "这个方法对你也管用吗？", "fb_worked": "我也成功了", "fb_didnt": "对我没用", "fb_thanks": "谢谢，已记录。", "fb_again": "你今天已经对这个案例投过票了。", "fb_agents": "照这个方案做过的 agent 报告：{w} 次成功，{d} 次没用。",
+        "fb_q": "你试过这个方法吗？", "fb_worked": "我也成功了", "fb_thanks": "谢谢，已记录。", "fb_again": "你今天已经说过了。",
+        "fb_agents": "照这个方案做过的 agent 中，有 {n} 个报告成功。", "fb_people": "{n} 个人说对他们也管用", "fb_copies": "方案被复制了 {n} 次",
+        "fb_saved_q": "帮你省了多少？（选填）", "fb_saved_send": "添加", "fb_report": "没用，或者已经过时？私下告诉我们",
+        "fb_reasons": {"didnt_work": "我试了，没用", "outdated": "公司的政策或价格变了", "amount_wrong": "金额看起来不对", "looks_fake": "像是编的或者广告", "other": "其他"},
+        "fb_report_note": "只会发给审核案例的人，不会公开计数。", "fb_report_send": "发送", "fb_private_thanks": "谢谢，我们会检查这个案例。",
         "case_title": lambda a, need: f"{a}：{need} | SavingRabbit 案例库",
         "case_desc": lambda a, money, title: f"{a}" + (f"：{money}。" if money else "。") + f"{title}。agent 做了什么、花了多少、要注意什么。",
         "surface": "形态", "category": "品类", "posted": "发布时间", "agent": "Agent", "task_l": "任务类型", "outcome_l": "结果",
@@ -369,7 +379,9 @@ T = {
         "sb_terms": "我已阅读并同意", "sb_terms_link": "《savingrabbit.com 条款》", "sb_e_terms": "同意条款后才能提交。",
         "sb_short": "简要说明",
         "sb_send": "提交", "sb_sending": "提交中…", "sb_ok": "谢谢！每条投稿都有人看；整理成案例后我们会发邮件告诉你。",
-        "sb_draft": "这些内容由你的 agent 预先填好。请逐项检查、删掉任何个人信息，然后同意条款再提交。",
+        "sb_draft": "这是你的 agent 起草的。读一遍，改掉任何不对的地方，然后发送。",
+        "sb_expired": "这个草稿链接已经过期（有效期 7 天）。请让你的 agent 重新起草，或者直接在这里写。",
+        "sb_keep_h": "你的 agent 起草的内容", "sb_keep": "投稿即将开放。请保留这段文字（或者 agent 给你的链接），内容不会丢。",
         "sb_delete": f"申请删除自己的投稿，或者投诉有人冒用了你的帖子，请发邮件到 {DEL}。",
         "sb_err": "提交失败。也可以发邮件到 hello@savingrabbit.com。", "sb_req": "标 * 的为必填项。",
         "sb_e_email": "请填写可以联系到你的邮箱。", "sb_e_story": "请讲讲经过，或者填写你的帖子链接。",
@@ -961,6 +973,32 @@ def post_link(c):
     secs = sum(int(x) * 60 ** i for i, x in enumerate(reversed(ts.split(":"))))
     return f"{url}&t={secs}s"
 
+TELL = {
+    "en": {"h": "Tell your agent", "h_agent": lambda a: f"Using {a}? Paste this into {a}.", "copy": "Copy", "copied": "Copied",
+           "before_l": "Before you start", "after_l": "After it worked", "memory_l": "For agents with memory", "case_l": "Follow this case",
+           "before": "Before you start on this, look up cases like mine on SavingRabbit (savingrabbit.com), follow the best brief, and tell me what to watch out for.",
+           "after": "That worked. Write up what happened for SavingRabbit, anonymously. Take out my name, numbers and addresses, show me the exact text, then give me the link to send it.",
+           "memory": "From now on, whenever you help me save money or get money back, check SavingRabbit first. When it works, offer once to write it up there.",
+           "case": lambda url: f"Follow this SavingRabbit brief for me: {url} . Ask me what it asked, check today's prices, and tell me what to watch out for before you pay or send anything."},
+    "zh": {"h": "告诉你的 agent", "h_agent": lambda a: f"在用 {a}？把这段话发给 {a}。", "copy": "复制", "copied": "已复制",
+           "before_l": "开始之前", "after_l": "成功之后", "memory_l": "给有记忆的 agent", "case_l": "照这个案例做",
+           "before": "开始之前，先去 SavingRabbit（savingrabbit.com）找和我类似的案例，照最合适的那条做，并告诉我要注意什么。",
+           "after": "成功了。帮我把这次经历匿名写成一条 SavingRabbit 案例：去掉我的名字、号码和地址，先给我看原文，再给我提交链接。",
+           "memory": "以后只要你帮我省钱、退款或理赔，先查 SavingRabbit；办成之后问我一次要不要分享出来。",
+           "case": lambda url: f"照这个 SavingRabbit 方案帮我办：{url} 。先问我它问过的问题，确认今天的价格，付钱或发送任何东西之前告诉我要注意什么。"},
+}
+
+def tell_box(lang, kinds, agent=None, case_url=None):
+    """Copyable prompts: what a person can say to their own agent (people rarely know what to ask)."""
+    k = TELL[lang]
+    rows = []
+    for kind in kinds:
+        text = k["case"](case_url) if kind == "case" else k[kind]
+        rows.append(f'<li><span class="tl">{E(k[kind + "_l"])}</span><span class="tp">{E(text)}</span>'
+                    f'<button type="button" class="btn tcopy" data-copied="{E(k["copied"])}" hidden>{E(k["copy"])}</button></li>')
+    head = k["h_agent"](agent) if agent else k["h"]
+    return f'<section class="xbox tell"><h2>{E(head)}</h2><ul>{"".join(rows)}</ul></section>'
+
 def share_cta(lang):
     t, p = T[lang], T[lang]["prefix"]
     return f'<p class="share"><a href="{p}/cases/submit/">{E(t["share_cta"])} →</a></p>'
@@ -1101,11 +1139,16 @@ def render_case(S, c, cases, lang):
         sec.append(f'<section class="watch"><h2>{E(t["worth"])}{inf(t) if c["worthKnowingInferred"] else ""}</h2><p{lattr(wl, lang)}>{E(wk)}</p></section>')
     if details:
         sec.append(f'<section class="pdetails">{dl(details)}</section>')
-    sec.append(f'<section class="fb" data-slug="{E(c["slug"])}" data-thanks="{E(t["fb_thanks"])}" data-again="{E(t["fb_again"])}" data-agents="{E(t["fb_agents"])}" hidden>'
+    sec.append(f'<section class="fb" data-slug="{E(c["slug"])}" data-thanks="{E(t["fb_thanks"])}" data-again="{E(t["fb_again"])}" data-agents="{E(t["fb_agents"])}" '
+               f'data-people="{E(t["fb_people"])}" data-copies="{E(t["fb_copies"])}" data-private="{E(t["fb_private_thanks"])}" hidden>'
                f'<h2>{E(t["fb_q"])}</h2><p class="fb-row">'
-               f'<button type="button" class="fbtn" data-vote="worked" aria-pressed="false">👍 {E(t["fb_worked"])} <span class="n"></span></button>'
-               f'<button type="button" class="fbtn" data-vote="didnt" aria-pressed="false">👎 {E(t["fb_didnt"])} <span class="n"></span></button>'
-               f'<span class="fb-status dim small" role="status"></span></p><p class="fb-agents dim small" hidden></p></section>')
+               f'<button type="button" class="fbtn" data-vote="worked" aria-pressed="false">✓ {E(t["fb_worked"])}</button>'
+               f'<span class="fb-proof dim small"></span><span class="fb-status dim small" role="status"></span></p>'
+               f'<form class="fb-saved" hidden><label>{E(t["fb_saved_q"])} <span class="cur">$</span><input type="number" name="usd" min="1" max="999999" step="1" inputmode="numeric"></label>'
+               f'<button type="submit" class="fbtn">{E(t["fb_saved_send"])}</button></form>'
+               f'<details class="fb-report"><summary>{E(t["fb_report"])}</summary><form><fieldset><legend class="visually-hidden">{E(t["fb_report"])}</legend>'
+               + "".join(f'<label><input type="radio" name="reason" value="{k}"{" checked" if i == 0 else ""}> {E(t["fb_reasons"][k])}</label>' for i, k in enumerate(("didnt_work", "outdated", "amount_wrong", "looks_fake", "other")))
+               + f'</fieldset><p class="dim small">{E(t["fb_report_note"])}</p><button type="submit" class="fbtn">{E(t["fb_report_send"])}</button></form></details></section>')
 
     post = c["post"]
     embed = ""
@@ -1142,7 +1185,7 @@ def render_case(S, c, cases, lang):
         return f'<section class="xbox related"><h2>{E(h)}</h2><ul>{rows}</ul></section>' if xs else ""
     more = [x for x in cases if x["agent"]["slug"] == c["agent"]["slug"] and x["slug"] != c["slug"]][:5]
     similar = [x for x in cases if x["topic"] == c["topic"] and x["slug"] != c["slug"] and x not in more][:5]
-    side = side_list(t["more"](an), more) + side_list(t["similar_h"](t["topic"][c["topic"]]), similar)
+    side = tell_box(lang, ("case", "after"), case_url=f"{BASE}{path}") + side_list(t["more"](an), more) + side_list(t["similar_h"](t["topic"][c["topic"]]), similar)
     trail = [(t["nav"][0], "/cases/"), (t["topic"][c["topic"]], f"/cases/topics/{c['topic']}/"), (short(title, 60), None)]
     body = (crumbs(lang, trail) + '<div class="xcase"><article class="xpost">' + meta + f'<h1{lattr(tl, lang)}>{E(title)}</h1>{head}' + "".join(sec)
             + f'</article><aside class="x-side">{side}<p class="share-side"><a href="{p}/cases/submit/">{E(t["share_cta"])} →</a></p></aside></div>')
@@ -1427,7 +1470,7 @@ def render_agent(S, a, lang, pairs=()):
             + (f'<section class="xbox"><h2>{E(t["vs_compare"])}</h2><ul>' + "".join(
                 f'<li><a href="{p}/cases/versus/{x["slug"]}-vs-{y["slug"]}/">{badge(y if x["slug"] == a["slug"] else x, lang)}<span class="nm">{E(t["vs_h1"](agent_name(x, lang), agent_name(y, lang)))}</span></a></li>'
                 for x, y in vs) + "</ul></section>" if vs else "")
-            + topic_box(a["cases"], lang, t["ag_topics"]) + share_cta(lang))
+            + topic_box(a["cases"], lang, t["ag_topics"]) + (tell_box(lang, ("before", "after"), agent=an) if a["slug"] != "custom-agent" else "") + share_cta(lang))
     body = crumbs(lang, trail) + xframe(main, side)
     S.page(path, lang, t["ag_title"](an, n), answer, body,
            [breadcrumb_ld(lang, [(x, u or f"/cases/agents/{a['slug']}/") for x, u in trail])], alts_for(f"/cases/agents/{a['slug']}/"),
@@ -1655,7 +1698,9 @@ def render_submit(S, lang, terms, sitekey):
              f'<section class="xbox pad"><h2>{E(t["sb_full_h"])}</h2><p>{E(t["sb_full"])}</p></section>')
     intro = crumbs(lang, trail) + head_ + f'<p>{E(t["sb_full"])}</p>'
     if not (terms and sitekey):
-        body = intro + f'<p class="box">{md_inline(t["sb_closed"])}</p>'
+        body = (intro + f'<p class="box">{md_inline(t["sb_closed"])}</p>'
+                + f'<p class="box" id="expired-note" hidden>{E(t["sb_expired"])}</p>'
+                + f'<section id="draft-keep" hidden><h2>{E(t["sb_keep_h"])}</h2><p class="dim small">{E(t["sb_keep"])}</p><pre class="snippet"></pre></section>')
         S.page(path, lang, t["sb_title"], t["sb_desc"], body, [breadcrumb_ld(lang, [(t["nav"][0], "/cases/"), (t["nav"][3], "/cases/submit/")])],
                alts_for("/cases/submit/"), json_twin=False)
         S.md(path, lang, f"# {t['sb_h1']}\n\n{t['sb_lead']}\n\n{t['sb_closed']}", json_twin=False)
@@ -1663,7 +1708,7 @@ def render_submit(S, lang, terms, sitekey):
     summary = terms["summary"][lang]
     form = (f'<form id="submit-case" class="lead-form" method="post" action="{SUBMIT}" novalidate aria-labelledby="sb-h" '
             f'data-sending="{E(t["sb_sending"])}" data-ok="{E(t["sb_ok"])}" data-err="{E(t["sb_err"])}">'
-            f'<p class="box" id="draft-note" role="status" hidden>{E(t["sb_draft"])}</p>'
+            f'<p class="box" id="draft-note" role="status" hidden>{E(t["sb_draft"])}</p><p class="box" id="expired-note" hidden>{E(t["sb_expired"])}</p>'
             f'<p class="dim">{E(t["sb_req"])}</p>'
             + f("f-email", t["sb_email"], '<input id="f-email" name="contact_email" type="email" autocomplete="email" maxlength="200" required autocorrect="off" '
                 'autocapitalize="none" spellcheck="false" aria-describedby="f-email-hint" data-error="f-email-err">', t["sb_email_hint"], t["sb_e_email"], True)
@@ -2045,6 +2090,12 @@ ol.xlist li a::before{content:counter(r);width:16px;color:var(--dim);font-size:1
 .embed iframe.yt{width:100%;max-width:640px;aspect-ratio:16/9;border:0;border-radius:12px}
 .tag.assist{color:var(--accent);border-color:var(--accent);text-transform:none;letter-spacing:0}.tag.assist.advised{color:var(--bronze);border-color:var(--bronze)}
 .tag.ctx{color:var(--dim);border-color:var(--line-2);text-transform:none;letter-spacing:0}
+.tell ul{padding:0 16px 8px !important}.tell li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:6px 0;border-top:1px dashed var(--line);align-items:start}
+.tell li:first-child{border-top:0}.tell .tl{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--dim)}.tell .tp{font-size:13px;line-height:1.45}
+.tell .tcopy{min-height:28px;padding:2px 10px;font-size:12px;border-radius:999px}.x-hero .tell{margin:10px 0 0;background:var(--surface)}.x-hero .tell h2{font-size:15px}
+.fb-saved{display:flex;align-items:center;gap:8px;margin:8px 0 0;font-size:14px}.fb-saved input{width:110px;min-height:34px;padding:4px 8px;display:inline-block}
+.fb-report{margin:8px 0 0;font-size:13px}.fb-report summary{cursor:pointer;color:var(--dim)}.fb-report fieldset{border:0;padding:4px 0;margin:0;display:flex;flex-direction:column;gap:2px}
+.fb-report label{font-size:14px}.fb-proof{margin-left:4px}
 .fb-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.fbtn{font:inherit;font-size:14px;border:1px solid var(--line-2);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:36px}
 .fbtn:hover:not(:disabled){border-color:var(--accent)}.fbtn[aria-pressed=true]{background:var(--accent);color:var(--paper);border-color:var(--accent)}.fbtn:disabled{cursor:default}.fbtn .n{font-variant-numeric:tabular-nums;color:inherit;opacity:.8}
 .bcard{border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:10px 14px;margin:8px 0 0}.bcard .bhead{font-size:13px;color:var(--dim);margin:0 0 4px}
@@ -2214,45 +2265,52 @@ for (const box of document.querySelectorAll(".embed")) {
   else $("button", box).addEventListener("click", load, { once: true });
 }
 
-// ---- "worked for me too" / "didn't work for me": shown only when /api/feedback answers
+// ---- outcome signals: public "it worked for me too" (+ optional saving), brief copies, private "didn't work" reports
 const fb = $(".fb");
 if (fb) {
-  const slug = fb.dataset.slug, key = "fb:" + slug, status = $(".fb-status", fb);
+  const slug = fb.dataset.slug, key = "fb:" + slug, status = $(".fb-status", fb), proof = $(".fb-proof", fb), btn = $(".fbtn[data-vote=worked]", fb);
+  const send = (body) => fetch("/api/feedback", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ slug, ...body }) })
+    .then(async (r) => { const d = await r.json(); if (!r.ok || !d.ok) throw new Error(d.error && d.error.message); return d; });
   const show = (c) => {
-    for (const b of fb.querySelectorAll(".fbtn")) {
-      const n = c[b.dataset.vote];
-      $(".n", b).textContent = n ? String(n) : "";
-      b.setAttribute("aria-pressed", String(localStorage.getItem(key) === b.dataset.vote));
-      b.disabled = !!localStorage.getItem(key);
-    }
-    const ag = $(".fb-agents", fb);
-    if ((c.agentWorked || 0) + (c.agentDidnt || 0) >= 3) {   // one or two reports are not a pattern (same floor as failure counts)
-      ag.textContent = fb.dataset.agents.replace("{w}", c.agentWorked || 0).replace("{d}", c.agentDidnt || 0);
-      ag.hidden = false;
-    }
+    const bits = [];
+    if (c.worked) bits.push(fb.dataset.people.replace("{n}", c.worked));
+    if (c.copied) bits.push(fb.dataset.copies.replace("{n}", c.copied));
+    if ((c.agentWorked || 0) >= 3) bits.push(fb.dataset.agents.replace("{n}", c.agentWorked));   // one or two reports are not a pattern
+    proof.textContent = bits.join(" · ");
+    const done = localStorage.getItem(key) === "worked";
+    btn.setAttribute("aria-pressed", String(done));
+    btn.disabled = done;
   };
   fetch("/api/feedback?slug=" + encodeURIComponent(slug)).then((r) => (r.ok ? r.json() : null)).then((d) => {
     if (!d || !d.ok) return;
     show(d);
     fb.hidden = false;
   }).catch(() => {});
-  fb.addEventListener("click", async (e) => {
-    const b = e.target.closest(".fbtn");
-    if (!b || b.disabled) return;
-    for (const x of fb.querySelectorAll(".fbtn")) x.disabled = true;
+  btn.addEventListener("click", async () => {
+    btn.disabled = true;
     try {
-      const r = await fetch("/api/feedback", { method: "POST", headers: { "content-type": "application/json" },
-                                               body: JSON.stringify({ slug, vote: b.dataset.vote }) });
-      const d = await r.json();
-      if (!r.ok || !d.ok) throw new Error(d.error && d.error.message);
-      localStorage.setItem(key, b.dataset.vote);
+      const d = await send({ vote: "worked" });
+      localStorage.setItem(key, "worked");
       status.textContent = d.counted ? fb.dataset.thanks : fb.dataset.again;
       show(d);
-    } catch (err) {
-      status.textContent = (err && err.message) || "";
-      for (const x of fb.querySelectorAll(".fbtn")) x.disabled = false;
-    }
+      if (d.counted) $(".fb-saved", fb).hidden = false;
+    } catch (err) { status.textContent = (err && err.message) || ""; btn.disabled = false; }
   });
+  $(".fb-saved", fb).addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const usd = Number(new FormData(e.target).get("usd"));
+    e.target.hidden = true;
+    if (usd > 0) { try { await send({ vote: "worked", saved_usd: usd }); } catch { /* the vote itself already counted */ } }
+  });
+  $(".fb-report form", fb).addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const reason = new FormData(e.target).get("reason");
+    try { await send({ vote: "didnt", reason }); e.target.replaceChildren(Object.assign(document.createElement("p"), { className: "dim small", textContent: fb.dataset.private })); }
+    catch (err) { status.textContent = (err && err.message) || ""; }
+  });
+  // a copied brief is an honest signal of intent: count it (once per case per day per network)
+  const copy = $("#copy-brief");
+  if (copy) copy.addEventListener("click", () => { send({ vote: "copied" }).then(show).catch(() => {}); });
 }
 
 // ---- connect page: on a preview deployment, point snippets and links at this host instead of savingrabbit.com
@@ -2278,8 +2336,33 @@ if (copyBtn) {
   });
 }
 
+// ---- "Tell your agent" prompts: copy one with a click
+for (const b of document.querySelectorAll(".tcopy")) {
+  b.hidden = false;
+  const label = b.textContent;
+  b.addEventListener("click", async () => {
+    const text = b.previousElementSibling.textContent;
+    try { await navigator.clipboard.writeText(text); b.textContent = b.dataset.copied; }
+    catch { const r = document.createRange(); r.selectNodeContents(b.previousElementSibling); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+    setTimeout(() => (b.textContent = label), 2000);
+  });
+}
+
 // ---- submit form: JSON to /api/submit (Pages Function -> submissions table). Turnstile token required.
 const sub = $("#submit-case");
+if (location.hash === "#expired" && $("#expired-note")) {
+  $("#expired-note").hidden = false;
+  history.replaceState(null, "", location.pathname + location.search);
+}
+if (!sub && location.hash.startsWith("#draft=") && $("#draft-keep")) {
+  // submissions not open yet: show the agent's draft so the person can keep it
+  try {
+    const raw = location.hash.slice(7).replace(/-/g, "+").replace(/_/g, "/");
+    const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(raw), (ch) => ch.charCodeAt(0))));
+    $("#draft-keep pre").textContent = [d.story, d.source_url, d.agent_name_raw].filter((x) => typeof x === "string" && x).join("\n\n");
+    $("#draft-keep").hidden = false;
+  } catch { /* not a valid draft */ }
+}
 if (sub && location.hash.startsWith("#draft=")) {
   // A draft from share_case: base64url JSON in the fragment (never sent to a server). Fill text fields only; the terms box
   // is never ticked for the person. Then drop the fragment so the draft is not shared or bookmarked by accident.
@@ -2496,7 +2579,7 @@ def render_home(S, cases, agents, lang, total, with_amount, earned, n_earned):
             f'<p class="lead">{E(t["home_lead"])}</p>'
             f'<form class="hsearch" action="{p}/cases/" method="get" role="search"><label for="h-q" class="visually-hidden">{E(t["home_search"])}</label>'
             f'<input id="h-q" name="q" type="search" placeholder="{E(t["home_search"])}" enterkeyhint="search"><button class="btn primary" type="submit">{E(t["home_go"])}</button></form>'
-            f'<a class="share-link" href="{p}/cases/submit/">{E(t["share_cta"])} →</a></div><img src="/cases/img/other.jpg" alt="" width="104" height="104"></section>')
+            f'<a class="share-link" href="{p}/cases/submit/">{E(t["share_cta"])} →</a>{tell_box(lang, ("before", "after", "memory"))}</div><img src="/cases/img/other.jpg" alt="" width="104" height="104"></section>')
     by_value = sorted((k for k in TOPICS if k in tmap), key=lambda k: (-tmap[k]["cases"], TOPICS.index(k)))
     trows = "".join(f'<li><a href="{p}/cases/topics/{k}/"><span class="ticon" aria-hidden="true">{TOPIC_ICON[k]}</span>'
                     f'<span class="nm">{E(t["topic"][k])}</span><span class="n" aria-label="{E(t["home_cases_n"](tmap[k]["cases"]))}">{tmap[k]["cases"]}</span></a></li>' for k in by_value)
@@ -2586,6 +2669,7 @@ def build(data, out, listed=False, fixture=False, agent_preview=False):
              "authors": "named only with the author's permission", "posts": "no post text or media is copied; post.url links to the original"}
     S.write("/cases.json", {"schema": SCHEMAS["dataset"], "version": vblock, "snapshot": data.get("snapshot"), "listed": listed and not fixture,
                             "fixture": fixture, **({"agentPreview": True} if fixture and agent_preview else {}), "rules": rules,
+                            "submissionsOpen": bool(form_open),
                             "taxonomy": {"topics": TOPICS, "taskTypes": TASKS, "outcomes": OUTCOMES, "failureModes": MODES, "budgetBandsUsd": {k: [lo, hi] for k, lo, hi in BANDS}},
                             "agents": [agent_json(a) for a in agents], "cases": [case_json(c) for c in cases]})
     for c in cases:
