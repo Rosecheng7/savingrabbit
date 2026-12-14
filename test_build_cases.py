@@ -269,6 +269,13 @@ def test():
     assert "AI advised, person did it" in C.case_card(vc, "en") and "Business" in C.case_card(vc, "en") and "AI 出主意" in C.case_card(vc, "zh")
     assert json.load(open(os.path.join(outp, "cases.json")))["base"] == B.BASE      # API links follow the host the data was built for
     assert 'name="sort"' in read(outp, "/cases/index.html") and 'data-date="' in read(outp, "/cases/index.html")
+    # one sentence to send your agent; the skill starts with what to do once; the heartbeat file exists; share on X is a plain link
+    assert "Read https://savingrabbit.com/skill.md and follow the instructions" in hm or f"Read {B.BASE}/skill.md and follow the instructions" in hm
+    sk = C.SKILL
+    assert sk.startswith("---\nname: savingrabbit\nversion: ") and "## Start here (one time)" in sk and "/heartbeat.md" in sk
+    hb = read(outp, "/heartbeat.md")
+    assert "HEARTBEAT_OK" in hb and "since=<savingrabbitLastCheck>" in hb and "Only when there is money to save" in hb
+    assert "x.com/intent/post?text=" in read(outp, f"/cases/{hp['slug']}/index.html")
     assert "data-agent-site-index" in hm and "data-agent-site-index" in read(outp, f"/cases/{hp['slug']}/index.html")   # agents reading only HTML still find llms.txt
     assert os.path.exists(os.path.join(outp, "cli/index.html")) and "savingrabbit.com/cli/" in read(outp, "/cli/index.html")
     assert os.path.exists(os.path.join(outp, "zh/index.html")) and os.path.exists(os.path.join(outp, "cases/img/medical.jpg"))

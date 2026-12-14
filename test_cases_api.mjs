@@ -162,3 +162,13 @@ console.log("ok: case matching, filters, errors, pin, REST, MCP gating");
   assert.equal(s.draft.story, "Comcast raised my bill; I called from [phone] and got $40/mo off.");
 }
 console.log("ok: share_case checks for personal details, never edits");
+
+// since: only cases published on or after the date (the heartbeat's "new since my last check")
+{
+  const all = A.call(d, "cases_find", { q: "", since: "1970-01-01", limit: 20 });
+  assert.equal(all.status, 200); assert.ok(all.body.matched > 0);
+  const none = A.call(d, "cases_find", { since: "2999-01-01" });
+  assert.equal(none.status, 200); assert.equal(none.body.matched, 0); assert.ok(none.body.excluded.since > 0);
+  assert.equal(A.call(d, "cases_find", { since: "last week" }).status, 400);
+}
+console.log("ok: since filter");
