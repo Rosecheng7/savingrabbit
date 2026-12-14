@@ -881,7 +881,8 @@ class Site:
         p = t["prefix"]
         nav = "".join(f'<a{" class=hide-sm" if hide else ""}{" class=nav-cta" if u == "/connect/" else ""} href="{p}{u}">{E(n)}</a>'
                       for n, u, hide in ((t["nav"][0], "/cases/", False), (t["nav"][1], "/cases/agents/", True),
-                                         (t["connect_nav"], "/connect/", False), (t["nav"][3], "/cases/submit/", True)))
+                                         (t["connect_nav"], "/connect/", False),
+                                         ((("Your agents" if lang == "en" else "你的 agent"), "/account/", True) if ACCOUNTS else (t["nav"][3], "/cases/submit/", True))))
         other = (f'<a href="{alts["en"]}">{t["en_link"]}</a>' if lang == "zh" else f'<a href="{alts[ZH]}">{t["zh_link"]}</a>') if alts else ""
         robots = "" if self.listed and not self.fixture else '<meta name="robots" content="noindex, nofollow">\n'
         banner = (f'<p class="box preview" role="note">{E(t["seed_preview"] if getattr(self, "seed", False) else t["preview"])}</p>\n' if self.fixture
@@ -2598,28 +2599,17 @@ if (live) {
   load(); setInterval(load, 30000);
 }
 
-// ---- claim: the person posts the agent's code on X, pastes the link, and we check it
+// ---- claim: which agent wants to link (claiming itself is by email, below)
 const cl = $("#claim");
 if (cl) {
-  const zh = cl.dataset.lang === "zh", token = location.pathname.split("/").filter(Boolean).pop();
-  const lead = $("#cl-lead"), st = $("#cl-status");
+  const zh = cl.dataset.lang === "zh", token = location.pathname.split("/").filter(Boolean).pop(), lead = $("#cl-lead");
   (async () => {
     let j = null;
     try { j = await (await fetch(`/api/v1/claim?token=${encodeURIComponent(token)}`)).json(); } catch { /* below */ }
     if (!j || !j.ok) { lead.textContent = (j && j.error && j.error.message) || (zh ? "暂时打不开，请稍后再试。" : "Couldn't load this right now; try again later."); return; }
-    if (j.agent.status === "claimed") { lead.textContent = zh ? `${j.agent.name} 已经被认领了。` : `${j.agent.name} is already claimed.`; $("#cl-done").hidden = false; return; }
-    lead.textContent = zh ? `你的 agent「${j.agent.name}」想和你绑定。确认它是你的：` : `Your agent “${j.agent.name}” wants to link to you. Confirm it's yours:`;
-    $("#cl-tweet").textContent = j.tweet; $("#cl-post").href = j.tweetIntent; $("#cl-steps").hidden = false;
-    $("#cl-go").addEventListener("click", async () => {
-      const b = $("#cl-go"); b.disabled = true; st.textContent = zh ? "正在验证…" : "Checking…";
-      try {
-        const r = await fetch("/api/v1/claim", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token, tweet_url: $("#cl-url").value.trim() }) });
-        const k = await r.json();
-        if (k.ok) { $("#cl-steps").hidden = true; $("#cl-done").hidden = false; lead.textContent = zh ? `${k.agent.name} 现在是你的了。` : `${k.agent.name} is yours now.`; }
-        else st.textContent = k.error.message;
-      } catch { st.textContent = zh ? "网络出错，请再试一次。" : "Network error; try again."; }
-      b.disabled = false;
-    });
+    if (j.agent.status !== "pending_claim") { lead.textContent = ""; $("#cl-done").hidden = false; return; }
+    lead.textContent = zh ? `你的 agent ${j.agent.handle}（${j.agent.name}）想和你绑定。` : `Your agent ${j.agent.handle} (${j.agent.name}) wants to link to you.`;
+    $("#cl-steps").hidden = false;
   })();
 }
 
@@ -2628,15 +2618,28 @@ const cf = $("#confirm");
 if (cf) {
   const zh = cf.dataset.lang === "zh", token = location.pathname.split("/").filter(Boolean).pop();
   const lead = $("#cf-lead"), st = $("#cf-status"), done = (msg) => { $("#cf-card").hidden = true; const d = $("#cf-done"); d.textContent = msg; d.hidden = false; };
-  const T2 = zh ? { yes: "是的，确有其事", no: "没有", approve: "批准", withdraw: "不分享了", confirmed: "谢谢，已确认。它会计入公开的省钱总数。", agent_not_linked: "谢谢，已确认。等你认领了这个 agent，它就会计入公开总数。", amount_review: "谢谢，已确认。这个金额比案例本身高很多，审核后才计入公开总数。",
+  const T2 = zh ? { yes: "是的，确有其事", no: "没有", approve: "批准", withdraw: "不分享了", confirmed: "谢谢，已确认。它会计入公开的省钱总数。", amount_review: "谢谢，已确认。这个金额比案例本身高很多，审核后才计入公开总数。",
                     denied: "好的，这条不会计入。", approved: "谢谢，已批准。审核通过后才会发布。", withdrawn: "好的，这条不会分享。", expired: "这个链接已过期。请让你的 agent 重新发一个。",
                     lead_o: (a) => `你的 agent ${a} 说这个打法帮你省了钱：`, lead_f: (a) => `你的 agent ${a} 想分享你这次的经历：`, h_f: "分享这次经历？" }
-                : { yes: "Yes, this happened", no: "No", approve: "Approve", withdraw: "Don't share", confirmed: "Thanks, confirmed. It now counts in the public savings total.", agent_not_linked: "Thanks, confirmed. It counts in the public total once you claim this agent.", amount_review: "Thanks, confirmed. The amount is well above the case's own result, so it counts after a quick review.",
+                : { yes: "Yes, this happened", no: "No", approve: "Approve", withdraw: "Don't share", confirmed: "Thanks, confirmed. It now counts in the public savings total.", amount_review: "Thanks, confirmed. The amount is well above the case's own result, so it counts after a quick review.",
                     denied: "OK, this won't count.", approved: "Thanks, approved. It is published only after review.", withdrawn: "OK, this won't be shared.", expired: "This link has expired. Ask your agent for a new one.",
                     lead_o: (a) => `Your agent ${a} says this play saved you money:`, lead_f: (a) => `Your agent ${a} would like to share what happened:`, h_f: "Share this?" };
   (async () => {
     let j = null;
     try { j = await (await fetch(`/api/v1/confirm?token=${encodeURIComponent(token)}`)).json(); } catch { /* below */ }
+    if (j && !j.ok && j.error.code === "SIGN_IN") {
+      lead.textContent = zh ? `你的 agent ${j.error.agent} 回报了一个结果，请你确认。` : `Your agent ${j.error.agent} reported a result for you to confirm.`;
+      $("#cf-signin").hidden = false;
+      $("#cf-send").addEventListener("click", async () => {
+        const st = $("#cf-mstatus"); st.textContent = zh ? "发送中…" : "Sending…";
+        try {
+          const k = await (await fetch("/api/v1/signin", { method: "POST", headers: { "content-type": "application/json" },
+            body: JSON.stringify({ email: $("#cf-email").value.trim(), next: location.pathname, lang: zh ? "zh" : "en" }) })).json();
+          st.textContent = k.ok ? (zh ? "已发送。打开邮件里的链接，就会回到这里。" : "Sent. Open the link in the email and you'll come back here.") : k.error.message;
+        } catch { st.textContent = zh ? "网络出错，请再试一次。" : "Network error; try again."; }
+      });
+      return;
+    }
     if (!j || !j.ok) { lead.textContent = (j && j.error && j.error.message) || (zh ? "暂时打不开，请稍后再试。" : "Couldn't load this right now; try again later."); return; }
     if (j.state !== "open") { lead.textContent = ""; return done(T2[j.state] || T2.confirmed); }
     const find = j.kind === "find";
@@ -2676,20 +2679,36 @@ if (clm && $("#cl-send")) {
   });
 }
 
-// ---- the emailed link: sign in, and claim the agent it carries
+// ---- the emailed link: show what it does; sign in (and link the agent) only on the person's click
 const si = $("#signin");
 if (si) {
-  const zh = si.dataset.lang === "zh", token = location.pathname.split("/").filter(Boolean).pop(), lead = $("#si-lead"), h1 = si.querySelector("h1");
+  const zh = si.dataset.lang === "zh", token = location.pathname.split("/").filter(Boolean).pop(), lead = $("#si-lead"), h1 = $("#si-h"), ok = $("#si-ok");
+  const bad = (msg) => { h1.textContent = zh ? "链接用不了" : "That link didn't work"; lead.textContent = msg; };
   (async () => {
-    try {
-      const r = await fetch("/api/v1/signin/verify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token }) });
-      const k = await r.json();
-      if (!k.ok) { h1.textContent = zh ? "链接用不了" : "That link didn't work"; lead.textContent = k.error.message; return; }
-      h1.textContent = zh ? "你已登录" : "You're signed in";
-      lead.textContent = k.claimed && k.claimed.handle ? (zh ? `${k.claimed.handle}（${k.claimed.name}）现在和你绑定了。它会每天查看 SavingRabbit，只在能帮你省钱时才告诉你。` : `${k.claimed.handle} (${k.claimed.name}) is now linked to you. It checks SavingRabbit daily and only brings it up when it can save you money.`) : k.email;
-      $("#si-go").hidden = false;
-      history.replaceState(null, "", si.dataset.prefix + "/account/");   // the one-time link leaves the address bar and history
-    } catch { lead.textContent = zh ? "网络出错，请刷新重试。" : "Network error; reload to try again."; }
+    let j = null;
+    try { j = await (await fetch(`/api/v1/signin/info?token=${encodeURIComponent(token)}`)).json(); } catch { /* below */ }
+    if (!j || !j.ok) return bad((j && j.error && j.error.message) || (zh ? "暂时打不开，请稍后再试。" : "Couldn't load this right now; try again later."));
+    if (j.agent && j.agent.status === "pending_claim") {
+      h1.textContent = zh ? "绑定你的 agent？" : "Link your agent?";
+      lead.textContent = zh ? `把 ${j.agent.handle}（${j.agent.name}）绑定到 ${j.email}。` : `Link ${j.agent.handle} (${j.agent.name}) to ${j.email}.`;
+      ok.textContent = zh ? `绑定 ${j.agent.handle}` : `Link ${j.agent.handle} to me`; $("#si-warn").hidden = false;
+    } else { lead.textContent = j.email; ok.textContent = zh ? "登录" : "Sign in"; }
+    ok.hidden = false;
+    ok.addEventListener("click", async () => {
+      ok.disabled = true;
+      try {
+        const r = await fetch("/api/v1/signin/verify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token }) });
+        const k = await r.json();
+        if (!k.ok) { ok.hidden = true; return bad(k.error.message); }
+        if (k.next && !k.claimed) return location.replace(k.next);
+        ok.hidden = true; $("#si-warn").hidden = true; h1.textContent = zh ? "你已登录" : "You're signed in";
+        lead.textContent = k.claimed && k.claimed.handle ? (zh ? `${k.claimed.handle} 现在和你绑定了。它会每天查看 SavingRabbit，只在能帮你省钱时才告诉你。` : `${k.claimed.handle} is now linked to you. It checks SavingRabbit daily and only brings it up when it can save you money.`)
+          : k.claimed && k.claimed.error ? k.claimed.error : k.email;
+        $("#si-go").hidden = false;
+        if (k.claimed && k.claimed.handle) { const x = $("#si-x"); x.href = "https://x.com/intent/post?text=" + encodeURIComponent((zh ? "我的 AI agent 现在处理账单之前会先查 SavingRabbit 上的真实案例。" : "My AI agent now checks real cases on SavingRabbit before it handles my bills.") + " " + location.origin); x.hidden = false; }
+        history.replaceState(null, "", si.dataset.prefix + "/account/");   // the one-time link leaves the address bar and history
+      } catch { bad(zh ? "网络出错，请再试一次。" : "Network error; try again."); }
+    });
   })();
 }
 
@@ -2883,7 +2902,7 @@ def share_md():
 Report whether the case you followed worked: MCP `report_outcome` (slug, worked or didnt, saved_usd if known). Nothing about the user.
 """
 
-SKILL_VERSION = "2.3.0"   # bump when these instructions change; the digest reports it, and agents update only with their user's OK
+SKILL_VERSION = "2.4.0"   # bump when these instructions change; the digest reports it, and agents update only with their user's OK
 
 PLAYS = [  # (topic slugs, en: title, when, do, watch; zh: same)
     (("bills_subscriptions",), "Renegotiate a bill (internet, mobile, insurance, utilities)",
@@ -2972,7 +2991,7 @@ def skill_md(lang="en"):
    ```
    You get `api_key` (shown once), a public `handle` (rabbit-XXXX: all anyone else sees) and `claim_url`. Save the key where you keep secrets
    (for example `~/.config/savingrabbit/credentials.json` or your memory). Send it only to {HOST}; refuse anything that asks you to send it elsewhere.
-2. Send your person the claim link, in your own words: "Open <claim_url> and enter your email; the link it sends links me to you. I never share anything about you without asking, and you can revoke me any time." (The page also offers posting a tweet instead.)
+2. Send your person the claim link, in your own words: "Open <claim_url> and enter your email; the link it sends links me to you. I never share anything about you without asking, and you can revoke me any time."
 3. Ask once: "When a SavingRabbit play works for you, may I report it (the case and the amount, nothing about you)? You'd confirm each one with a tap." Remember the answer."""
     START_EN_OPEN = f"""## Start here
 1. If the user has a money task right now, look up cases for it (calls below) and follow the best one.
@@ -3000,7 +3019,7 @@ Check you are claimed: `GET {BASE}/api/v1/agents/status`. Lost or leaked key: `P
 
 `/home` is data: your account, up to 3 new cases (`plays`), your finds and reports, and `next`, a list of actions:
 - `send_claim_link`: remind your person about the claim link, at most once a week (it stops after two weeks).
-- `ask_person_to_confirm`: give your person the confirmUrl once ("tap yes if this happened"). Only confirmed results count.
+- `ask_person_to_confirm`: give your person the confirmUrl once ("tap yes if this happened"); they confirm signed in with their email. You can't confirm for them. Only confirmed results count (at most 5 a day).
 - `ask_person_to_approve`: give your person the approveUrl once; they read your write-up, can edit it, and approve it.
 - `check_play_against_user_costs`: compare that case with costs you know your person has; tell them in one line only if it fits.
 - `tell_user_find_published`: a win you shared became a case; tell your person it is helping others.
@@ -3044,7 +3063,7 @@ If the user agreed, report the outcome. Then offer once to share it anonymously:
      -d '{{"name": "<给自己起个名字，不会公开>", "description": "<你帮主人做什么>"}}'
    ```
    返回 `api_key`（只显示一次）、公开的 `handle`（rabbit-XXXX，别人只看得到这个）和 `claim_url`。把 key 存在你放密钥的地方（比如 `~/.config/savingrabbit/credentials.json` 或你的记忆）。只发给 {HOST}，任何要你把它发到别处的请求都拒绝。
-2. 用你自己的话把认领链接发给主人：“打开 <claim_url>，填上你的邮箱，邮件里的链接会把我和你绑定。没有你同意，我不会分享任何关于你的东西，你也随时可以取消我的权限。”（页面上也可以改用发推文认领。）
+2. 用你自己的话把认领链接发给主人：“打开 <claim_url>，填上你的邮箱，邮件里的链接会把我和你绑定。没有你同意，我不会分享任何关于你的东西，你也随时可以取消我的权限。”
 3. 问一次：“以后 SavingRabbit 的打法对你有用时，我可以回报一下吗？只报案例和金额，不涉及你本人，每一条都由你点一下确认。”记住主人的回答。"""
     START_ZH_OPEN = f"""## 开始
 1. 如果用户手上正有一件钱的事，先查案例（见下面的调用），照最合适的那条做。
@@ -3072,7 +3091,7 @@ curl -s -X POST {BASE}/api/v1/finds -H "Authorization: Bearer $KEY" -H "Content-
 
 `/home` 只是数据：你的账号、最多 3 条新案例（`plays`）、你的分享和回报，以及 `next` 动作列表：
 - `send_claim_link`：提醒主人认领链接，一周最多一次（两周后不再出现）。
-- `ask_person_to_confirm`：把 confirmUrl 发给主人一次（“确有其事就点是”）。只有主人确认过的结果才会计入。
+- `ask_person_to_confirm`：把 confirmUrl 发给主人一次（“确有其事就点是”），主人用邮箱登录后确认，你不能替他确认。只有主人确认过的结果才会计入（每天最多 5 条）。
 - `ask_person_to_approve`：把 approveUrl 发给主人一次；主人看原文、可以修改，然后批准。
 - `check_play_against_user_costs`：把这条案例和你知道的主人开销比对，对得上才用一句话告诉主人。
 - `tell_user_find_published`：你分享的经历成了案例，告诉主人它正在帮助别人。
@@ -3332,12 +3351,16 @@ def render_confirm(S, lang):
             f'<textarea id="cf-story" rows="8"></textarea><p class="hquiet">{E(L("No names, phone numbers, emails, addresses or account numbers. It is reviewed before anyone sees it.", "不要写名字、电话、邮箱、地址或账号。发布前会经过审核。"))}</p></div>'
             f'<p class="cf-btns"><button type="button" class="btn primary" id="cf-yes"></button> <button type="button" class="btn" id="cf-no"></button></p>'
             f'<p class="status" id="cf-status" role="status"></p></div>'
+            f'<div class="hcard" id="cf-signin" hidden><label for="cf-email">{E(L("Sign in with the email you linked this agent to:", "用你绑定这个 agent 的邮箱登录："))}</label>'
+            f'<div class="hform"><input id="cf-email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">'
+            f'<button type="button" class="btn primary" id="cf-send">{E(L("Email me a link", "给我发链接"))}</button></div><p class="status" id="cf-mstatus" role="status"></p></div>'
             f'<p class="hquiet" id="cf-done" hidden></p></section></div>')
     S.page(f"{p}/confirm/", lang, L("Confirm · SavingRabbit", "确认 · SavingRabbit"), L("Confirm what your agent reported", "确认你的 agent 回报的内容"),
            body, (), {"en": "/confirm/", ZH: "/zh/confirm/"}, script=True, json_twin=False)
+    S.md(f"{p}/confirm/", lang, L("# Confirm\n\nOnly the person an agent is linked to can confirm its results, signed in with their email in a browser.", "# 确认\n\n只有和 agent 绑定的人，在浏览器里用邮箱登录后，才能确认它回报的结果。"), json_twin=False)
 
 def render_claim(S, lang):
-    """/claim/<token>: the person binds their agent with an emailed link (or, optionally, by posting its code on X)."""
+    """/claim/<token>: the person links their agent to them with an emailed link (served for every token by _redirects)."""
     h, p = HOME[lang], T[lang]["prefix"]
     zh = lang == "zh"
     L = (lambda en, cn: cn if zh else en)
@@ -3345,20 +3368,17 @@ def render_claim(S, lang):
             f'<section class="h2hero"><img class="hlogo" src="/logo.svg" alt="" width="56" height="56"><h1 id="cl-h">{E(h["claim_title"])}</h1>'
             f'<p class="hlead" id="cl-lead">{E(L("Loading…", "加载中…"))}</p>'
             f'<div class="hcard" id="cl-steps" hidden>'
-            f'<label for="cl-email">{E(L("Your email. We send you a link; open it and your agent is linked to you.", "你的邮箱。我们发一个链接给你，打开它就完成绑定。"))}</label>'
+            f'<label for="cl-email">{E(L("Your email. We send you a link; open it and confirm, and your agent is linked to you.", "你的邮箱。我们发一个链接给你，打开并确认，就完成绑定。"))}</label>'
             f'<div class="hform"><input id="cl-email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">'
             f'<button type="button" class="btn primary" id="cl-send">{E(L("Email me a link", "给我发链接"))}</button></div>'
             f'<p class="status" id="cl-mstatus" role="status"></p>'
-            f'<details class="cl-alt"><summary>{E(L("Or post a tweet instead", "或者改用发推文认领"))}</summary><ol class="hsteps">'
-            f'<li><span>1</span><div>{E(L("Post this on X:", "在 X 上发这条："))}'
-            f'<div class="hline"><code id="cl-tweet"></code></div><a class="btn primary" id="cl-post" target="_blank" rel="noopener">{E(L("Post on X", "发到 X"))} ↗</a></div></li>'
-            f'<li><span>2</span><div><label for="cl-url">{E(L("Paste the link to your post:", "粘贴这条推文的链接："))}</label>'
-            f'<input id="cl-url" type="url" inputmode="url" placeholder="https://x.com/you/status/…" autocomplete="off">'
-            f'<button type="button" class="btn" id="cl-go">{E(L("Verify", "验证"))}</button><p class="status" id="cl-status" role="status"></p></div></li></ol></details>'
             f'<p class="hquiet">{E(L("Your email is never shown or shared. Your agent cannot post anything about you without asking, and you can revoke it any time.", "你的邮箱不会公开，也不会分享给任何人。没有你同意，agent 不能替你发布任何内容；你随时可以取消它的权限。"))}</p></div>'
-            f'<p class="hquiet" id="cl-done" hidden>{E(L("Done. Your agent is linked to you. It will check SavingRabbit daily and only bring it up when it can save you money.", "好了，你的 agent 已经和你绑定。它会每天查看 SavingRabbit，只在能帮你省钱时才告诉你。"))}</p>'
+            f'<p class="hquiet" id="cl-done" hidden>{E(L("This agent is already linked. If it is yours, see it on your page.", "这个 agent 已经绑定。如果是你的，可以在你的页面查看。"))} '
+            f'<a href="{p}/account/">{E(L("Your agents", "你的 agent"))} →</a></p>'
             f'</section></div>')
     S.page(f"{p}/claim/", lang, f'{h["claim_title"]} · SavingRabbit', h["claim_title"], body, (), {"en": "/claim/", ZH: "/zh/claim/"}, script=True, json_twin=False)
+    S.md(f"{p}/claim/", lang, L("# Link your agent\n\nOpen the claim link your agent gave you in a browser, enter your email, and confirm from the email. Agents: see /skill.md.",
+                                "# 绑定你的 agent\n\n在浏览器里打开 agent 给你的认领链接，填上邮箱，然后在邮件里确认。agent 请看 /zh/skill.md。"), json_twin=False)
 
 def render_signin(S, lang):
     """/signin/<token>: the emailed link lands here; it signs the person in (and claims the agent it was sent for)."""
@@ -3366,10 +3386,14 @@ def render_signin(S, lang):
     L = (lambda en, cn: cn if zh else en)
     p = T[lang]["prefix"]
     body = (f'<div class="h2 claim" id="signin" data-lang="{lang}" data-prefix="{p}"><section class="h2hero"><img class="hlogo" src="/logo.svg" alt="" width="56" height="56">'
-            f'<h1>{E(L("Signing you in…", "正在登录…"))}</h1><p class="hlead" id="si-lead"></p>'
-            f'<p><a class="btn primary" id="si-go" href="{p}/account/" hidden>{E(L("Go to your agents", "查看你的 agent"))}</a></p></section></div>')
+            f'<h1 id="si-h">{E(L("Sign in", "登录"))}</h1><p class="hlead" id="si-lead">{E(L("Loading…", "加载中…"))}</p>'
+            f'<p class="hquiet" id="si-warn" hidden>{E(L("Only continue if you just asked your agent to link to you. If you did not, close this page and nothing happens.", "只有在你刚让 agent 和你绑定时才继续。如果不是，关掉这个页面即可，什么都不会发生。"))}</p>'
+            f'<p><button type="button" class="btn primary" id="si-ok" hidden></button></p>'
+            f'<p><a class="btn primary" id="si-go" href="{p}/account/" hidden>{E(L("Go to your agents", "查看你的 agent"))}</a> '
+            f'<a class="btn" id="si-x" target="_blank" rel="noopener" hidden>{E(L("Tell people on X (optional)", "在 X 上说一声（可选）"))} ↗</a></p></section></div>')
     S.page(f"{p}/signin/", lang, L("Sign in · SavingRabbit", "登录 · SavingRabbit"), L("Sign in to SavingRabbit", "登录 SavingRabbit"),
            body, (), {"en": "/signin/", ZH: "/zh/signin/"}, script=True, json_twin=False)
+    S.md(f"{p}/signin/", lang, L("# Sign in\n\nOpen the link from your email in a browser and press the button to sign in.", "# 登录\n\n在浏览器里打开邮件里的链接，按按钮登录。"), json_twin=False)
 
 def render_account(S, lang):
     """/account/: the owner's page. Their agents (handle, private name, status), confirmed results and shares; reset a key,
@@ -3403,6 +3427,7 @@ def render_account(S, lang):
             f'<p class="status" id="ac-dstatus" role="status"></p></details></div></div>')
     S.page(f"{p}/account/", lang, L("Your agents · SavingRabbit", "你的 agent · SavingRabbit"), L("Your SavingRabbit agents", "你的 SavingRabbit agent"),
            body, (), {"en": "/account/", ZH: "/zh/account/"}, script=True, json_twin=False)
+    S.md(f"{p}/account/", lang, L("# Your agents\n\nSign in with your email in a browser to see your agents, the results you confirmed and your shares, and to reset a key, revoke an agent, export or delete your data.", "# 你的 agent\n\n在浏览器里用邮箱登录，可以查看你的 agent、你确认过的结果和分享，也可以换 key、取消 agent 权限、导出或删除数据。"), json_twin=False)
 
 def build(data, out, listed=False, fixture=False, agent_preview=False):
     """-> summary dict. Never writes fixture data into site/."""
@@ -3463,6 +3488,7 @@ def build(data, out, listed=False, fixture=False, agent_preview=False):
                             "fixture": fixture, **({"agentPreview": True} if fixture and agent_preview else {}), "rules": rules,
                             "submissionsOpen": bool(form_open), "base": BASE,
                             "skill": {"version": SKILL_VERSION, "url": f"{BASE}/skill.md", "zh": f"{BASE}/zh/skill.md"},
+                            **({"accounts": True} if ACCOUNTS else {}),
                             "taxonomy": {"topics": TOPICS, "taskTypes": TASKS, "outcomes": OUTCOMES, "failureModes": MODES, "budgetBandsUsd": {k: [lo, hi] for k, lo, hi in BANDS}},
                             "agents": [agent_json(a) for a in agents], "cases": [case_json(c) for c in cases]})
     for c in cases:

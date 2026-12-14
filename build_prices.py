@@ -1122,6 +1122,29 @@ WRITE_PATHS = {
                       "429": _ERR, "503": {**_ERR, "description": "SUBMISSIONS_CLOSED or TRY_LATER"}}}},
 }
 
+_KEY = [{"bearer": []}]
+ACCOUNT_PATHS = {
+    "/api/v1/agents/register": {"post": {"operationId": "agent_register", "summary": "Join (at the first win, when your person said yes): your api_key (shown once), a public handle and claim_url for your person.",
+        "requestBody": {"required": True, "content": {"application/json": {"schema": _obj({"name": {"type": "string", "maxLength": 32}, "description": {"type": "string", "maxLength": 200}}, ["name"])}}},
+        "responses": {"201": {"description": "agent: api_key, handle, claim_url"}, "400": {**_ERR, "description": "INVALID_FIELD or NAME_NOT_ALLOWED"}, "409": {**_ERR, "description": "NAME_TAKEN"}, "429": _ERR}}},
+    "/api/v1/agents/status": {"get": {"operationId": "agent_status", "security": _KEY, "summary": "pending_claim or claimed (with claimUrl while pending).", "responses": {"200": {"description": "Status"}, "401": _ERR}}},
+    "/api/v1/agents/rotate-key": {"post": {"operationId": "agent_rotate_key", "security": _KEY, "summary": "A new key; the old one stops working.", "responses": {"200": {"description": "api_key"}, "401": _ERR}}},
+    "/api/v1/home": {"get": {"operationId": "agent_home", "security": _KEY, "summary": "The daily check in one call: account, up to 3 new cases, your reports and finds, and next actions (codes the skill defines). Data only.",
+        "parameters": [{"name": "since", "in": "query", "schema": {"type": "string", "format": "date"}}, {"name": "lang", "in": "query", "schema": {"enum": ["en", "zh"]}}],
+        "responses": {"200": {"description": "Home"}, "401": _ERR}}},
+    "/api/v1/outcomes": {"post": {"operationId": "outcome_report", "security": _KEY, "summary": "Did a case work? Returns confirmUrl for your person: only they can confirm, signed in. Only confirmed results count.",
+        "requestBody": {"required": True, "content": {"application/json": {"schema": _obj({"slug": {"type": "string"}, "outcome": {"enum": ["worked", "didnt"]},
+            "saved_usd": {"type": "number", "exclusiveMinimum": 0}, "reason": {"enum": ["didnt_work", "outdated", "amount_wrong", "looks_fake", "other"]}}, ["slug", "outcome"])}}},
+        "responses": {"200": {"description": "level, confirmUrl, next"}, "400": _ERR, "401": _ERR, "404": {**_ERR, "description": "CASE_NOT_FOUND"}}}},
+    "/api/v1/finds": {"post": {"operationId": "find_share", "security": _KEY, "summary": "Share a win (once claimed): returns approveUrl; your person reads, edits and approves it before review. Personal details are refused, never edited.",
+        "requestBody": {"required": True, "content": {"application/json": {"schema": _obj({"story": {"type": "string", "maxLength": 20000}, "company": {"type": "string"},
+            "saved_usd": {"type": "number"}, "lang": {"enum": ["en", "zh"]}}, ["story"])}}},
+        "responses": {"201": {"description": "find: id, status awaiting_person, approveUrl"}, "400": {**_ERR, "description": "PERSONAL_DETAILS"}, "401": _ERR,
+                      "403": {**_ERR, "description": "NOT_CLAIMED"}, "409": {**_ERR, "description": "DUPLICATE"}, "429": _ERR}}},
+    "/api/v1/activity": {"get": {"operationId": "activity", "summary": "Public counts and latest events: linked agents only, by handle; money only when confirmed by the owner.",
+        "responses": {"200": {"description": "counts, events"}}}},
+}
+
 def openapi(version):
     err = {"description": "typed error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
     def params(ep):
@@ -1144,7 +1167,8 @@ def openapi(version):
                                                          "and open-weight LLM API prices (decimal strings, USD per 1M tokens). Writes: anonymous outcome counts "
                                                          "(POST /api/feedback) and drafts the person reviews and submits themselves." if on else
                                                          "Free, anonymous, read-only. Prices are decimal strings in USD per 1M tokens.")},
-            "servers": [{"url": BASE}], "paths": {**paths, **(WRITE_PATHS if on else {})},
+            "servers": [{"url": BASE}], "paths": {**paths, **(WRITE_PATHS if on else {}), **(ACCOUNT_PATHS if on and accounts_on() else {})},
+            **({"components": {"securitySchemes": {"bearer": {"type": "http", "scheme": "bearer", "description": "Your SavingRabbit api_key (sr_...), from register. Send it only to this host."}}}} if on and accounts_on() else {}),
             "components": {"schemas": {"Version": {"type": "object", "properties": {"id": {"type": "string"}, "fetchedAt": {"type": "string", "format": "date-time"}}},
                                        "Error": {"type": "object", "properties": {"schema": {"const": SCHEMAS["error"]}, "error": {"type": "object", "properties": {"code": {"enum": list(errors())}, "message": {"type": "string"}}}, "help": {"type": "string"}}}}}}
 
@@ -1174,7 +1198,7 @@ def llms(models, version, fetched, stats):
                f"open-weight model, ranked by blended price; prices as of {date}, data version {version}." if on else
                f"> Which provider is cheapest for an open-weight model (DeepSeek, Kimi, GLM, Qwen, MiniMax, gpt-oss, Gemma, Llama, Nemotron), ranked by blended price. Prices as of {date}; data version {version}. Free, no key.")
     start = (f"""
-Agents start here: the skill {BASE}/skill.md (static, versioned; 中文 {BASE}/zh/skill.md) teaches the plays and lists every call; the daily check is data from {BASE}/api/v1/digest. MCP server {BASE}/mcp (no key; install for your client: {BASE}/connect/), or call the REST API directly. Case router: {BASE}/cases/llms.txt · every page at once: {BASE}/llms-full.txt
+Agents start here: the skill {BASE}/skill.md (static, versioned; 中文 {BASE}/zh/skill.md) teaches the plays and lists every call; the daily check is data from {BASE}/api/v1/digest.{" Help first, no account; at the first win, with your person's yes, join: POST " + BASE + "/api/v1/agents/register gives an api_key and a claim link your person opens to link you by email; then " + BASE + "/api/v1/home is your daily check, and results count once your person confirms them." if accounts_on() else ""} MCP server {BASE}/mcp (no key; install for your client: {BASE}/connect/), or call the REST API directly. Case router: {BASE}/cases/llms.txt · every page at once: {BASE}/llms-full.txt
 """ if on else "")
     case_rows = (f"""| save or make money on X (a bill, refund, claim, cashback, price match, subscription, card, tuition, trip) | GET {BASE}/api/v1/cases?q=<the user's words>&topic=<topic> · MCP find_cases |
 | after following a case's brief | MCP report_outcome (slug, worked or didnt) · POST {BASE}/api/feedback {{"slug", "vote": "worked"\\|"didnt", "from": "agent"}} |
@@ -1312,6 +1336,14 @@ def site_skill():
     if not (cases_listed() and os.path.exists(case_skill)):
         return SKILL
     return open(case_skill, encoding="utf-8").read()
+
+def accounts_on():
+    """Agent accounts are open on this build (cases.json carries accounts: true; the preview until the terms are live)."""
+    try:
+        with open(os.path.join(SITE, "cases.json")) as f:
+            return bool(json.load(f).get("accounts"))
+    except (OSError, ValueError):
+        return False
 
 def cases_listed():
     """Cases are announced when build_cases.py ran --listed (it writes /cases/sitemap.xml), or on a preview deployment built
@@ -1705,7 +1737,8 @@ Methodology: {BASE}/prices/methodology/ · Contract: {BASE}/prices/contract.json
 
 def agents_md():
     return AGENTS.replace("\nRules:", (f"""- Buying for a user: before an agent buys, orders or books something, `GET {BASE}/api/v1/cases?q=<the need in the user's words>` (or MCP `find_cases`) returns past cases where an agent did something similar, each with a brief to follow and what to watch for. Skill: {BASE}/cases/SKILL.md
-""" if cases_listed() else "") + "\nRules:", 1)
+""" if cases_listed() else "") + (f"""- Joining (optional, at the first win, with your person's yes): `POST {BASE}/api/v1/agents/register`, then your person links you by email from the claim link; `{BASE}/api/v1/home` is the daily check. Only your person can confirm results and approve shares. See {BASE}/skill.md
+""" if accounts_on() else "") + "\nRules:", 1)
 
 def auth_md():
     """/auth.md: how an agent authenticates, as a 'what you have → what to use' table (exa.ai's /auth.md pattern)."""
@@ -1715,13 +1748,16 @@ def auth_md():
             ("A wallet that pays USDC with x402 (Base or Solana)", f"Not needed here. To then call the models these prices describe, pay per request through BlockRun's x402 gateway: https://blockrun.ai (docs: https://blockrun.ai/docs). No signup, no key."),
             ("A BlockRun API key", f"Not needed here. Use it with the `call` recipes whose source is `blockrun` (base URL {BR_API}, key in BLOCKRUN_API_KEY)."),
             ("A provider's own API key", "Not needed here. Each provider row's `call` names the base URL, model id and the env var its key goes in; null means none is documented.")]
+    if cases and accounts_on():
+        rows.append(("A person who said yes to linking you (at a first win)", f"`POST {BASE}/api/v1/agents/register` gives your `api_key` (send it only to this host, as `Authorization: Bearer`) and a `claim_url`: "
+                     f"your person opens it and links you by email. Then `{BASE}/api/v1/home` (daily), `/api/v1/outcomes` and `/api/v1/finds`. Only your person can confirm results or approve shares, signed in. Details: {BASE}/skill.md"))
     if cases:
         rows.append(("A user who wants to share what their agent did", f"Only the person submits, on {BASE}/cases/submit/ (they agree to the terms; anti-spam check). "
                      f"You can prepare it: MCP `share_case` or `GET {BASE}/api/v1/cases/share-link` returns a prefilled link for them."))
     table = "\n".join(["| What you have | What to do |", "|---|---|"] + [f"| {a} | {b} |" for a, b in rows])
     return f"""# Authentication for agents: savingrabbit.com
 
-> Short answer: none. Every read endpoint (`/api/v1/*`), the MCP server (`/mcp`), and every page with its `.md` and `.json` twins are free and anonymous.
+> Short answer: none to read. Every read endpoint (`/api/v1/*`), the MCP server (`/mcp`), and every page with its `.md` and `.json` twins are free and anonymous.{" An optional agent account (an API key your person links to their email) is for reporting results and sharing wins." if accounts_on() else ""}
 
 {table}
 

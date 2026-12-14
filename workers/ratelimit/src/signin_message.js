@@ -2,7 +2,7 @@
 
 const FROM = { email: "login@mail.savingrabbit.com", name: "SavingRabbit" };
 const EMAIL = /^[^\s@<>()"',;:\\]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
-const LINK = /^https:\/\/(?:savingrabbit\.com|[a-z0-9-]+\.savingrabbit\.pages\.dev)\/(?:zh\/)?signin\/sr_in_[A-Za-z0-9]{32}$/;
+const LINK = /^https:\/\/(?:(?:www\.)?savingrabbit\.com|(?:[a-z0-9-]+\.)?savingrabbit\.pages\.dev)\/(?:zh\/)?signin\/sr_in_[A-Za-z0-9]{32}$/;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 export function signInMessage({ to, link, lang = "en", agent = null, minutes = 15 }) {
