@@ -166,6 +166,20 @@ def test():
     assert md0.index("## Reuse this case") < md0.index("## What they asked for") and "share_case" in md0
     assert 'id="draft-note"' in read(out, "/cases/submit/index.html") and 'rel="search"' in read(out, "/cases/index.html")
 
+    # --- quotable numbers: stats page, agent comparisons, which-agent tables and FAQ data on topic pages
+    st = json.load(open(os.path.join(out, "cases/stats.json")))
+    expected = round(sum(C.usd_of(c) for c in (C.normalize(r)[0] for r in data["cases"]) if c and C.usd_of(c) is not None), 2)
+    assert st["totalUsd"] == expected and st["casesWithAmount"] >= 1 and sum(t_["totalUsd"] for t_ in st["byTopic"]) == st["totalUsd"]
+    sh = read(out, "/cases/stats/index.html")
+    assert '<svg class="chart"' in sh and "<details><summary>Table</summary>" in sh and '"@type":"Dataset"' in sh
+    assert "| Topic | Cases | With an amount | Total (USD) |" in read(out, "/cases/stats.md")
+    vs = sorted(os.listdir(os.path.join(out, "cases/versus")))
+    big = {a["slug"] for a in json.load(open(os.path.join(out, "cases/agents.json")))["agents"] if a["publishedCases"] >= C.VS_MIN and a["slug"] != "custom-agent"}
+    assert {d for d in vs if "." not in d} == {f"{x}-vs-{y}" for x in big for y in big if x < y}, vs
+    tpp = read(out, "/cases/topics/travel/index.html")
+    assert "Which agent for this" in tpp and '"@type":"FAQPage"' in tpp and "Can an AI agent help with travel?" in tpp
+    assert "find_cases` with topic=travel" in read(out, "/cases/topics/travel.md")
+
     # --- money formatting
     assert "$64.50" in read(out, "/cases/index.html") and "CNY 129 (about $17.90)" in read(out, "/cases/index.html")
     assert C.band_of(24.99) == "lt25" and C.band_of(25) == "25-100" and C.band_of(500) == "500plus" and C.band_of(None) == ""
@@ -173,7 +187,8 @@ def test():
     # --- every page: canonical, noindex while unlisted/fixture, twins exist; zh shares the JSON
     pages = [p for p in files if p.endswith("index.html")]
     topic_pages = len({cj["topic"] for cj in json.load(open(os.path.join(out, "cases.json")))["cases"]})
-    assert len(pages) == 2 * (16 + 1 + 1 + 5 + 1 + 3 + 1 + 1 + 1 + topic_pages), len(pages)     # cases, index, agents index, agents, failures, months, submit, terms, connect, topics
+    vs_pages = len([d for d in os.listdir(os.path.join(out, "cases/versus")) if "." not in d]) if os.path.isdir(os.path.join(out, "cases/versus")) else 0
+    assert len(pages) == 2 * (16 + 1 + 1 + 5 + 1 + 3 + 1 + 1 + 1 + 1 + topic_pages + vs_pages), len(pages)     # + connect, stats, topics, versus
     for p in pages:
         h = files[p]
         rel = "/" + os.path.relpath(os.path.dirname(p), out) + "/"

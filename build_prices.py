@@ -1124,6 +1124,8 @@ Agents start here: connect the MCP server {BASE}/mcp (no key; install for your c
 
 {summary}
 {start}
+Authentication: none. Every read endpoint and the MCP server are free and anonymous; details: {BASE}/auth.md
+
 To answer a price question, call `GET {BASE}/api/v1/cheapest` or `GET {BASE}/api/v1/prices?model=<name>` directly; no install, no key. Quote prices with unit (USD per 1M tokens) and date. Every provider row carries `call` (OpenAI-compatible base URL, model id, key env var) when one is documented; null means none is, so do not make one up.
 
 ## User asks → call this
@@ -1265,7 +1267,7 @@ Sitemap: {BASE}/sitemap.xml
 # Paths that run Pages Functions (negotiation, version header, API, MCP); images and the rest stay static.
 ROUTES = {"version": 1, "include": ["/", "/index.md", "/llms.txt", "/robots.txt", "/sitemap.xml", "/openapi.json", "/SKILL.md", "/AGENTS.md",
                                      "/prices", "/prices.md", "/prices.json", "/prices/*", "/cases", "/cases.md", "/cases.json", "/cases/*",
-                                     "/zh/*", "/terms", "/terms/*", "/connect", "/connect.md", "/connect/*", "/cli", "/cli.md", "/cli/*",
+                                     "/zh/*", "/terms", "/terms/*", "/connect", "/connect.md", "/connect/*", "/cli", "/cli.md", "/cli/*", "/auth.md",
                                      "/api/v1/*", "/api/submit", "/mcp", "/.well-known/*"],
           "exclude": ["/api/contact"]}
 
@@ -1636,11 +1638,39 @@ def agents_md():
     return AGENTS.replace("\nRules:", (f"""- Buying for a user: before an agent buys, orders or books something, `GET {BASE}/api/v1/cases?q=<the need in the user's words>` (or MCP `find_cases`) returns past cases where an agent did something similar, each with a brief to follow and what to watch for. Skill: {BASE}/cases/SKILL.md
 """ if cases_listed() else "") + "\nRules:", 1)
 
+def auth_md():
+    """/auth.md: how an agent authenticates, as a 'what you have → what to use' table (exa.ai's /auth.md pattern)."""
+    cases = cases_listed()
+    rows = [("Nothing (no account, no key, no wallet)", f"Call the REST API and MCP server directly. Every read endpoint on {BASE} is free and anonymous."),
+            ("An MCP client", f"Add `{BASE}/mcp` (streamable HTTP). No OAuth, no key. Install per client: {BASE}/connect/" if cases else f"Add `{BASE}/mcp` (streamable HTTP). No OAuth, no key."),
+            ("A wallet that pays USDC with x402 (Base or Solana)", f"Not needed here. To then call the models these prices describe, pay per request through BlockRun's x402 gateway: https://blockrun.ai (docs: https://blockrun.ai/docs). No signup, no key."),
+            ("A BlockRun API key", f"Not needed here. Use it with the `call` recipes whose source is `blockrun` (base URL {BR_API}, key in BLOCKRUN_API_KEY)."),
+            ("A provider's own API key", "Not needed here. Each provider row's `call` names the base URL, model id and the env var its key goes in; null means none is documented.")]
+    if cases:
+        rows.append(("A user who wants to share what their agent did", f"Only the person submits, on {BASE}/cases/submit/ (they agree to the terms; anti-spam check). "
+                     f"You can prepare it: MCP `share_case` or `GET {BASE}/api/v1/cases/share-link` returns a prefilled link for them."))
+    table = "\n".join(["| What you have | What to do |", "|---|---|"] + [f"| {a} | {b} |" for a, b in rows])
+    return f"""# Authentication for agents: savingrabbit.com
+
+> Short answer: none. Every read endpoint (`/api/v1/*`), the MCP server (`/mcp`), and every page with its `.md` and `.json` twins are free and anonymous.
+
+{table}
+
+## Limits and caching
+
+- No keys means no per-key quota. Be polite: cache responses, send `If-None-Match` with the ETag (304 when unchanged), and pin `?version=` for consistency; a stale pin returns 409 VERSION_CHANGED.
+- Write actions are for people only (case submissions, contact form); they need a person, terms acceptance and an anti-spam check, and are limited per IP.
+
+## Where to go next
+
+- Router: {BASE}/llms.txt · agent notes: {BASE}/AGENTS.md · OpenAPI: {BASE}/openapi.json · API catalog: {BASE}/.well-known/api-catalog
+"""
+
 AGENTS = f"""# AGENTS.md: savingrabbit.com for AI agents
 
 savingrabbit.com publishes open-weight LLM API prices by provider. Everything is free, anonymous and read-only.
 
-- Start here: {BASE}/llms.txt (a "user asks → call this" table).
+- Start here: {BASE}/llms.txt (a "user asks → call this" table). Authentication: none ({BASE}/auth.md).
 - One call for the usual question: `GET {BASE}/api/v1/cheapest?needs=tools&min_context=128000` returns ranked (model, provider) pairs, each with an OpenAI-compatible `call` recipe (base URL, model id, key env var) when one is documented.
 - MCP: `{BASE}/mcp` (streamable HTTP, no auth). Card: {BASE}/.well-known/mcp.json
 - Skill: {BASE}/SKILL.md (install as a Claude or Codex skill; source at https://github.com/BlockRunAI/savingrabbit/tree/main/skills/savingrabbit-prices)
@@ -1702,6 +1732,7 @@ def build(snap, site=None, hf_cache=None, links=None):
     write("/prices/changes.atom", atom(events, fetched))
     write("/SKILL.md", SKILL)
     write("/AGENTS.md", agents_md())
+    write("/auth.md", auth_md())
     write(f"/{INDEXNOW_KEY}.txt", INDEXNOW_KEY)
     skill = os.path.join(root, "skills", "savingrabbit-prices", "SKILL.md")
     os.makedirs(os.path.dirname(skill), exist_ok=True)

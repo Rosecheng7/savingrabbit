@@ -142,6 +142,9 @@ def test():
     assert isinstance(p0["input"], str) and p0["source"]["fetchedAt"] == T0 and p0["source"]["url"]
     assert "Content-Signal: search=yes, ai-input=yes" in open(os.path.join(site, "robots.txt")).read()
     llms = open(os.path.join(site, "llms.txt")).read()
+    auth = open(os.path.join(site, "auth.md")).read()
+    assert "| What you have | What to do |" in auth and "x402" in auth and "Short answer: none" in auth
+    assert "/auth.md" in llms[:2048] and "/auth.md" in open(os.path.join(site, "AGENTS.md")).read()
     assert "User asks → call this" in llms[:2048] and "/api/v1/resolve" in llms[:2048]
     assert "<lastmod>2026-12-08</lastmod>" in open(os.path.join(site, "sitemap.xml")).read()
 

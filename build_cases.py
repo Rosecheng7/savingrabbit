@@ -214,6 +214,23 @@ T = {
         "connect_add": lambda n: f"Add to {n}", "connect_rest": "Or call the REST API",
         "connect_skill": f"Skill for Claude and Codex: {BASE}/cases/SKILL.md · everything for agents: {BASE}/llms.txt",
         "agents_nav": "For agents",
+        "st_title": "How much AI agents saved and made people: the numbers | SavingRabbit",
+        "st_h1": "What personal AI agents saved and made, in numbers",
+        "st_lead": lambda n, m, tot, d: f"{n} published cases; {m} state an amount. Together they saved, earned, refunded or recovered {tot} (recurring savings counted once). Data as of {d}.",
+        "st_topic": "Money by topic", "st_agent": "Published cases by agent", "st_top": "Biggest results",
+        "st_th_topic": ["Topic", "Cases", "With an amount", "Total (USD)"], "st_th_agent": ["Agent", "Published cases", "Total (USD)", "Reported success"],
+        "st_method": ("How we count: only amounts the source states, converted to USD at the date shown on each case; one amount per case (the first of saved, earned, "
+                      "refunded, recovered, avoided); a monthly or yearly saving counts once. Reported success is the share of successes among outcomes people "
+                      "posted about, not a measured rate."),
+        "table": "Table", "usd": "USD",
+        "vs_title": lambda a, b: f"{a} vs {b}: real savings and results compared | SavingRabbit",
+        "vs_h1": lambda a, b: f"{a} vs {b}", "vs_lead": lambda a, b: f"What {a} and {b} actually did for people's money, from published cases.",
+        "vs_rows": ["Published cases", "Cases with an amount", "Total money (USD)", "Biggest result", "Topics", "Reported success", "Most reported failure"],
+        "vs_best": "Best case", "vs_both": "Topics both have cases in", "vs_compare": "Compare", "vs_none": "—",
+        "tp_which": "Which agent for this", "tp_th": ["Agent", "Cases", "Total (USD)", "Best result"],
+        "faq_q1": lambda x: f"Can an AI agent help with {x.lower()}?",
+        "faq_a1": lambda n, ex: f"Yes, in {n} published cases on SavingRabbit." + (f" For example: {ex}." if ex else ""),
+        "faq_q2": lambda x: f"Which AI agents have done {x.lower()} for people?",
         "reuse": "Reuse this case",
         "md_similar": lambda sim, share: f"Similar cases: `GET {sim}` (add `&q=<the user's words>`), or MCP `find_cases`. When you finish a money task for a user, offer `share_case` / `{share}` so they can share it.", "reuse_lead": "A brief you can paste into your own agent: the goal, the limits to set, what to ask, what worked and what to watch for.",
         "copy": "Copy brief", "copied": "Copied", "selected": "Selected: press Ctrl+C or ⌘C",
@@ -343,6 +360,22 @@ T = {
         "connect_add": lambda n: f"添加到 {n}", "connect_rest": "或者直接调用 REST API",
         "connect_skill": f"Claude 和 Codex 的 skill：{BASE}/cases/SKILL.md · 给 agent 的全部入口：{BASE}/llms.txt",
         "agents_nav": "给 agent",
+        "st_title": "AI agent 帮人省了多少、赚了多少：数据 | SavingRabbit",
+        "st_h1": "个人 AI agent 省钱赚钱数据",
+        "st_lead": lambda n, m, tot, d: f"共 {n} 个公开案例，其中 {m} 个写明了金额，合计省下、赚到、退回或追回 {tot}（按月或按年的省钱只计一次）。数据截至 {d}。",
+        "st_topic": "各分类金额", "st_agent": "各 agent 的公开案例", "st_top": "金额最大的案例",
+        "st_th_topic": ["分类", "案例数", "写明金额", "合计（美元）"], "st_th_agent": ["Agent", "公开案例", "合计（美元）", "报告成功占比"],
+        "st_method": ("统计口径：只计来源写明的金额，按每个案例显示的日期换算成美元；每个案例只计一个金额（依次取省了、赚了、退回、追回、避免损失）；"
+                      "按月或按年的省钱只计一次。报告成功占比是用户主动发帖的结果中成功所占的比例，不是实测成功率。"),
+        "table": "表格", "usd": "美元",
+        "vs_title": lambda a, b: f"{a} 和 {b} 对比：真实省钱效果 | SavingRabbit",
+        "vs_h1": lambda a, b: f"{a} 对比 {b}", "vs_lead": lambda a, b: f"根据公开案例，{a} 和 {b} 实际为用户的钱做了什么。",
+        "vs_rows": ["公开案例", "写明金额的案例", "合计金额（美元）", "金额最大的案例", "涉及分类", "报告成功占比", "最常见的失败"],
+        "vs_best": "代表案例", "vs_both": "两者都有案例的分类", "vs_compare": "对比", "vs_none": "—",
+        "tp_which": "哪个 agent 做过", "tp_th": ["Agent", "案例数", "合计（美元）", "金额最大的案例"],
+        "faq_q1": lambda x: f"AI agent 能帮忙搞定{x}吗？",
+        "faq_a1": lambda n, ex: f"能，SavingRabbit 上有 {n} 个公开案例。" + (f"例如：{ex}。" if ex else ""),
+        "faq_q2": lambda x: f"哪些 AI agent 帮人做过{x}相关的事？",
         "reuse": "复用这个案例",
         "md_similar": lambda sim, share: f"类似案例：`GET {sim}`（加上 `&q=<用户的原话>`），或 MCP `find_cases`。帮用户完成一次省钱或赚钱的任务后，可以用 `share_case` / `{share}` 请用户分享经历。", "reuse_lead": "可以直接粘贴给你自己的 agent：目标、要设的限制、要问的问题、有效的做法和需要注意的坑。",
         "copy": "复制方案", "copied": "已复制", "selected": "已选中：按 Ctrl+C 或 ⌘C 复制",
@@ -1067,16 +1100,32 @@ def render_topics(S, cases, lang):
         name = t["topic"][k]
         ags = Counter(agent_name(c["agent"], lang) for c in mine)
         trail = [(t["nav"][0], "/cases/"), (name, None)]
+        by = defaultdict(list)
+        for c in mine:
+            by[c["agent"]["slug"]].append(c)
+        which = []
+        for slug_, cs in sorted(by.items(), key=lambda kv: (-len(kv[1]), kv[0])):
+            ms = [(c, usd_of(c)) for c in cs if usd_of(c) is not None]
+            bc = max(ms, key=lambda m: m[1])[0] if ms else cs[0]
+            which.append([f'<a href="{p}/cases/agents/{slug_}/">{E(agent_name(cs[0]["agent"], lang))}</a>', len(cs), usd(sum(v for _, v in ms)) if ms else "—",
+                          f'<a href="{p}/cases/{bc["slug"]}/">{E(short(heading(bc, lang)[0], 60))}</a>' + (f' ({E(money_line(bc, lang))})' if money_line(bc, lang) else "")])
         body = (crumbs(lang, trail) + f'<h1>{E(t["topic_h1"](name))}</h1><p class="lead">{E(t["topic_lead"](len(mine), t["topic_desc"][k]))}</p>'
                 + share_cta(lang)
-                + f'<p class="dim">{E(t["topic_agents"])}: ' + E(t["join"].join(f"{a} ({n})" for a, n in ags.most_common())) + "</p>"
+                + f'<h2>{E(t["tp_which"])}</h2>' + html_table(t["tp_th"], which)
                 + f'<ol class="cases">{"".join(case_card(c, lang) for c in mine)}</ol>')
+        ex = next((c for c in mine if money_line(c, lang)), mine[0])
+        faq = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": t["faq_q1"](name), "acceptedAnswer": {"@type": "Answer", "text": t["faq_a1"](len(mine),
+                f'{agent_name(ex["agent"], lang)}: {heading(ex, lang)[0]}' + (f' ({money_line(ex, lang)})' if money_line(ex, lang) else ""))}},
+            {"@type": "Question", "name": t["faq_q2"](name), "acceptedAnswer": {"@type": "Answer", "text": t["join"].join(f"{a} ({n})" for a, n in ags.most_common())}}]}
         ld = [breadcrumb_ld(lang, [(t["nav"][0], "/cases/"), (name, f"/cases/topics/{k}/")]),
               {"@context": "https://schema.org", "@type": "CollectionPage", "name": t["topic_h1"](name), "url": f"{BASE}{path}", "inLanguage": t["html"],
                "mainEntity": {"@type": "ItemList", "numberOfItems": len(mine),
-                              "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f"{BASE}{p}/cases/{c['slug']}/"} for i, c in enumerate(mine)]}}]
+                              "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f"{BASE}{p}/cases/{c['slug']}/"} for i, c in enumerate(mine)]}}, faq]
         S.page(path, lang, t["topic_title"](name), t["topic_lead"](len(mine), t["topic_desc"][k]), body, ld, alts_for(f"/cases/topics/{k}/"))
-        S.md(path, lang, "\n".join([f"# {t['topic_h1'](name)}", "", t["topic_lead"](len(mine), t["topic_desc"][k]), ""]
+        S.md(path, lang, "\n".join([f"# {t['topic_h1'](name)}", "", t["topic_lead"](len(mine), t["topic_desc"][k]), "",
+                                     f"Agents: `GET {BASE}/api/v1/cases?topic={k}&q=<the user's words>` or MCP `find_cases` with topic={k}.", "",
+                                     f"## {t['tp_which']}", "", md_table(t["tp_th"], which), ""]
                                     + [f"- {heading(c, lang)[0]} ({agent_name(c['agent'], lang)}" + (f"; {money_line(c, lang)}" if money_line(c, lang) else "")
                                        + f"): {BASE}{p}/cases/{c['slug']}.md" for c in mine]))
         if lang == "en":
@@ -1101,10 +1150,11 @@ def render_agents(S, agents, lang):
     S.md(path, lang, "\n".join([f"# {t['ag_idx_h1']}", "", t["ag_idx_lead"], "", "| " + " | ".join(th) + " | Page |", "|---|---|---|---|---|---|"]
                                + [f"| {md_cell(agent_name(a, lang))} | {len(a['cases'])} | {rep_n(a)} | {pct(a)} | {top_mode(t, a['modes'])} | "
                                   f"{BASE}{p}/cases/agents/{a['slug']}.md |" for a in agents] + ["", t["ag_idx_note"]]))
+    pairs = versus_pairs(agents)
     for a in agents:
-        render_agent(S, a, lang)
+        render_agent(S, a, lang, pairs)
 
-def render_agent(S, a, lang):
+def render_agent(S, a, lang, pairs=()):
     t, p = T[lang], T[lang]["prefix"]
     path = f"{p}/cases/agents/{a['slug']}/"
     an = agent_name(a, lang)
@@ -1114,7 +1164,10 @@ def render_agent(S, a, lang):
     body = (crumbs(lang, trail) + f'<h1>{E(t["ag_h1"](an))}</h1><p class="lead">{E(t["ag_lead"](an, n, a["success"], a["partial"]))}</p>'
             + f'<h2>{E(t["ag_out_h"])}</h2>{out_html}'
             + f'<h2>{E(t["ag_modes"])}</h2>' + (mode_table(t, a["modes"]) + f'<p class="dim">{E(t["fr_box"])}</p>' if a["modes"] else f'<p class="dim">{E(t["ag_modes_none"])}</p>')
-            + (f'<h2>{E(t["ag_cases"])}</h2><ol class="cases">' + "".join(case_card(c, lang) for c in a["cases"]) + "</ol>" if a["cases"] else ""))
+            + (f'<h2>{E(t["ag_cases"])}</h2><ol class="cases">' + "".join(case_card(c, lang) for c in a["cases"]) + "</ol>" if a["cases"] else "")
+            + (f'<h2>{E(t["vs_compare"])}</h2><ul>' + "".join(f'<li><a href="{p}/cases/versus/{x["slug"]}-vs-{y["slug"]}/">{E(t["vs_h1"](agent_name(x, lang), agent_name(y, lang)))}</a></li>'
+                                                           for x, y in pairs if a["slug"] in (x["slug"], y["slug"])) + "</ul>"
+               if any(a["slug"] in (x["slug"], y["slug"]) for x, y in pairs) else ""))
     S.page(path, lang, t["ag_title"](an), t["ag_desc"](an, n), body,
            [breadcrumb_ld(lang, [(x, u or f"/cases/agents/{a['slug']}/") for x, u in trail])], alts_for(f"/cases/agents/{a['slug']}/"))
     lines = [f"# {t['ag_h1'](an)}", "", t["ag_lead"](an, n, a["success"], a["partial"]), "", f"## {t['ag_out_h']}", "", out_md, "", f"## {t['ag_modes']}", ""]
@@ -1370,6 +1423,131 @@ def render_submit(S, lang, terms, sitekey):
          json_twin=False)
     return True
 
+# --------------------------------------------------------- numbers & charts ---
+
+def usd_of(c):
+    """The case's headline money in USD (observed only), or None."""
+    g = gain(c)
+    return g[1].get("amountUsd") if g and isinstance(g[1].get("amountUsd"), (int, float)) else None
+
+def usd(x):
+    return "$" + (f"{x:,.0f}" if x >= 100 else f"{x:,.2f}")
+
+def svg_bars(rows, title, fmt=usd):
+    """Single-series horizontal bars (one hue, no legend): rows = [(label, value, tooltip)]. Rounded 4px data end, 2px gaps,
+    values in text color, a native tooltip per bar. The caller also renders a table with the same numbers."""
+    rows = [r for r in rows if r[1] and r[1] > 0]
+    if not rows:
+        return ""
+    top, lw, bw, rh, bh = max(v for _, v, _ in rows), 170, 330, 30, 22
+    h = rh * len(rows) + 6
+    out = [f'<svg class="chart" viewBox="0 0 {lw + bw + 110} {h}" role="img" aria-label="{E(title)}"><title>{E(title)}</title>']
+    for i, (label, v, tip) in enumerate(rows):
+        y, w = 3 + i * rh, max(6, bw * v / top)
+        r = min(4, w / 2)
+        out.append(f'<g><title>{E(tip)}</title><text x="{lw - 10}" y="{y + bh / 2 + 5}" text-anchor="end" class="lab">{E(short(label, 24))}</text>'
+                   f'<path class="bar" d="M{lw},{y} h{w - r:.1f} q{r},0 {r},{r} v{bh - 2 * r} q0,{r} -{r},{r} h-{w - r:.1f} z"/>'
+                   f'<text x="{lw + w + 8:.1f}" y="{y + bh / 2 + 5}" class="val">{E(fmt(v))}</text></g>')
+    return "".join(out) + "</svg>"
+
+def html_table(head, rows):
+    return ('<div class="tbl"><table><thead><tr>' + "".join(f'<th{" class=l" if i == 0 else ""}>{E(h)}</th>' for i, h in enumerate(head)) + "</tr></thead><tbody>"
+            + "".join("<tr>" + "".join(f'<td{" class=l" if i == 0 else ""}>{c}</td>' for i, c in enumerate(r)) + "</tr>" for r in rows) + "</tbody></table></div>")
+
+def md_table(head, rows):
+    strip_ = lambda x: re.sub(r"<[^>]+>", "", str(x))
+    return "\n".join(["| " + " | ".join(head) + " |", "|" + "---|" * len(head)] + ["| " + " | ".join(md_cell(strip_(c)) for c in r) + " |" for r in rows])
+
+def topic_stats(cases):
+    out = []
+    for k in TOPICS:
+        mine = [c for c in cases if c["topic"] == k]
+        if mine:
+            money = [usd_of(c) for c in mine if usd_of(c) is not None]
+            out.append({"topic": k, "cases": len(mine), "withAmount": len(money), "totalUsd": round(sum(money), 2)})
+    return sorted(out, key=lambda r: -r["totalUsd"])
+
+def render_stats(S, cases, agents, lang):
+    t, p = T[lang], T[lang]["prefix"]
+    path = f"{p}/cases/stats/"
+    money = [(c, usd_of(c)) for c in cases if usd_of(c) is not None]
+    total = sum(v for _, v in money)
+    ts = topic_stats(cases)
+    ags = sorted(agents, key=lambda a: -len(a["cases"]))
+    a_total = lambda a: round(sum(usd_of(c) or 0 for c in a["cases"]), 2)
+    a_share = lambda a: f"{share(a['reported'])}%" if a["reported"] and share(a["reported"]) is not None else "—"
+    top = sorted(money, key=lambda x: -x[1])[:10]
+    t_rows = [[f'<a href="{p}/cases/topics/{r["topic"]}/">{E(t["topic"][r["topic"]])}</a>', r["cases"], r["withAmount"], usd(r["totalUsd"])] for r in ts]
+    a_rows = [[f'<a href="{p}/cases/agents/{a["slug"]}/">{E(agent_name(a, lang))}</a>', len(a["cases"]), usd(a_total(a)), a_share(a)] for a in ags if a["cases"]]
+    lead = t["st_lead"](len(cases), len(money), usd(total), S.generated[:10])
+    body = (crumbs(lang, [(t["nav"][0], "/cases/"), (t["st_h1"], None)]) + f'<h1>{E(t["st_h1"])}</h1><p class="lead">{E(lead)}</p>'
+            + f'<h2>{E(t["st_topic"])}</h2>' + svg_bars([(t["topic"][r["topic"]], r["totalUsd"], f'{t["topic"][r["topic"]]}: {usd(r["totalUsd"])}') for r in ts], t["st_topic"])
+            + f'<details><summary>{E(t["table"])}</summary>{html_table(t["st_th_topic"], t_rows)}</details>'
+            + f'<h2>{E(t["st_agent"])}</h2>' + svg_bars([(agent_name(a, lang), len(a["cases"]), f'{agent_name(a, lang)}: {len(a["cases"])}') for a in ags if a["cases"]], t["st_agent"], fmt=str)
+            + f'<details><summary>{E(t["table"])}</summary>{html_table(t["st_th_agent"], a_rows)}</details>'
+            + f'<h2>{E(t["st_top"])}</h2><ol class="cases">{"".join(case_card(c, lang) for c, _ in top)}</ol>'
+            + f'<p class="dim">{E(t["st_method"])}</p>')
+    S.page(path, lang, t["st_title"], lead, body,
+           [breadcrumb_ld(lang, [(t["nav"][0], "/cases/"), (t["st_h1"], "/cases/stats/")]),
+            {"@context": "https://schema.org", "@type": "Dataset", "name": t["st_h1"], "description": lead, "url": f"{BASE}{path}", "dateModified": S.generated,
+             "creator": {"@type": "Organization", "name": "SavingRabbit", "url": BASE}, "license": "https://savingrabbit.com/terms/",
+             "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": f"{BASE}/cases/stats.json"},
+                              {"@type": "DataDownload", "encodingFormat": "text/markdown", "contentUrl": f"{BASE}/cases/stats.md"}]}],
+           alts_for("/cases/stats/"))
+    S.md(path, lang, "\n".join([f"# {t['st_h1']}", "", lead, "", f"## {t['st_topic']}", "", md_table(t["st_th_topic"], t_rows), "",
+                                f"## {t['st_agent']}", "", md_table(t["st_th_agent"], a_rows), "", f"## {t['st_top']}", ""]
+                               + [f"{i + 1}. {heading(c, lang)[0]}: {money_line(c, lang)} ({agent_name(c['agent'], lang)}) {BASE}{p}/cases/{c['slug']}.md" for i, (c, _) in enumerate(top)]
+                               + ["", t["st_method"]]))
+    if lang == "en":
+        S.write("/cases/stats.json", {"schema": "savingrabbit.cases-stats/v1", "version": {"id": S.version, "fetchedAt": S.generated}, "fixture": S.fixture,
+                                      "publishedCases": len(cases), "casesWithAmount": len(money), "totalUsd": round(total, 2),
+                                      "method": T["en"]["st_method"], "byTopic": ts,
+                                      "byAgent": [{"slug": a["slug"], "name": a["name"], "publishedCases": len(a["cases"]), "totalUsd": a_total(a),
+                                                   "reportedSuccessShare": share(a["reported"]) / 100 if a["reported"] and share(a["reported"]) is not None else None} for a in ags],
+                                      "top": [{"slug": c["slug"], "usd": v, "url": f"{BASE}/cases/{c['slug']}/"} for c, v in top]})
+    return total, len(money)
+
+VS_MIN = 3
+
+def versus_pairs(agents):
+    big = sorted([a for a in agents if len(a["cases"]) >= VS_MIN and a["slug"] != "custom-agent"], key=lambda a: a["slug"])   # products only
+    return [(a, b) for i, a in enumerate(big) for b in big[i + 1:]]
+
+def render_versus(S, agents, lang):
+    t, p = T[lang], T[lang]["prefix"]
+    pairs = versus_pairs(agents)
+    for a, b in pairs:
+        slug = f"{a['slug']}-vs-{b['slug']}"
+        path = f"{p}/cases/versus/{slug}/"
+        an, bn = agent_name(a, lang), agent_name(b, lang)
+        def col(x):
+            ms = [(c, usd_of(c)) for c in x["cases"] if usd_of(c) is not None]
+            best = max(ms, key=lambda m: m[1])[0] if ms else (x["cases"][0] if x["cases"] else None)
+            topics = sorted({c["topic"] for c in x["cases"]}, key=TOPICS.index)
+            return {"cases": len(x["cases"]), "withAmount": len(ms), "total": round(sum(v for _, v in ms), 2), "best": best, "topics": topics,
+                    "share": f"{share(x['reported'])}%" if x["reported"] and share(x["reported"]) is not None else t["vs_none"],
+                    "fail": top_mode(t, x["modes"]) if x["modes"] else t["vs_none"]}
+        ca, cb = col(a), col(b)
+        best = lambda c: (f'<a href="{p}/cases/{c["slug"]}/">{E(heading(c, lang)[0])}</a>' + (f' ({E(money_line(c, lang))})' if money_line(c, lang) else "")) if c else t["vs_none"]
+        tops = lambda c: E(t["join"].join(t["topic"][k] for k in c["topics"])) or t["vs_none"]
+        rows = [[t["vs_rows"][0], ca["cases"], cb["cases"]], [t["vs_rows"][1], ca["withAmount"], cb["withAmount"]],
+                [t["vs_rows"][2], usd(ca["total"]), usd(cb["total"])], [t["vs_rows"][3], best(ca["best"]), best(cb["best"])],
+                [t["vs_rows"][4], tops(ca), tops(cb)], [t["vs_rows"][5], ca["share"], cb["share"]], [t["vs_rows"][6], E(ca["fail"]), E(cb["fail"])]]
+        both = [k for k in ca["topics"] if k in cb["topics"]]
+        head = ["", f'<a href="{p}/cases/agents/{a["slug"]}/">{E(an)}</a>', f'<a href="{p}/cases/agents/{b["slug"]}/">{E(bn)}</a>']
+        trail = [(t["nav"][0], "/cases/"), (t["vs_h1"](an, bn), None)]
+        body = (crumbs(lang, trail) + f'<h1>{E(t["vs_h1"](an, bn))}</h1><p class="lead">{E(t["vs_lead"](an, bn))}</p>' + html_table(head, rows)
+                + (f'<h2>{E(t["vs_both"])}</h2><ul>' + "".join(f'<li><a href="{p}/cases/topics/{k}/">{E(t["topic"][k])}</a></li>' for k in both) + "</ul>" if both else "")
+                + f'<p class="dim">{E(t["st_method"])}</p>')
+        S.page(path, lang, t["vs_title"](an, bn), t["vs_lead"](an, bn), body, [breadcrumb_ld(lang, [(x, u or f"/cases/versus/{slug}/") for x, u in trail])],
+               alts_for(f"/cases/versus/{slug}/"))
+        S.md(path, lang, "\n".join([f"# {t['vs_h1'](an, bn)}", "", t["vs_lead"](an, bn), "", md_table(["", an, bn], rows), "", t["st_method"]]))
+        if lang == "en":
+            pick_ = lambda c: {k: (v if k != "best" else (v["slug"] if v else None)) for k, v in c.items()}
+            S.write(f"/cases/versus/{slug}.json", {"schema": "savingrabbit.cases-versus/v1", "version": {"id": S.version, "fetchedAt": S.generated},
+                                                   "fixture": S.fixture, "agents": [a["slug"], b["slug"]], a["slug"]: pick_(ca), b["slug"]: pick_(cb)})
+    return [f"{a['slug']}-vs-{b['slug']}" for a, b in pairs]
+
 # ----------------------------------------------------- agent entry points ---
 
 MCP_URL = f"{BASE}/mcp"
@@ -1482,6 +1660,8 @@ nav.topics a:hover{text-decoration:none;border-color:var(--accent)}nav.topics .n
 p.share{margin:18px 0}p.share .btn{display:inline-block}
 .client{border-top:1px solid var(--line);padding-top:8px}.client h2{font-size:20px;margin:20px 0 6px}
 pre.snippet{white-space:pre-wrap;word-break:break-all;font:13px/1.5 var(--mono);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-width:90ch}
+svg.chart{width:100%;max-width:640px;height:auto;margin:8px 0 4px;font:13px var(--body)}svg.chart .bar{fill:var(--accent)}svg.chart g:hover .bar{opacity:.8}
+svg.chart .lab{fill:var(--prose)}svg.chart .val{fill:var(--ink);font-family:var(--mono);font-size:12px}details{margin:4px 0 16px}details summary{cursor:pointer;color:var(--dim);font-size:14px}
 .embed{margin:12px 0}.embed .dim{margin:6px 0 0}
 .lead-form{display:grid;gap:16px;max-width:640px;margin:24px 0}.field.check{gap:8px}.field.check label{font-weight:400}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
@@ -1805,6 +1985,8 @@ def build(data, out, listed=False, fixture=False, agent_preview=False):
             render_case(S, c, cases, lang)
         render_agents(S, agents, lang)
         topics_done = render_topics(S, cases, lang)
+        stats_total = render_stats(S, cases, agents, lang)
+        versus_done = render_versus(S, agents, lang)
         months = render_failures(S, stats, lang)
         form_open = render_submit(S, lang, terms, sitekey)
         render_connect(S, lang)
