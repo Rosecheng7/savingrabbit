@@ -122,4 +122,41 @@ if (signInMessage) {
   assert.throws(() => signInMessage({ to: "a@b.com, c@d.com", link: `${ORIGIN}/signin/sr_in_${"A".repeat(32)}` }));
   assert.ok(!signInMessage({ to: "ana@example.com", link: `${ORIGIN}/signin/sr_in_${"A".repeat(32)}`, agent: "<script>" }).html.includes("<script>"));
 }
+// opening the link only shows it (link scanners don't sign in or claim); the click does
+{
+  const reg = await call("POST", "/api/v1/agents/register", { body: { name: "Scanner Test" }, ip: "3.3.3.3" });
+  await call("POST", "/api/v1/signin", { body: { email: "Sam.Smith+one@googlemail.com", claim_token: reg.body.agent.claim_url.split("/claim/")[1], next: "/account/" }, ip: "3.3.3.4", cookie: "" });
+  const t = linkToken(sent.at(-1));
+  for (let i = 0; i < 2; i++) {
+    const info = await call("GET", `/api/v1/signin/info?token=${t}`, { cookie: "" });
+    assert.deepEqual([info.body.ok, info.body.agent.handle, info.body.agent.status], [true, reg.body.agent.handle, "pending_claim"]);
+  }
+  const v = await call("POST", "/api/v1/signin/verify", { body: { token: t }, cookie: "" });
+  assert.deepEqual([v.body.claimed.handle, v.body.next], [reg.body.agent.handle, "/account/"]);
+  assert.equal((await call("GET", `/api/v1/signin/info?token=${t}`, { cookie: "" })).body.error.code, "LINK_USED");
+  // gmail dots, +tags and googlemail.com are one person: the same owner
+  await call("POST", "/api/v1/signin", { body: { email: "samsmith@gmail.com" }, ip: "3.3.3.5", cookie: "" });
+  const sam = (await call("POST", "/api/v1/signin/verify", { body: { token: linkToken(sent.at(-1)) }, cookie: "" })).set.split(";")[0];
+  assert.equal((await call("GET", "/api/v1/account", { cookie: sam })).body.agents.length, 1);
+  // a next that isn't ours is dropped
+  await call("POST", "/api/v1/signin", { body: { email: "samsmith@gmail.com", next: "https://evil.example/" }, ip: "3.3.3.6", cookie: "" });
+  assert.equal((await call("POST", "/api/v1/signin/verify", { body: { token: linkToken(sent.at(-1)) }, cookie: "" })).body.next, null);
+  // re-enabling a revoked agent keeps to 5 active agents (a fresh hour of sign-in emails for this part)
+  limits.clear();
+  const handles = [];
+  for (let i = 0; i < 4; i++) {
+    const g = await call("POST", "/api/v1/agents/register", { body: { name: `Sam Agent ${i}x` }, ip: `3.4.0.${i}` });
+    await call("POST", "/api/v1/signin", { body: { email: "samsmith@gmail.com", claim_token: g.body.agent.claim_url.split("/claim/")[1] }, ip: `3.4.1.${i}`, cookie: "" });
+    await call("POST", "/api/v1/signin/verify", { body: { token: linkToken(sent.at(-1)) }, cookie: "" });
+    handles.push(g.body.agent.handle);
+  }
+  assert.equal((await call("POST", "/api/v1/account/agents/revoke", { body: { agent: handles[0] }, cookie: sam })).body.status, "suspended");
+  assert.equal((await call("GET", "/api/v1/account", { cookie: sam })).body.agents.filter((a) => a.status === "claimed").length, 4);
+  limits.clear();
+  const g6 = await call("POST", "/api/v1/agents/register", { body: { name: "Sam Agent 9x" }, ip: "3.4.0.9" });
+  await call("POST", "/api/v1/signin", { body: { email: "samsmith@gmail.com", claim_token: g6.body.agent.claim_url.split("/claim/")[1] }, ip: "3.4.1.9", cookie: "" });
+  await call("POST", "/api/v1/signin/verify", { body: { token: linkToken(sent.at(-1)) }, cookie: "" });
+  assert.equal((await call("POST", "/api/v1/account/agents/reset-key", { body: { agent: handles[0] }, cookie: sam })).body.error.code, "TOO_MANY_AGENTS");
+}
+if (signInMessage) assert.ok(signInMessage({ to: "a@b.co", link: `https://www.savingrabbit.com/signin/sr_in_${"A".repeat(32)}` }).text.includes("www.savingrabbit.com"));
 console.log("ok: owner accounts (email sign-in, claim by email, owner page, revoke, reset key, export, delete, guards)" + (signInMessage ? ", mailer template" : ""));
