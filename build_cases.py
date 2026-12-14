@@ -181,7 +181,8 @@ T = {
         "ag_idx_note": f"Reported success share is the share of successes among outcomes people posted about, not a measured success rate; it is shown from {MIN_SHARE_N} reported outcomes.",
         "ag_title": lambda a, n: f"Does {a} save people money? {n} real cases | SavingRabbit",
         "ag_answer": lambda a, n, tot, big, top: f"In {n} published cases, {a} saved, earned or recovered {tot} that the sources state" + (f"; biggest: {big}" if big else "") + (f"; most cases in {top}." if top else "."),
-        "ag_h1": lambda a: f"{a}: real use cases", "unnamed_note": "Cases where the post doesn't say which AI the person used (often a script or advice from a chatbot), or where they built their own agent. Follow the brief with whichever agent you use.", "ag_topics": "What people used it for", "ag_rep_n": lambda pc: f"{pc} reported success", "ag_top_fail": lambda m: f"most reported failure: {m}",
+        "ag_h1": lambda a: f"{a}: real use cases", "agent_note": {"unnamed-ai": "Cases where the post doesn't say which AI the person used, often a script or advice from a chatbot. Follow the brief with whichever agent you use.",
+                       "custom-agent": "Agents the person built or configured themselves, like a multi-agent price checker or an agent taking jobs on a marketplace."}, "ag_topics": "What people used it for", "ag_rep_n": lambda pc: f"{pc} reported success", "ag_top_fail": lambda m: f"most reported failure: {m}",
         "ag_desc": lambda a, n: f"{n} published cases of {a} buying things for people, and the failure modes reported for it in public posts.",
         "ag_lead": lambda a, n, s, p: f"{pl(n, 'published case', 'published cases')} for {a}: {pl(s, 'success', 'successes')} and {pl(p, 'partial success', 'partial successes')}.",
         "ag_out_h": "Reported outcomes",
@@ -371,7 +372,8 @@ T = {
         "ag_idx_note": f"报告成功占比是用户主动发帖的结果中成功所占的比例，不是实测成功率；满 {MIN_SHARE_N} 个结果才显示。",
         "ag_title": lambda a, n: f"{a} 真能帮人省钱吗？{n} 个真实案例 | SavingRabbit",
         "ag_answer": lambda a, n, tot, big, top: f"在 {n} 个公开案例中，{a} 帮人省下、赚到或追回了来源写明的 {tot}" + (f"；金额最大：{big}" if big else "") + (f"；案例最多的分类：{top}。" if top else "。"),
-        "ag_h1": lambda a: f"{a} 的真实用法", "unnamed_note": "原帖没有说明用的是哪个 AI（常见的是让聊天机器人写一段话术或给建议），或者是本人自己搭的 agent。用你自己的 agent 照方案做即可。", "ag_topics": "大家用它做什么", "ag_rep_n": lambda pc: f"报告成功 {pc}", "ag_top_fail": lambda m: f"最常见的失败：{m}",
+        "ag_h1": lambda a: f"{a} 的真实用法", "agent_note": {"unnamed-ai": "原帖没有说明用的是哪个 AI，常见的是让聊天机器人写一段话术或给建议。用你自己的 agent 照方案做即可。",
+                       "custom-agent": "本人自己搭建或配置的 agent，比如多 agent 比价系统，或者在接单平台上接活的 agent。"}, "ag_topics": "大家用它做什么", "ag_rep_n": lambda pc: f"报告成功 {pc}", "ag_top_fail": lambda m: f"最常见的失败：{m}",
         "ag_desc": lambda a, n: f"{a} 帮人买东西的 {n} 个公开案例，以及公开帖子里报告的失败模式。",
         "ag_lead": lambda a, n, s, p: f"{a} 共有 {n} 个公开案例：成功 {s} 个，部分成功 {p} 个。",
         "ag_out_h": "被报告的结果",
@@ -667,7 +669,7 @@ def amount_from_note(note):
 
 
 
-UNNAMED = ("Unnamed or self-built AI", "未注明的 AI 或自建 agent")   # the pipeline's custom-agent bucket
+NOT_PRODUCTS = {"unnamed-ai", "custom-agent"}   # the post names no AI / the person built their own: no versus pages, no "Using X?" box
 
 def fix_ai(name):
     """'Taobao Ai' -> 'Taobao AI': title-cased slugs turn the acronym into a word."""
@@ -752,8 +754,7 @@ def normalize(row):
     ts = row.get("source_timestamp")
     return {
         "slug": slug, "id": row.get("id"),
-        "agent": {"slug": agent, "name": UNNAMED[0] if agent == "custom-agent" else fix_ai(text(row.get("agent_name")) or agent),
-                  "nameZh": UNNAMED[1] if agent == "custom-agent" else fix_ai(text(row.get("agent_name_zh")))},
+        "agent": {"slug": agent, "name": fix_ai(text(row.get("agent_name")) or agent), "nameZh": fix_ai(text(row.get("agent_name_zh")))},
         "surface": text(row.get("agent_surface")), "taskType": row.get("task_type") or "other", "category": text(row.get("category")),
         "sourceLang": text(row.get("source_lang")),
         "need": need, "needInferred": not seen("user_need") and not need_from_title,
@@ -977,7 +978,7 @@ def badge(a, lang="en"):
     slug = a["slug"] if isinstance(a, dict) else str(a)
     if slug in LOGOS and os.path.exists(os.path.join(HERE, "assets", "agents", f"{LOGOS[slug]}.png")):
         return f'<img class="badge logo" src="/cases/img/agents/{LOGOS[slug]}.png" alt="" width="22" height="22" loading="lazy">'
-    if slug == "custom-agent":
+    if slug == "unnamed-ai":
         return f'<span class="badge" style="--b:{BADGE_COLORS[0]}" aria-hidden="true">AI</span>'
     words = re.findall(r"[A-Za-z0-9]+|[\u3400-\u9fff]", name)
     ini = (words[0][0] + (words[1][0] if len(words) > 1 else (words[0][1] if len(words[0]) > 1 else ""))).upper() if words else "?"
@@ -1593,7 +1594,7 @@ def render_agent(S, a, lang, pairs=()):
     vs = [(x, y) for x, y in pairs if a["slug"] in (x["slug"], y["slug"])]
     big_badge = badge(a, lang).replace('width="22" height="22"', 'width="56" height="56"')
     main = (f'<div class="phead agent-head">{big_badge}<div><h1>{E(t["ag_h1"](an))}</h1>'
-            + (f'<p class="box small">{E(t["unnamed_note"])}</p>' if a["slug"] == "custom-agent" else "")
+            + (f'<p class="box small">{E(t["agent_note"][a["slug"]])}</p>' if a["slug"] in t["agent_note"] else "")
             + f'<p class="lead">{E(answer)}</p><p class="dim small">{E(t["ag_lead"](an, n, a["success"], a["partial"]))}</p></div></div>'
             + (f'<ol class="cases">' + "".join(case_card(c, lang) for c in a["cases"]) + "</ol>" if a["cases"] else ""))
     side = (f'<section class="xbox pad"><h2>{E(t["ag_out_h"])}</h2>{out_html}</section>'
@@ -1602,7 +1603,7 @@ def render_agent(S, a, lang, pairs=()):
             + (f'<section class="xbox"><h2>{E(t["vs_compare"])}</h2><ul>' + "".join(
                 f'<li><a href="{p}/cases/versus/{x["slug"]}-vs-{y["slug"]}/">{badge(y if x["slug"] == a["slug"] else x, lang)}<span class="nm">{E(t["vs_h1"](agent_name(x, lang), agent_name(y, lang)))}</span></a></li>'
                 for x, y in vs) + "</ul></section>" if vs else "")
-            + topic_box(a["cases"], lang, t["ag_topics"]) + (tell_box(lang, ("before", "after"), agent=an) if a["slug"] != "custom-agent" else "") + share_cta(lang))
+            + topic_box(a["cases"], lang, t["ag_topics"]) + (tell_box(lang, ("before", "after"), agent=an) if a["slug"] not in NOT_PRODUCTS else "") + share_cta(lang))
     body = crumbs(lang, trail) + xframe(main, side)
     S.page(path, lang, t["ag_title"](an, n), answer, body,
            [breadcrumb_ld(lang, [(x, u or f"/cases/agents/{a['slug']}/") for x, u in trail])], alts_for(f"/cases/agents/{a['slug']}/"),
@@ -1990,7 +1991,7 @@ def render_stats(S, cases, agents, lang):
 VS_MIN = 3
 
 def versus_pairs(agents):
-    big = sorted([a for a in agents if len(a["cases"]) >= VS_MIN and a["slug"] != "custom-agent"], key=lambda a: a["slug"])   # products only
+    big = sorted([a for a in agents if len(a["cases"]) >= VS_MIN and a["slug"] not in NOT_PRODUCTS], key=lambda a: a["slug"])   # products only
     return [(a, b) for i, a in enumerate(big) for b in big[i + 1:]]
 
 def render_versus(S, agents, lang):
