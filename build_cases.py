@@ -1095,6 +1095,13 @@ def _api_stopwords():
 
 API_STOP, API_STOP_ZH = _api_stopwords()
 
+def _share_ask():
+    """SHARE_ASK from lib/cases_api.mjs: how an agent asks its user to share a win (one text for the MCP and the agent files)."""
+    src = open(os.path.join(HERE, "lib", "cases_api.mjs"), encoding="utf-8").read()
+    return json.loads(re.search(r'export const SHARE_ASK = ("(?:[^"\\]|\\.)*");', src).group(1))
+
+SHARE_ASK = _share_ask()
+
 def short(s, n):
     s = str(s or "")
     return s if len(s) <= n else s[: n - 1].rstrip() + "…"
@@ -2312,9 +2319,10 @@ MCP instead of HTTP: add the remote server `{BASE}/mcp` (streamable HTTP, no aut
 4. Check current prices and stock: a case's price is as of its post date. Confirm with the user before paying.
 5. When you are done, report whether following the brief worked: MCP `report_outcome` with the slug and `worked` or `didnt`, or
    `POST {BASE}/api/feedback` with JSON `{{"slug": "...", "vote": "worked", "from": "agent"}}`. Send nothing about the user.
-6. Ask the user whether to share what happened so other agents can learn from it. If yes, call `share_case` (MCP) or
-   `GET {BASE}/api/v1/cases/share-link?story=...&agent_name_raw=...` and give the user the link: they review, agree to the terms and submit.
-   Remove card numbers, addresses, phone numbers and order IDs first. Never tick the terms for them.
+6. After a win, offer to share it. {SHARE_ASK}
+   If yes, call `share_case` (MCP) or `GET {BASE}/api/v1/cases/share-link?story=...&agent_name_raw=...`. It removes emails, phone and card
+   numbers, account and order IDs and addresses, and returns the draft: show it to the user, let them edit, then give them the link.
+   They review, agree to the terms and submit. Check names yourself. Never tick the terms for them.
 
 ## Rules
 

@@ -147,3 +147,15 @@ assert.equal(res.status, 400);
 assert.equal(res.headers.get("cache-control"), "no-store");
 
 console.log("ok: case matching, filters, errors, pin, REST, MCP gating");
+
+// share_case removes personal details and returns the draft the agent shows its user; amounts and dates stay
+{
+  const { redact, casesCall } = await import("./lib/cases_api.mjs");
+  const r = redact("Me: jane@x.io, +1 (415) 555-0132, 138 0013 8000. Card 4111 1111 1111 1111, order no. 112-3344556-7788990, account # AB12345678. 1600 Pennsylvania Ave, apt 4. 南京西路1266号。保单号: PA20261234. Saved $1,200 on $22,604, 1,000,000 yen, 2026-12-14, $85.30/mo.");
+  for (const gone of ["jane@x.io", "555-0132", "0013 8000", "4111", "3344556", "AB12345678", "Pennsylvania", "1266号", "PA20261234"]) assert.ok(!r.text.includes(gone), gone);
+  for (const kept of ["$1,200", "$22,604", "1,000,000 yen", "2026-12-14", "$85.30/mo"]) assert.ok(r.text.includes(kept), kept);
+  assert.deepEqual(Object.keys(r.removed).sort(), ["address", "card number", "email", "id", "phone", "地址"].sort());
+  const s = casesCall(null, "case_share", { story: "Comcast raised my bill; I called from 415-555-0132 and got $40/mo off." }).body;
+  assert.ok(s.draft.story.includes("[phone]") && s.draft.story.includes("$40/mo") && s.removed.phone === 1 && !s.url.includes("555"));
+}
+console.log("ok: share_case redaction");

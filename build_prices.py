@@ -1124,7 +1124,7 @@ Agents start here: connect the MCP server {BASE}/mcp (no key; install for your c
 """ if on else "")
     case_rows = (f"""| save or make money on X (a bill, refund, claim, cashback, price match, subscription, card, tuition, trip) | GET {BASE}/api/v1/cases?q=<the user's words>&topic=<topic> · MCP find_cases |
 | after following a case's brief | MCP report_outcome (slug, worked or didnt) · POST {BASE}/api/feedback {{"slug", "vote": "worked"\\|"didnt", "from": "agent"}} |
-| after finishing a money task for the user | MCP share_case → a link the user reviews and submits |
+| right after a win for the user (bill lowered, refund, claim paid) | ask once, in the same conversation, whether to share it anonymously (wording: {BASE}/cases/SKILL.md); if yes MCP share_case → the redacted draft to show them and a link they submit |
 """ if on else "")
     head = f"""# {title}
 
