@@ -1,0 +1,21 @@
+# Cloudflare Pages project savingrabbit: bindings as code (wrangler pages deploy reads this file; the dashboard shows them
+# read-only). Secrets (RATE_SALT, and later the submissions secrets) are set with `wrangler pages secret put`, never here.
+name = "savingrabbit"
+pages_build_output_dir = "site"
+compatibility_date = "2026-11-19"
+
+# Usage counts for people and agents (lib/usage.mjs, usage_report.py). No IP, no query strings.
+[[analytics_engine_datasets]]
+binding = "USAGE"
+dataset = "savingrabbit_usage"
+
+# Strict per-IP limits (submissions, votes) and per-case feedback counts: the savingrabbit-ratelimit Worker (workers/ratelimit).
+[[durable_objects.bindings]]
+name = "SUBMIT_LIMITER"
+class_name = "SubmitLimiter"
+script_name = "savingrabbit-ratelimit"
+
+[[durable_objects.bindings]]
+name = "CASE_FEEDBACK"
+class_name = "CaseFeedback"
+script_name = "savingrabbit-ratelimit"
