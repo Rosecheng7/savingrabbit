@@ -263,6 +263,21 @@ python3 build_prices.py            # fetch, snapshot, build (add --offline to re
 npx wrangler pages deploy site --project-name savingrabbit --branch prices-preview
 ```
 
+## Agent purchase cases (savingrabbit.com/cases)
+
+A case library of personal AI agents spending money for people (shopping, food delivery, travel, tickets, subscriptions). `build_cases.py` (standard library only) reads the JSON snapshots the social-data pipeline exports (`gs://blockrun-social-site/v1/latest/{cases,failure_stats}.json`, private) and writes `/cases/` (filters and search), one page per case, per-agent pages, an aggregate failure report and a submit form, in English and Chinese, each with `.md` and `.json` twins.
+
+```sh
+python3 build_cases.py --fixtures data/cases_fixture   # invented sample data -> preview/ (never site/)
+python3 -m http.server 8765 -d preview                 # then open http://localhost:8765/cases/
+python3 build_cases.py                                  # fetch with your gcloud login (or $SAVINGRABBIT_GCS_TOKEN), build site/
+python3 build_cases.py --offline                        # rebuild site/ from data/cases/
+```
+
+Rules the build enforces, on top of the pipeline's views: only `success` and `partial` cases get a page; failures are counted, never listed, and counts under 3 are dropped. Facts (price, merchant, constraints, failure modes) appear only when the post shows them; inferred narrative is marked. Post text and media are never copied, and X and TikTok embeds load only on click. Authors are named only with their consent. The generated pages and `data/cases/` are gitignored and rebuilt from scratch each time, so a case taken down upstream is gone from the site and was never in this public repo.
+
+Pages carry `noindex` until the build runs with `--listed`. Launch checklist: `python3 build_cases.py --listed`, then `python3 build_prices.py --offline` (regenerates `_routes.json`, `robots.txt` and `llms.txt` with the cases), then deploy `site/`.
+
 ## Data API & MCP
 
 The price tables at [savingrabbit.com/prices](https://savingrabbit.com/prices/) are also a free, anonymous, read-only API. Every provider row carries a `call` recipe (OpenAI-compatible base URL, model id, key env var) where the provider documents one, and `null` where it does not.
@@ -288,6 +303,7 @@ SavingRabbit is run by [BlockRun](https://blockrun.ai). To call many of these op
 ```sh
 python3 test_savingrabbit.py
 python3 test_build_prices.py       # also runs test_functions.mjs when node is installed
+python3 test_build_cases.py
 ```
 
 ---

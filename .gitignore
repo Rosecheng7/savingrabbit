@@ -4,3 +4,11 @@ __pycache__/
 .wrangler/
 !hf/dataset/data/*.csv
 data/models.dev.full.json
+# Agent purchase cases: generated from private snapshots; a takedown must not survive in git history
+data/cases/
+site/cases/
+site/cases.md
+site/cases.json
+site/zh/cases/
+site/zh/cases.md
+preview/

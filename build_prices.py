@@ -592,12 +592,17 @@ def hreflang(alts):
     out = [f'<link rel="alternate" hreflang="{h}" href="{BASE}{p}">' for h, p in alts.items()]
     return "\n".join(out + [f'<link rel="alternate" hreflang="x-default" href="{BASE}{alts["en"]}">']) + "\n"
 
+def ld_scripts(jsonld):
+    """JSON-LD blocks. <, > and & are \\u-escaped so text from a feed can never close the <script> element."""
+    esc = lambda j: json.dumps(j, separators=(",", ":"), ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    return "\n".join(f'<script type="application/ld+json">{esc(j)}</script>' for j in jsonld)
+
 def page(path, title, desc, body, jsonld, version, fetched, lang="en", alts=None):
     t = L[lang]
     md, js = twins(path)
     if lang != "en":
         js = twins(path[len(t["prefix"]):])[1]  # one JSON per page; it is language-free
-    ld = "\n".join(f'<script type="application/ld+json">{json.dumps(j, separators=(",", ":"), ensure_ascii=False)}</script>' for j in jsonld)
+    ld = ld_scripts(jsonld)
     root = t["prefix"] + "/prices/"
     if lang == "zh":
         foot = (f'<p>SavingRabbit 由 <a href="https://blockrun.ai">BlockRun</a> 运营。价格来自 <a href="https://models.dev">models.dev</a>（MIT）和 '
@@ -1122,7 +1127,12 @@ Rules for answers: a listed price is not a guaranteed bill; "cheapest" means ran
         top = cheapest(m, "chat")
         r = top[0]
         rows.append(f"| {m['name']} | {names(top)} | {money(r['input'])} / {money(r['output'])} | {len(m['providers'])} | {BASE}/prices/{m['slug']}.md |")
-    tail_ = f"""
+    cases = (f"""
+## Personal-agent purchase cases
+
+What personal AI agents bought for people (shopping, food delivery, travel, tickets, subscriptions): the request, constraints, what the agent asked and did, what it paid, how it went. Each case is a structured summary of a public post with provenance per field. Dataset: {BASE}/cases.json · case: {BASE}/cases/<slug>.md · failure modes by agent: {BASE}/cases/failures.json · Chinese: {BASE}/zh/cases/
+""" if cases_listed() else "")
+    tail_ = cases + f"""
 ## SavingRabbit, the CLI
 
 SavingRabbit is also a free, open-source CLI (Apache 2.0) that joins AI coding spend (Claude Code, Cursor, Codex, Copilot) to merged pull requests: {BASE}/ · https://github.com/BlockRunAI/savingrabbit
@@ -1149,16 +1159,23 @@ def sitemap(models, fetched, changed):
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
             f'xmlns:xhtml="http://www.w3.org/1999/xhtml">{body}</urlset>\n')
 
-ROBOTS = f"""User-agent: *
+def cases_listed():
+    """The case library (build_cases.py) writes /cases/sitemap.xml only when it is built --listed."""
+    return os.path.exists(os.path.join(SITE, "cases", "sitemap.xml"))
+
+def robots():
+    extra = f"Sitemap: {BASE}/cases/sitemap.xml\n" if cases_listed() else ""
+    return f"""User-agent: *
 Content-Signal: search=yes, ai-input=yes
 Allow: /
 
 Sitemap: {BASE}/sitemap.xml
-"""
+{extra}"""
 
 # Paths that run Pages Functions (negotiation, version header, API, MCP); images and the rest stay static.
 ROUTES = {"version": 1, "include": ["/", "/index.md", "/llms.txt", "/robots.txt", "/sitemap.xml", "/openapi.json", "/SKILL.md", "/AGENTS.md",
-                                     "/prices", "/prices.md", "/prices.json", "/prices/*", "/zh/*", "/api/v1/*", "/mcp", "/.well-known/*"],
+                                     "/prices", "/prices.md", "/prices.json", "/prices/*", "/cases", "/cases.md", "/cases.json", "/cases/*",
+                                     "/zh/*", "/api/v1/*", "/mcp", "/.well-known/*"],
           "exclude": ["/api/contact"]}
 
 # ------------------------------------------------------- Hugging Face prep ---
@@ -1611,7 +1628,7 @@ def build(snap, site=None, hf_cache=None, links=None):
     write("/.well-known/mcp.json", mcp_card(version))
     write("/llms.txt", llms(models, version, fetched, stats))
     write("/sitemap.xml", sitemap(models, fetched, changed))
-    write("/robots.txt", ROBOTS)
+    write("/robots.txt", robots())
     write("/_routes.json", ROUTES)
     hf_export(models, free, version, fetched, stats, hf_cache)
     return models, unmatched, stats, version, free

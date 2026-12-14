@@ -1,0 +1,1153 @@
+#!/usr/bin/env python3
+"""Personal-agent purchase cases for savingrabbit.com, agent-first.
+
+Reads the JSON snapshots the social-data pipeline exports from its two site views
+(contract: personal-agent-social-pipeline docs/DESIGN.md §5 "网站读取约定", schema/001_init.sql):
+
+  gs://blockrun-social-site/v1/latest/cases.json          site_cases: approved, non-promotional success/partial cases
+  gs://blockrun-social-site/v1/latest/failure_stats.json  site_failure_stats: agent x failure_mode x month, cells < 3 folded or dropped
+
+Each file is {"schema_version": "1", "snapshot_id", "generated_at", "rows": [...]}; unknown keys are ignored.
+and writes static pages, each with a .md and .json twin, into site/:
+
+  /cases/                     case library: filters + search over every case
+  /cases/<slug>/              one case: need -> constraints -> what the agent did -> purchase -> outcome
+  /cases/agents/              every agent; /cases/agents/<agent>/ one agent's cases and failure modes
+  /cases/failures/            failure modes by agent (aggregates only); /cases/failures/<YYYY-MM>/ monthly report
+  /cases/submit/              send us a post or a full agent conversation
+  /zh/cases/...               the same pages in Chinese (one JSON per page; JSON is language-free)
+
+Display rules (agreed with the pipeline, schema v0.1):
+  - Fact fields (purchase.*, constraints.*, failure_modes, money_impact) appear only when their
+    field_provenance is "observed". Narrative fields (user_need, agent_questions, process_summary)
+    appear when "inferred" too, marked as inferred. A missing provenance key means inferred.
+  - No post text, screenshots or video are copied: a case is our own structured summary plus a link
+    (X and TikTok embeds load only when the reader asks for them). Authors are shown only when the view
+    carries public_author, which it does only for consent_status = 'granted'.
+  - Failure cases never get a page; they appear only as counts in /cases/failures/.
+
+Sources:
+    python3 build_cases.py --fixtures data/cases_fixture   # invented sample rows -> preview/ (never site/)
+    python3 build_cases.py                                  # fetch v1/latest (gcloud login or $SAVINGRABBIT_GCS_TOKEN),
+                                                            # keep the bytes in data/cases/, build site/
+    python3 build_cases.py --offline                        # rebuild site/ from data/cases/
+
+Pages carry noindex and stay out of the sitemap until the build runs with --listed.
+This build owns site/cases*, site/zh/cases*: it deletes them before writing, so a case taken down
+upstream disappears from the site on the next build. Those paths and data/cases/ are gitignored for the
+same reason: the repository is public, and a removed case must not stay in its history.
+
+Standard library only. Apache License 2.0. Made by BlockRun.
+"""
+import argparse, hashlib, json, os, re, shutil, subprocess, sys, urllib.error, urllib.parse, urllib.request
+from collections import Counter, defaultdict
+
+import build_prices as B
+from build_prices import BASE, ZH, E, hreflang, twins
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SITE = os.path.join(HERE, "site")
+PREVIEW = os.path.join(HERE, "preview")
+SNAP_DIR = os.path.join(HERE, "data", "cases")            # gitignored: a takedown must not live on in git history
+GCS = "https://storage.googleapis.com/blockrun-social-site/v1/latest/"
+FILES = ("cases.json", "failure_stats.json")
+SCHEMA_VERSION = "1"
+TOKEN_ENV = "SAVINGRABBIT_GCS_TOKEN"
+
+SCHEMAS = {"dataset": "savingrabbit.cases/v1", "case": "savingrabbit.case/v1", "agents": "savingrabbit.cases-agents/v1",
+           "agent": "savingrabbit.cases-agent/v1", "failures": "savingrabbit.cases-failures/v1"}
+TASKS = ["shopping", "food_delivery", "travel", "tickets", "subscription", "other"]
+OUTCOMES = ["success", "partial"]          # failure cases never get a page
+MODES = ["wrong_item", "overspend", "price_hallucination", "unauthorized_action", "blocked", "loop_or_abandon",
+         "bad_merchant", "fulfillment_issue", "refund_pain", "privacy_concern"]
+STAT_MODES = MODES + ["other"]             # 'other' = cells under 3 folded together by the view
+BANDS = [("lt25", 0, 25), ("25-100", 25, 100), ("100-500", 100, 500), ("500plus", 500, None)]
+K_MIN = 3                                  # the view drops cells under this; we re-check
+PLATFORMS = {"x": ("X", ("x.com", "twitter.com")), "tiktok": ("TikTok", ("tiktok.com",)),
+             "xhs": ("小红书 Xiaohongshu", ("xiaohongshu.com", "xhslink.com")), "reddit": ("Reddit", ("reddit.com",))}
+EMBED = {"x", "tiktok"}                    # official embeds, loaded on click; xhs and reddit get a link
+SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+RESERVED = {"agents", "failures", "submit"}
+NARRATIVE = ("user_need", "agent_questions", "process_summary")
+CONSTRAINT_ORDER = ["budget", "size", "deadline", "return_window", "allergies", "dietary", "brand", "quantity", "delivery", "other"]
+CONTACT = "https://savingrabbit.com/api/contact"   # savingrabbit-contact Worker: KV copy + email
+
+# ------------------------------------------------------------------ strings ---
+
+T = {
+    "en": {
+        "html": "en", "prefix": "",
+        "nav": ("Cases", "Agents", "Failure report", "Submit a case"),
+        "task": {"shopping": "Shopping", "food_delivery": "Food delivery", "travel": "Travel", "tickets": "Tickets",
+                 "subscription": "Subscription", "other": "Other"},
+        "outcome": {"success": "Success", "partial": "Partial success", "failure": "Failure"},
+        "mode": {"wrong_item": "Wrong item", "overspend": "Overspend", "price_hallucination": "Price hallucination",
+                 "unauthorized_action": "Acted without approval", "blocked": "Blocked (login, captcha, payment)",
+                 "loop_or_abandon": "Looped or gave up", "bad_merchant": "Unreliable merchant",
+                 "fulfillment_issue": "Fulfillment error", "refund_pain": "Hard to refund or cancel",
+                 "privacy_concern": "Privacy concern", "other": "Other (small counts combined)"},
+        "cons": {"budget": "Budget", "size": "Size", "deadline": "Deadline", "return_window": "Return window",
+                 "allergies": "Allergies", "dietary": "Dietary", "brand": "Brand", "quantity": "Quantity", "delivery": "Delivery", "other": "Other"},
+        "band": {"lt25": "Under $25", "25-100": "$25–100", "100-500": "$100–500", "500plus": "$500 and up", "": "No budget stated"},
+        "money_impact": {"overspend": "Overspent", "unauthorized_charge": "Charged without approval", "refunded": "Refunded"},
+        "inferred": "inferred", "inferred_title": "Not stated in the post; reconstructed from context.",
+        "idx_title": "Personal AI agent purchase cases: what agents bought and how it went | SavingRabbit",
+        "idx_h1": "What personal AI agents bought, and how it went",
+        "idx_desc": lambda n: f"{n} real cases of AI agents shopping, ordering food and booking travel for people: the request, the constraints, what the agent did, what it paid.",
+        "idx_lead": lambda n, a: f"{n} cases from public posts, across {a} agents. Each one is a summary we wrote: what the person asked for, the limits they set, what the agent did, what it bought and for how much, and whether it worked.",
+        "idx_box": ('We do not copy posts. Each case links to the original. Fields marked <span class="tag inf">inferred</span> are our reading of the post, not '
+                    'something it states; prices, merchants and constraints appear only when the post shows them. Cases where the agent failed are not listed one by one; '
+                    'they are counted in the <a href="{p}/cases/failures/">failure report</a>.'),
+        "filters": "Filter cases", "f_agent": "Agent", "f_task": "Task", "f_cat": "Category", "f_band": "Budget",
+        "f_outcome": "Outcome", "f_cons": "Constraints the person set", "f_q": "Search", "f_q_hint": "Words in the request, item or merchant",
+        "any": "Any", "reset": "Clear filters",
+        "count": lambda n: f"{n} cases", "count_js": "{n} of {total} cases", "none": "No case matches these filters.",
+        "need": "What they asked for", "constraints": "Constraints", "questions": "What the agent asked",
+        "process": "What the agent did", "purchase": "What it bought", "result": "How it went",
+        "item": "Item", "merchant": "Merchant", "price": "Price", "approx_usd": lambda u: f"about {u}",
+        "modes": "What went wrong", "impact": "Money impact", "post": "Original post",
+        "post_on": lambda p, d: f"Posted on {p}" + (f", {d}" if d else ""),
+        "load": lambda p: f"Show the post from {p}", "load_note": lambda p: f"Loads {p}'s embed, which may set {p} cookies. Nothing from {p} loads until you click.",
+        "open": lambda p: f"Open on {p}", "by": "Shared with permission by", "no_author": "Author not named: we show authors only with their permission.",
+        "more": lambda a: f"More cases with {a}", "all_cases": "All cases",
+        "case_title": lambda a, need: f"{a}: {need} | SavingRabbit cases",
+        "case_desc": lambda a, t, o: f"{a}, {t.lower()}, {o.lower()}: the request, the constraints, what the agent did and what it paid, from a public post.",
+        "surface": "Surface", "category": "Category", "posted": "Posted", "agent": "Agent", "task_l": "Task", "outcome_l": "Outcome",
+        "not_shown": "Not shown in the post.",
+        "ag_idx_title": "Personal AI agents compared on real purchases | SavingRabbit cases",
+        "ag_idx_h1": "Agents", "ag_idx_lead": "Every agent with at least one published case or counted failure, with the failure modes reported for it.",
+        "ag_th": ["Agent", "Published cases", "Success", "Partial", "Most reported failure"],
+        "ag_title": lambda a: f"{a} purchase cases and failure modes | SavingRabbit",
+        "ag_h1": lambda a: f"{a}: what it bought for people",
+        "ag_desc": lambda a, n: f"{n} published cases of {a} buying things for people, and the failure modes reported for it in public posts.",
+        "ag_lead": lambda a, n, s, p: f"{n} published cases for {a}: {s} successes and {p} partial successes.",
+        "ag_modes": "Failure modes reported", "ag_modes_none": "No failure mode has been reported 3 or more times in a month for this agent yet.",
+        "ag_cases": "Published cases",
+        "mode_th": ["Failure mode", "Reports"],
+        "fr_title": "AI agent purchase failures by agent and failure mode | SavingRabbit",
+        "fr_h1": "How personal agents fail when they spend money",
+        "fr_desc": "Counts of reported failure modes (wrong item, overspend, price hallucination, acting without approval and more) by agent and month, from public posts.",
+        "fr_lead": lambda a, b: f"Reported failure modes by agent, from public posts dated {a} to {b}.",
+        "fr_box": ("Counts are cases that mention a failure mode, from approved, non-promotional posts. In each agent-month, a mode with fewer than 3 cases is folded "
+                   "into Other; anything still under 3 is left out, so every number here is a lower bound. One case can report more than one mode. "
+                   "We publish counts only; individual failure cases are not listed."),
+        "fr_months": "Monthly reports", "fr_total": "All months",
+        "fr_m_title": lambda m: f"AI agent purchase failures, {m} | SavingRabbit",
+        "fr_m_h1": lambda m: f"Agent purchase failures, {m}",
+        "fr_m_desc": lambda m: f"Reported failure modes of personal AI agents in {m}, by agent.",
+        "fr_cases": "Cases that month", "fr_cases_all": "Cases, all months",
+        "sb_title": "Submit an AI agent purchase case | SavingRabbit",
+        "sb_h1": "Send us a case",
+        "sb_desc": "Had an AI agent buy, order or book something for you? Send the post or the conversation; we write it up as a case.",
+        "sb_lead": ("Had an AI agent buy, order or book something for you, and it went well or badly? Send us the post, or tell us what happened. "
+                    "A person reads every submission; if it becomes a case, we write a summary and link to your post, and we name you only if you say we can."),
+        "sb_name": "Your name or handle", "sb_email": "Email", "sb_email_hint": "Only to ask you questions about this case. We don't add it to any list.",
+        "sb_url": "Link to the post (optional)", "sb_url_hint": "X, TikTok, 小红书 or Reddit.",
+        "sb_agent": "Which agent (optional)", "sb_story": "What happened", "sb_story_hint": "What you asked for, what the agent did, what it bought and for how much. Leave out card numbers, addresses and order IDs.",
+        "sb_author": "I wrote this post, or this happened to me", "sb_credit": "You may name me on the case",
+        "sb_send": "Send case", "sb_sending": "Sending…", "sb_ok": "Thanks. We'll email you if we write it up.",
+        "sb_err": "Couldn't send. You can also email hello@savingrabbit.com.", "sb_req": "Fields marked * are required.",
+        "sb_e_name": "Add your name or handle.", "sb_e_email": "Add an email we can reply to.", "sb_e_story": "Tell us what happened, or add a link.",
+        "sb_full": ("Full conversations are the most useful thing you can send: they let other people's agents reuse what worked. "
+                    "For now, paste the relevant part into the box; a file upload is coming."),
+        "error": "Error",
+        "foot": ("SavingRabbit is run by <a href=\"https://blockrun.ai\">BlockRun</a>. Cases are our summaries of public posts; each links to the original. "
+                 "To correct or remove a case, email <a href=\"mailto:hello@savingrabbit.com\">hello@savingrabbit.com</a>."),
+        "foot_twins": "This page as", "for_agents": "For agents", "zh_link": "中文", "en_link": "English",
+        "data_version": "Data version", "preview": "Preview build from invented sample data. Not real posts, people or agents.",
+    },
+    "zh": {
+        "html": ZH, "prefix": "/zh",
+        "nav": ("案例库", "Agent", "失败报告", "投稿"),
+        "task": {"shopping": "购物", "food_delivery": "外卖", "travel": "出行", "tickets": "票务", "subscription": "订阅", "other": "其他"},
+        "outcome": {"success": "成功", "partial": "部分成功", "failure": "失败"},
+        "mode": {"wrong_item": "买错规格/型号", "overspend": "超预算", "price_hallucination": "价格或库存说错",
+                 "unauthorized_action": "未经确认就下单", "blocked": "被拦截（登录、验证码、支付）", "loop_or_abandon": "卡死或中途放弃",
+                 "bad_merchant": "商家不靠谱", "fulfillment_issue": "配送/预订信息出错", "refund_pain": "退款或取消困难",
+                 "privacy_concern": "隐私担忧", "other": "其他（小样本合并）"},
+        "cons": {"budget": "预算", "size": "尺码", "deadline": "截止时间", "return_window": "退货期", "allergies": "过敏",
+                 "dietary": "饮食要求", "brand": "品牌", "quantity": "数量", "delivery": "配送", "other": "其他"},
+        "band": {"lt25": "$25 以下", "25-100": "$25–100", "100-500": "$100–500", "500plus": "$500 以上", "": "未说明预算"},
+        "money_impact": {"overspend": "多花了", "unauthorized_charge": "未经确认被扣款", "refunded": "已退款"},
+        "inferred": "推断", "inferred_title": "原帖没有明说，是我们根据上下文推断的。",
+        "idx_title": "AI Agent 代买真实案例库：agent 买了什么、结果如何 | SavingRabbit",
+        "idx_h1": "AI agent 帮人买东西：真实案例",
+        "idx_desc": lambda n: f"{n} 个 AI agent 帮人购物、点外卖、订行程的真实案例：需求、约束、agent 做了什么、花了多少钱。",
+        "idx_lead": lambda n, a: f"共 {n} 个案例，来自公开帖子，涉及 {a} 个 agent。每个案例都是我们写的摘要：用户要什么、设了哪些限制、agent 做了什么、买了什么、花了多少、结果如何。",
+        "idx_box": ('我们不转载原帖，每个案例都附原帖链接。标了 <span class="tag inf">推断</span> 的内容是我们对帖子的理解，原帖没有明说；'
+                    '价格、商家和约束只有在原帖里明确出现时才展示。agent 失败的案例不逐条列出，只计入<a href="{p}/cases/failures/">失败报告</a>。'),
+        "filters": "筛选案例", "f_agent": "Agent", "f_task": "任务类型", "f_cat": "品类", "f_band": "预算",
+        "f_outcome": "结果", "f_cons": "用户设了哪些约束", "f_q": "搜索", "f_q_hint": "需求、商品或商家里的词",
+        "any": "全部", "reset": "清除筛选",
+        "count": lambda n: f"共 {n} 个案例", "count_js": "{total} 个案例中的 {n} 个", "none": "没有符合条件的案例。",
+        "need": "用户要什么", "constraints": "约束", "questions": "agent 问了什么",
+        "process": "agent 做了什么", "purchase": "买了什么", "result": "结果",
+        "item": "商品", "merchant": "商家", "price": "价格", "approx_usd": lambda u: f"约 {u}",
+        "modes": "出了什么问题", "impact": "金额影响", "post": "原帖",
+        "post_on": lambda p, d: f"发布于 {p}" + (f"，{d}" if d else ""),
+        "load": lambda p: f"显示 {p} 原帖", "load_note": lambda p: f"会加载 {p} 的嵌入代码，{p} 可能会设置 cookie。点击之前不会加载任何 {p} 的内容。",
+        "open": lambda p: f"在 {p} 打开", "by": "经作者授权展示：", "no_author": "未署名：只有作者授权后我们才展示作者。",
+        "more": lambda a: f"{a} 的更多案例", "all_cases": "全部案例",
+        "case_title": lambda a, need: f"{a}：{need} | SavingRabbit 案例库",
+        "case_desc": lambda a, t, o: f"{a}，{t}，{o}：需求、约束、agent 做了什么、花了多少钱，整理自公开帖子。",
+        "surface": "形态", "category": "品类", "posted": "发布时间", "agent": "Agent", "task_l": "任务类型", "outcome_l": "结果",
+        "not_shown": "原帖没有展示。",
+        "ag_idx_title": "个人 AI agent 真实购物表现对比 | SavingRabbit 案例库",
+        "ag_idx_h1": "Agent 列表", "ag_idx_lead": "所有至少有一个公开案例或失败统计的 agent，以及它们被报告的失败模式。",
+        "ag_th": ["Agent", "公开案例", "成功", "部分成功", "最常见的失败"],
+        "ag_title": lambda a: f"{a} 代买案例与失败模式 | SavingRabbit",
+        "ag_h1": lambda a: f"{a} 帮人买了什么",
+        "ag_desc": lambda a, n: f"{a} 帮人买东西的 {n} 个公开案例，以及公开帖子里报告的失败模式。",
+        "ag_lead": lambda a, n, s, p: f"{a} 共有 {n} 个公开案例：成功 {s} 个，部分成功 {p} 个。",
+        "ag_modes": "被报告的失败模式", "ag_modes_none": "这个 agent 还没有哪种失败模式在单月内被报告 3 次以上。",
+        "ag_cases": "公开案例",
+        "mode_th": ["失败模式", "次数"],
+        "fr_title": "AI agent 代买失败统计：按 agent 和失败模式 | SavingRabbit",
+        "fr_h1": "个人 agent 花钱时会怎么出错",
+        "fr_desc": "按 agent 和月份统计的失败模式（买错、超预算、价格说错、未经确认下单等），来自公开帖子。",
+        "fr_lead": lambda a, b: f"按 agent 统计的失败模式，来自 {a} 至 {b} 的公开帖子。",
+        "fr_box": ("数字是提到某种失败模式的案例数，只统计审核通过、非软广的帖子。每个 agent 每月不足 3 个案例的失败模式并入「其他」，"
+                   "合并后仍不足 3 个的不展示，所以这里每个数字都是下限。一个案例可能报告多种失败模式。我们只公布统计数字，不逐条列出失败案例。"),
+        "fr_months": "月报", "fr_total": "全部月份",
+        "fr_m_title": lambda m: f"AI agent 代买失败统计，{m} | SavingRabbit",
+        "fr_m_h1": lambda m: f"{m} agent 代买失败统计",
+        "fr_m_desc": lambda m: f"{m} 个人 AI agent 被报告的失败模式，按 agent 统计。",
+        "fr_cases": "当月案例数", "fr_cases_all": "全部月份案例数",
+        "sb_title": "投稿：AI agent 代买案例 | SavingRabbit",
+        "sb_h1": "给我们投稿",
+        "sb_desc": "让 AI agent 帮你买过、订过东西吗？把帖子或对话发给我们，我们整理成案例。",
+        "sb_lead": ("让 AI agent 帮你买过、点过或订过东西吗？不管顺利还是翻车，都可以把帖子发给我们，或者直接讲讲经过。"
+                    "每条投稿都有人看；整理成案例时，我们会写摘要并附上你的帖子链接，只有你同意才会署名。"),
+        "sb_name": "名字或账号", "sb_email": "邮箱", "sb_email_hint": "只用来问你这个案例的细节，不会加进任何邮件列表。",
+        "sb_url": "帖子链接（选填）", "sb_url_hint": "X、TikTok、小红书或 Reddit。",
+        "sb_agent": "哪个 agent（选填）", "sb_story": "经过", "sb_story_hint": "你让 agent 做什么、它怎么做的、买了什么、花了多少。请不要填卡号、地址和订单号。",
+        "sb_author": "这是我发的帖子，或者是我自己的经历", "sb_credit": "可以在案例上署我的名字",
+        "sb_send": "提交", "sb_sending": "提交中…", "sb_ok": "谢谢！如果整理成案例，我们会发邮件告诉你。",
+        "sb_err": "提交失败。也可以发邮件到 hello@savingrabbit.com。", "sb_req": "标 * 的为必填项。",
+        "sb_e_name": "请填写名字或账号。", "sb_e_email": "请填写可以联系到你的邮箱。", "sb_e_story": "请讲讲经过，或者填写帖子链接。",
+        "sb_full": "完整的 agent 对话最有价值：别人的 agent 可以直接复用成功的做法。目前请把相关部分粘贴到文本框里，文件上传功能稍后上线。",
+        "error": "错误",
+        "foot": ("SavingRabbit 由 <a href=\"https://blockrun.ai\">BlockRun</a> 运营。案例是我们对公开帖子的摘要，每个都附原帖链接。"
+                 "如需更正或删除案例，请发邮件到 <a href=\"mailto:hello@savingrabbit.com\">hello@savingrabbit.com</a>。"),
+        "foot_twins": "本页的", "for_agents": "给 agent", "zh_link": "中文", "en_link": "English",
+        "data_version": "数据版本", "preview": "预览版本，使用虚构的样例数据，不是真实的帖子、用户或 agent。",
+    },
+}
+
+# ------------------------------------------------------------------ loading ---
+
+def fetch_gcs(name, token):
+    req = urllib.request.Request(GCS + name, headers={"Authorization": f"Bearer {token}", "User-Agent": B.UA})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return r.read()
+    except urllib.error.HTTPError as e:
+        sys.exit(f"GET {GCS}{name}: HTTP {e.code} (check the token's access to the bucket)")
+
+def gcs_token():
+    """$SAVINGRABBIT_GCS_TOKEN (CI), else the local gcloud login. The bucket is private."""
+    tok = os.environ.get(TOKEN_ENV)
+    if tok:
+        return tok.strip()
+    try:
+        r = subprocess.run(["gcloud", "auth", "print-access-token"], capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        sys.exit(f"no {TOKEN_ENV} and gcloud failed ({e}); use --offline to rebuild from {os.path.relpath(SNAP_DIR, HERE)}/")
+    if r.returncode or not r.stdout.strip():
+        sys.exit("gcloud auth print-access-token failed: " + r.stderr.strip())
+    return r.stdout.strip()
+
+def envelope(raw, name):
+    """{schema_version: "1", snapshot_id, generated_at, rows: [...]} -> dict; anything else stops the build."""
+    try:
+        d = json.loads(raw)
+    except ValueError:
+        sys.exit(f"{name}: not JSON")
+    if not isinstance(d, dict) or str(d.get("schema_version")) != SCHEMA_VERSION or not isinstance(d.get("rows"), list):
+        sys.exit(f"{name}: expected schema_version {SCHEMA_VERSION} with a rows list (a v2 export lives under a new path)")
+    return d
+
+def read_dir(d):
+    envs = {}
+    for name in FILES:
+        path = os.path.join(d, name)
+        if not os.path.exists(path):
+            sys.exit(f"missing {path}")
+        with open(path, "rb") as f:
+            envs[name] = envelope(f.read(), path)
+    return envs
+
+def as_data(envs):
+    c, s = envs["cases.json"], envs["failure_stats.json"]
+    return {"cases": c["rows"], "failure_stats": s["rows"], "fetchedAt": c.get("generated_at"),
+            "snapshot": {"cases": c.get("snapshot_id"), "failureStats": s.get("snapshot_id")}}
+
+def load(args):
+    """-> (data, out_dir, is_fixture). Live reads keep the export's bytes in data/cases/, so --offline and diffs see exactly what was fetched."""
+    if args.fixtures:
+        return as_data(read_dir(args.fixtures)), os.path.abspath(args.out or PREVIEW), True
+    if not args.offline:
+        token = gcs_token()
+        raw = {name: fetch_gcs(name, token) for name in FILES}
+        for name, body in raw.items():
+            envelope(body, GCS + name)          # validate both before replacing the snapshot
+        os.makedirs(SNAP_DIR, exist_ok=True)
+        for name, body in raw.items():
+            with open(os.path.join(SNAP_DIR, name), "wb") as f:
+                f.write(body)
+    return as_data(read_dir(SNAP_DIR)), os.path.abspath(args.out or SITE), False
+
+# -------------------------------------------------------------- normalizing ---
+
+def money(v):
+    """{amount, currency, amount_usd, fx_date} -> same dict, validated; anything else -> None."""
+    if not isinstance(v, dict) or not isinstance(v.get("amount"), (int, float)) or isinstance(v.get("amount"), bool):
+        return None
+    cur = str(v.get("currency") or "").upper()
+    if not re.fullmatch(r"[A-Z]{3}", cur):
+        return None
+    usd = v.get("amount_usd")
+    usd = usd if isinstance(usd, (int, float)) and not isinstance(usd, bool) else (v["amount"] if cur == "USD" else None)
+    return {"amount": v["amount"], "currency": cur, "amountUsd": usd, "fxDate": v.get("fx_date")}
+
+def num(x):
+    return f"{x:,.2f}" if isinstance(x, float) and x != int(x) else f"{int(x):,}"   # 64.5 -> 64.50
+
+def fmt_money(m, lang):
+    if not m:
+        return ""
+    s = f"${num(m['amount'])}" if m["currency"] == "USD" else f"{m['currency']} {num(m['amount'])}"
+    if m["currency"] != "USD" and m["amountUsd"] is not None:
+        usd = "$" + num(round(float(m["amountUsd"]), 2))
+        s += f" ({T[lang]['approx_usd'](usd)})"
+    return s
+
+def band_of(usd):
+    if usd is None:
+        return ""
+    for key, lo, hi in BANDS:
+        if usd >= lo and (hi is None or usd < hi):
+            return key
+    return ""
+
+def clean_url(url, platform):
+    """https only, host must belong to the platform, query and fragment dropped (tracking params)."""
+    try:
+        u = urllib.parse.urlsplit(str(url or ""))
+    except ValueError:
+        return None
+    host = (u.hostname or "").lower()
+    hosts = PLATFORMS.get(platform, (None, ()))[1]
+    if u.scheme != "https" or not any(host == h or host.endswith("." + h) for h in hosts):
+        return None
+    return urllib.parse.urlunsplit(("https", u.netloc, u.path, "", ""))
+
+def safe_https(url):
+    try:
+        u = urllib.parse.urlsplit(str(url or ""))
+    except ValueError:
+        return None
+    return urllib.parse.urlunsplit(u) if u.scheme == "https" and u.hostname else None
+
+def text(v):
+    return v.strip() if isinstance(v, str) and v.strip() else None
+
+def normalize(row):
+    """A site_cases row -> (case, None) or (None, reason). Re-applies every rule the view applies, and the display rules."""
+    slug, agent = row.get("slug"), row.get("agent_slug")
+    if not isinstance(slug, str) or not SLUG.match(slug) or slug in RESERVED:
+        return None, "BAD_SLUG"
+    if not isinstance(agent, str) or not SLUG.match(agent):
+        return None, "BAD_AGENT"
+    if row.get("task_type") not in TASKS:
+        return None, "BAD_TASK"
+    if row.get("outcome") not in OUTCOMES:
+        return None, "NOT_PUBLIC_OUTCOME"
+    prov = row.get("field_provenance") if isinstance(row.get("field_provenance"), dict) else {}
+    seen = lambda k: prov.get(k) == "observed"
+    if not seen("outcome"):
+        return None, "OUTCOME_NOT_OBSERVED"
+    platform = row.get("platform")
+    post_url = clean_url(row.get("post_url"), platform)
+    if not post_url:
+        return None, "BAD_POST_URL"
+    need = {"en": text(row.get("user_need_en")), "zh": text(row.get("user_need_zh"))}
+    if not (need["en"] or need["zh"]):
+        return None, "NO_USER_NEED"
+
+    cons = {}
+    for k, v in (row.get("constraints") or {}).items():
+        if not (isinstance(k, str) and re.fullmatch(r"[a-z][a-z0-9_]*", k) and seen(f"constraints.{k}")):
+            continue
+        if k == "budget":
+            m = money(v)
+            if m:
+                cons[k] = {"money": m}
+        elif isinstance(v, (str, int, float)) and not isinstance(v, bool) and str(v).strip():
+            cons[k] = {"value": str(v).strip()}
+        elif isinstance(v, list) and all(isinstance(x, str) for x in v) and v:
+            cons[k] = {"value": ", ".join(x.strip() for x in v if x.strip())}
+    cons = dict(sorted(cons.items(), key=lambda kv: (CONSTRAINT_ORDER.index(kv[0]) if kv[0] in CONSTRAINT_ORDER else 99, kv[0])))
+
+    p = row.get("purchase") if isinstance(row.get("purchase"), dict) else {}
+    purchase = {"item": text(p.get("item")) if seen("purchase.item") else None,
+                "merchant": text(p.get("merchant")) if seen("purchase.merchant") else None,
+                "price": money(p.get("price")) if seen("purchase.price") else None}
+
+    qs = row.get("agent_questions")
+    qs = [q.strip() for q in qs if isinstance(q, str) and q.strip()] if isinstance(qs, list) else []
+    process = {"en": text(row.get("process_summary_en")), "zh": text(row.get("process_summary_zh"))}
+
+    modes = []
+    if row["outcome"] == "partial" and seen("failure_modes"):
+        modes = [m for m in (row.get("failure_modes") or []) if m in MODES]
+    mi = row.get("money_impact") if isinstance(row.get("money_impact"), dict) and seen("money_impact") else {}
+    impact = {k: money(mi.get(k)) for k in ("overspend", "unauthorized_charge", "refunded") if money(mi.get(k))}
+
+    author = None
+    a = row.get("public_author")
+    if isinstance(a, dict) and text(a.get("display_name")):
+        author = {"displayName": text(a["display_name"]), "handle": text(a.get("handle")),
+                  "platform": a.get("platform") if a.get("platform") in PLATFORMS else None,
+                  "profileUrl": safe_https(a.get("profile_url"))}
+
+    budget = cons.get("budget", {}).get("money")
+    return {
+        "slug": slug, "id": row.get("id"),
+        "agent": {"slug": agent, "name": text(row.get("agent_name")) or agent, "nameZh": text(row.get("agent_name_zh"))},
+        "surface": text(row.get("agent_surface")), "taskType": row["task_type"], "category": text(row.get("category")),
+        "sourceLang": text(row.get("source_lang")),
+        "need": need, "needInferred": not seen("user_need"),
+        "constraints": cons,
+        "agentQuestions": qs, "questionsInferred": not seen("agent_questions"),
+        "process": process, "processInferred": not seen("process_summary"),
+        "purchase": purchase, "outcome": row["outcome"], "failureModes": modes, "moneyImpact": impact,
+        "budgetBand": band_of(budget["amountUsd"] if budget else None),
+        "post": {"platform": platform, "url": post_url, "postedAt": row.get("posted_at")},
+        "author": author, "approvedAt": row.get("approved_at"),
+    }, None
+
+def normalize_stats(rows):
+    out, dropped = [], 0
+    for r in rows or []:
+        n, tot, mode, month = r.get("cases"), r.get("agent_month_cases"), r.get("failure_mode"), str(r.get("month") or "")[:7]
+        if (not isinstance(n, int) or n < K_MIN or mode not in STAT_MODES or not re.fullmatch(r"\d{4}-\d{2}", month)
+                or not isinstance(r.get("agent_slug"), str) or not SLUG.match(r["agent_slug"])):
+            dropped += 1
+            continue
+        out.append({"agent": {"slug": r["agent_slug"], "name": text(r.get("agent_name")) or r["agent_slug"], "nameZh": text(r.get("agent_name_zh"))},
+                    "month": month, "mode": mode, "cases": n, "agentMonthCases": tot if isinstance(tot, int) else None})
+    return out, dropped
+
+# ---------------------------------------------------------------- rendering ---
+
+def pick(d, lang):
+    """Localized text and the language it is actually in: page language first, else the other."""
+    other = "zh" if lang == "en" else "en"
+    if d.get(lang):
+        return d[lang], lang
+    return (d[other], other) if d.get(other) else (None, None)
+
+def lattr(content_lang, lang):
+    return "" if content_lang in (None, lang) else f' lang="{ZH if content_lang == "zh" else E(content_lang)}"'
+
+def src_lattr(c, lang):
+    """Fact text (item, merchant, category, constraint values) is in the post's language."""
+    sl = c["sourceLang"]
+    return "" if not sl or sl == lang or (lang == "zh" and sl.startswith("zh")) else f' lang="{E(sl)}"'
+
+def agent_name(a, lang):
+    return (a.get("nameZh") or a["name"]) if lang == "zh" else a["name"]
+
+def inf(t):
+    return f' <span class="tag inf" title="{E(t["inferred_title"])}">{E(t["inferred"])}</span>'
+
+def date_of(s):
+    return str(s or "")[:10]
+
+class Site:
+    def __init__(self, out, version, generated, listed, fixture):
+        self.out, self.version, self.generated, self.listed, self.fixture = out, version, generated, listed, fixture
+
+    def write(self, rel, content):
+        path = os.path.join(self.out, rel.lstrip("/"))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w") as f:
+            f.write(content if isinstance(content, str) else json.dumps(content, indent=1, ensure_ascii=False) + "\n")
+
+    def page(self, path, lang, title, desc, body, jsonld=(), alts=None, script=False, json_twin=True):
+        """Write <path>index.html. JSON twin is language-free: /zh/cases/x/ shares /cases/x.json."""
+        t = T[lang]
+        md, js = twins(path)
+        if lang == "zh":
+            js = twins(path[len(t["prefix"]):])[1]
+        ld = B.ld_scripts(jsonld)
+        p = t["prefix"]
+        nav = "".join(f'<a{" class=hide-sm" if i in (1, 2) else ""} href="{p}{u}">{E(n)}</a>'
+                      for i, (n, u) in enumerate(zip(t["nav"], ("/cases/", "/cases/agents/", "/cases/failures/", "/cases/submit/"))))
+        other = (f'<a href="{alts["en"]}">{t["en_link"]}</a>' if lang == "zh" else f'<a href="{alts[ZH]}">{t["zh_link"]}</a>') if alts else ""
+        robots = "" if self.listed and not self.fixture else '<meta name="robots" content="noindex, nofollow">\n'
+        banner = f'<p class="box preview" role="note">{E(t["preview"])}</p>\n' if self.fixture else ""
+        html_ = f"""<!doctype html>
+<html lang="{t['html']}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{E(title)}</title>
+<meta name="description" content="{E(desc)}">
+{robots}<link rel="canonical" href="{BASE}{path}">
+{hreflang(alts)}<link rel="alternate" type="text/markdown" href="{md}">
+{f'<link rel="alternate" type="application/json" href="{js}">' + chr(10) if json_twin else ""}<meta name="savingrabbit-cases-version" content="{self.version}">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="website"><meta property="og:url" content="{BASE}{path}"><meta property="og:title" content="{E(title)}">
+<meta property="og:description" content="{E(desc)}"><meta property="og:image" content="{BASE}/og.png">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/cases/cases.css">
+{ld}
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="/"><img src="/logo.svg" alt="" width="28" height="28">SavingRabbit</a>
+<nav>{nav}</nav></div></header>
+<main class="wrap">
+{banner}{body}
+</main>
+<footer><div class="wrap">
+<p>{t['foot']}</p>
+<p>{t['foot_twins']} <a href="{md}">Markdown</a>{f' · <a href="{js}">JSON</a>' if json_twin else ""} · {t['for_agents']}: <a href="/cases.json">cases.json</a> · {t['data_version']} <span class="mono">{self.version}</span>{' · ' + other if other else ''}</p>
+</div></footer>
+{'<script src="/cases/cases.js" type="module"></script>' if script else ''}
+</body>
+</html>
+"""
+        self.write(path + "index.html", html_)
+
+    def md(self, path, lang, body, json_twin=True):
+        md_, js = twins(path)
+        if lang == "zh":
+            js = twins(path[3:])[1]
+        note = f"\n> {T[lang]['preview']}\n" if self.fixture else ""
+        self.write(md_, body.rstrip() + "\n" + note + f"\n---\nWeb page: {BASE}{path}" + (f" · JSON: {BASE}{js}" if json_twin else "") + f" · Data version: {self.version}\n"
+                   "Cases are SavingRabbit's summaries of public posts; each links to the original. Run by BlockRun (https://blockrun.ai).\n")
+
+def alts_for(en_path):
+    return {"en": en_path, ZH: "/zh" + en_path}
+
+def crumbs(lang, items):
+    p = T[lang]["prefix"]
+    return '<p class="crumbs">' + " / ".join(f'<a href="{p}{u}">{E(n)}</a>' if u else E(n) for n, u in items) + "</p>"
+
+def breadcrumb_ld(lang, items):
+    p = T[lang]["prefix"]
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList",
+            "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, **({"item": f"{BASE}{p}{u}"} if u else {})}
+                                for i, (n, u) in enumerate(items)]}
+
+def case_card(c, lang):
+    t, p = T[lang], T[lang]["prefix"]
+    need, nl = pick(c["need"], lang)
+    an = agent_name(c["agent"], lang)
+    price = fmt_money(c["purchase"]["price"], lang)
+    search = " ".join(x for x in [need, c["need"]["en"], c["need"]["zh"], c["category"], c["purchase"]["item"], c["purchase"]["merchant"],
+                                  c["agent"]["name"], c["agent"]["nameZh"]] if x).lower()
+    meta = [E(an), E(t["task"][c["taskType"]])] + ([f'<span{src_lattr(c, lang)}>{E(c["category"])}</span>'] if c["category"] else [])
+    facts = []
+    if c["purchase"]["item"]:
+        facts.append(f'<span{src_lattr(c, lang)}>{E(c["purchase"]["item"])}</span>')
+    if price:
+        facts.append(f'<span class="mono">{E(price)}</span>')
+    return (f'<li class="case" data-agent="{E(c["agent"]["slug"])}" data-task="{c["taskType"]}" data-cat="{E((c["category"] or "").lower())}" '
+            f'data-band="{c["budgetBand"]}" data-outcome="{c["outcome"]}" data-cons="{E(" ".join(c["constraints"]))}" data-text="{E(search)}">'
+            f'<p class="meta">{" · ".join(meta)} <span class="tag {c["outcome"]}">{E(t["outcome"][c["outcome"]])}</span></p>'
+            f'<h3><a href="{p}/cases/{c["slug"]}/"{lattr(nl, lang)}>{E(need)}</a>{inf(t) if c["needInferred"] else ""}</h3>'
+            + (f'<p class="facts">{" · ".join(facts)}</p>' if facts else "") + "</li>")
+
+def option(v, label):
+    return f'<option value="{E(v)}">{E(label)}</option>'
+
+def render_index(S, cases, lang):
+    t, p = T[lang], T[lang]["prefix"]
+    path = f"{p}/cases/"
+    agents = sorted({(c["agent"]["slug"], agent_name(c["agent"], lang)) for c in cases}, key=lambda x: x[1].lower())
+    cats = sorted({c["category"] for c in cases if c["category"]}, key=str.lower)
+    cons_keys = sorted({k for c in cases for k in c["constraints"]}, key=lambda k: (CONSTRAINT_ORDER.index(k) if k in CONSTRAINT_ORDER else 99, k))
+    tasks = [k for k in TASKS if any(c["taskType"] == k for c in cases)]
+    bands = [k for k, *_ in BANDS if any(c["budgetBand"] == k for c in cases)] + ([""] if any(not c["budgetBand"] for c in cases) else [])
+    sel = lambda name, label, opts: (f'<div class="field"><label for="f-{name}">{E(label)}</label><select id="f-{name}" name="{name}">'
+                                     f'{option("*", t["any"])}{"".join(option(v, l) for v, l in opts)}</select></div>')
+    cons_label = lambda k: t["cons"].get(k, k.replace("_", " ").capitalize())
+    filters = (f'<search hidden id="filters-wrap"><form id="filters" aria-labelledby="filters-h" data-count="{E(t["count_js"])}">'
+               f'<h2 id="filters-h" class="visually-hidden">{E(t["filters"])}</h2>'
+               f'<div class="field q"><label for="f-q">{E(t["f_q"])}</label><input type="search" id="f-q" name="q" autocomplete="off" '
+               f'autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" aria-describedby="f-q-hint">'
+               f'<span id="f-q-hint" class="dim">{E(t["f_q_hint"])}</span></div>'
+               + sel("agent", t["f_agent"], agents) + sel("task", t["f_task"], [(k, t["task"][k]) for k in tasks])
+               + sel("cat", t["f_cat"], [(c.lower(), c) for c in cats]) + sel("band", t["f_band"], [(k, t["band"][k]) for k in bands])
+               + sel("outcome", t["f_outcome"], [(k, t["outcome"][k]) for k in OUTCOMES])
+               + (f'<fieldset class="cons"><legend>{E(t["f_cons"])}</legend>'
+                  + "".join(f'<label><input type="checkbox" name="cons" value="{E(k)}"> {E(cons_label(k))}</label>' for k in cons_keys)
+                  + "</fieldset>" if cons_keys else "")
+               + f'<div class="field actions"><button type="reset" class="btn">{E(t["reset"])}</button></div></form></search>')
+    body = (crumbs(lang, [(t["nav"][0], None)])
+            + f'<h1>{E(t["idx_h1"])}</h1>\n<p class="lead">{E(t["idx_lead"](len(cases), len(agents)))}</p>\n'
+            + f'<div class="box">{t["idx_box"].format(p=p)}</div>\n{filters}\n'
+            + f'<p id="count" role="status" class="count">{E(t["count"](len(cases)))}</p>'
+            + f'<p id="none" class="dim" hidden>{E(t["none"])}</p>\n'
+            + f'<ol class="cases" id="cases">{"".join(case_card(c, lang) for c in cases)}</ol>')
+    ld = [breadcrumb_ld(lang, [(t["nav"][0], "/cases/")]),
+          {"@context": "https://schema.org", "@type": "CollectionPage", "name": t["idx_h1"], "url": f"{BASE}{path}", "inLanguage": t["html"],
+           "mainEntity": {"@type": "ItemList", "numberOfItems": len(cases),
+                          "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f"{BASE}{p}/cases/{c['slug']}/"} for i, c in enumerate(cases)]}}]
+    S.page(path, lang, t["idx_title"], t["idx_desc"](len(cases)), body, ld, alts_for("/cases/"), script=True)
+    lines = [f"# {t['idx_h1']}", "", t["idx_lead"](len(cases), len(agents)), "",
+             "Fields marked (inferred) are our reading of the post. Prices, merchants and constraints appear only when the post shows them. "
+             "Failure cases are counted, not listed: " + f"{BASE}{p}/cases/failures/" if lang == "en" else
+             "标（推断）的内容是我们对帖子的理解。价格、商家和约束只有原帖明确出现时才展示。失败案例只做统计，不逐条列出：" + f"{BASE}{p}/cases/failures/", "",
+             f"| {t['agent']} | {t['task_l']} | {t['need']} | {t['price']} | {t['outcome_l']} | Page |", "|---|---|---|---|---|---|"]
+    for c in cases:
+        need, _ = pick(c["need"], lang)
+        lines.append(f"| {md_cell(agent_name(c['agent'], lang))} | {t['task'][c['taskType']]} | {md_cell(need)}{' (' + t['inferred'] + ')' if c['needInferred'] else ''} "
+                     f"| {md_cell(fmt_money(c['purchase']['price'], lang)) or '—'} | {t['outcome'][c['outcome']]} | {BASE}{p}/cases/{c['slug']}.md |")
+    S.md(path, lang, "\n".join(lines))
+
+def md_cell(s):
+    return str(s or "").replace("|", "\\|").replace("\n", " ")
+
+def dl(rows):
+    return "<dl class=\"kv\">" + "".join(f"<dt>{E(k)}</dt><dd>{v}</dd>" for k, v in rows) + "</dl>"
+
+def render_case(S, c, cases, lang):
+    t, p = T[lang], T[lang]["prefix"]
+    path = f"{p}/cases/{c['slug']}/"
+    an = agent_name(c["agent"], lang)
+    need, nl = pick(c["need"], lang)
+    proc, pl = pick(c["process"], lang)
+    sl = src_lattr(c, lang)
+    plat = PLATFORMS[c["post"]["platform"]][0] if c["post"]["platform"] != "xhs" or lang == "zh" else "Xiaohongshu (小红书)"
+    if lang == "zh" and c["post"]["platform"] == "xhs":
+        plat = "小红书"
+    head = dl([(t["agent"], f'<a href="{p}/cases/agents/{c["agent"]["slug"]}/">{E(an)}</a>')]
+              + ([(t["surface"], E(c["surface"]))] if c["surface"] else [])
+              + [(t["task_l"], E(t["task"][c["taskType"]]))]
+              + ([(t["category"], f'<span{sl}>{E(c["category"])}</span>')] if c["category"] else [])
+              + [(t["outcome_l"], f'<span class="tag {c["outcome"]}">{E(t["outcome"][c["outcome"]])}</span>')]
+              + ([(t["posted"], E(date_of(c["post"]["postedAt"])))] if c["post"]["postedAt"] else []))
+    sec = []
+    sec.append(f'<section><h2>{E(t["need"])}{inf(t) if c["needInferred"] else ""}</h2><p class="lead"{lattr(nl, lang)}>{E(need)}</p></section>')
+    if c["constraints"]:
+        rows = [(t["cons"].get(k, k.replace("_", " ").capitalize()),
+                 f'<span class="mono">{E(fmt_money(v["money"], lang))}</span>' if "money" in v else f'<span{sl}>{E(v["value"])}</span>')
+                for k, v in c["constraints"].items()]
+        sec.append(f'<section><h2>{E(t["constraints"])}</h2>{dl(rows)}</section>')
+    if c["agentQuestions"]:
+        sec.append(f'<section><h2>{E(t["questions"])}{inf(t) if c["questionsInferred"] else ""}</h2><ol{sl}>'
+                   + "".join(f"<li>{E(q)}</li>" for q in c["agentQuestions"]) + "</ol></section>")
+    if proc:
+        sec.append(f'<section><h2>{E(t["process"])}{inf(t) if c["processInferred"] else ""}</h2><p{lattr(pl, lang)}>{E(proc)}</p></section>')
+    pu = c["purchase"]
+    prow = ([(t["item"], f'<span{sl}>{E(pu["item"])}</span>')] if pu["item"] else []) \
+        + ([(t["merchant"], f'<span{sl}>{E(pu["merchant"])}</span>')] if pu["merchant"] else []) \
+        + ([(t["price"], f'<span class="mono">{E(fmt_money(pu["price"], lang))}</span>')] if pu["price"] else [])
+    sec.append(f'<section><h2>{E(t["purchase"])}</h2>' + (dl(prow) if prow else f'<p class="dim">{E(t["not_shown"])}</p>') + "</section>")
+    res = f'<p><span class="tag {c["outcome"]}">{E(t["outcome"][c["outcome"]])}</span></p>'
+    if c["failureModes"]:
+        res += f'<h3>{E(t["modes"])}</h3><ul>' + "".join(f'<li>{E(t["mode"][m])}</li>' for m in c["failureModes"]) + "</ul>"
+    if c["moneyImpact"]:
+        res += f'<h3>{E(t["impact"])}</h3>' + dl([(t["money_impact"][k], f'<span class="mono">{E(fmt_money(v, lang))}</span>') for k, v in c["moneyImpact"].items()])
+    sec.append(f'<section><h2>{E(t["result"])}</h2>{res}</section>')
+
+    post = c["post"]
+    embed = ""
+    if post["platform"] in EMBED:
+        vid = re.search(r"/video/(\d+)", post["url"]) if post["platform"] == "tiktok" else None
+        if post["platform"] == "x" or vid:
+            embed = (f'<div class="embed" data-platform="{post["platform"]}" data-url="{E(post["url"])}"'
+                     + (f' data-video-id="{vid.group(1)}"' if vid else "")
+                     + f'><button type="button" class="btn">{E(t["load"](plat))}</button><p class="dim">{E(t["load_note"](plat))}</p></div>')
+    if c["author"]:
+        a = c["author"]
+        who = E(a["displayName"]) + (f' (@{E(a["handle"])})' if a["handle"] else "")
+        who = f'<a href="{E(a["profileUrl"])}" rel="nofollow ugc noopener">{who}</a>' if a["profileUrl"] else who
+        credit = f'<p>{E(t["by"])} {who}</p>'
+    else:
+        credit = f'<p class="dim">{E(t["no_author"])}</p>'
+    sec.append(f'<section><h2>{E(t["post"])}</h2><p>{E(t["post_on"](plat, date_of(post["postedAt"])))} · '
+               f'<a href="{E(post["url"])}" rel="nofollow noopener">{E(t["open"](plat))}</a></p>{credit}{embed}</section>')
+
+    more = [x for x in cases if x["agent"]["slug"] == c["agent"]["slug"] and x["slug"] != c["slug"]][:5]
+    if more:
+        sec.append(f'<section><h2>{E(t["more"](an))}</h2><ul>'
+                   + "".join(f'<li><a href="{p}/cases/{x["slug"]}/"{lattr(pick(x["need"], lang)[1], lang)}>{E(pick(x["need"], lang)[0])}</a></li>' for x in more)
+                   + "</ul></section>")
+    trail = [(t["nav"][0], "/cases/"), (an, f"/cases/agents/{c['agent']['slug']}/"), (short(need, 60), None)]
+    body = crumbs(lang, trail) + f'<p class="eyebrow">{E(an)} · {E(t["task"][c["taskType"]])}</p><h1{lattr(nl, lang)}>{E(need)}</h1>{head}' + "".join(sec)
+    ld = [breadcrumb_ld(lang, trail),
+          {"@context": "https://schema.org", "@type": "Article", "headline": short(need, 110), "url": f"{BASE}{path}", "inLanguage": t["html"],
+           "datePublished": c["approvedAt"], "isBasedOn": post["url"], "about": {"@type": "SoftwareApplication", "name": c["agent"]["name"]},
+           "publisher": {"@type": "Organization", "name": "SavingRabbit", "url": BASE}}]
+    S.page(path, lang, t["case_title"](an, short(need, 70)), t["case_desc"](an, t["task"][c["taskType"]], t["outcome"][c["outcome"]]),
+           "\n".join([body]), ld, alts_for(f"/cases/{c['slug']}/"), script=bool(embed))
+    S.md(path, lang, case_md(c, lang))
+
+def short(s, n):
+    s = str(s or "")
+    return s if len(s) <= n else s[: n - 1].rstrip() + "…"
+
+def case_md(c, lang):
+    """The agent-reusable form: what to ask, what to check, what it cost."""
+    t = T[lang]
+    need, _ = pick(c["need"], lang)
+    proc, _ = pick(c["process"], lang)
+    i = lambda flag: f" ({t['inferred']})" if flag else ""
+    L_ = [f"# {need}", "", f"- {t['agent']}: {agent_name(c['agent'], lang)}" + (f" ({c['surface']})" if c["surface"] else ""),
+          f"- {t['task_l']}: {t['task'][c['taskType']]}" + (f" · {t['category']}: {c['category']}" if c["category"] else ""),
+          f"- {t['outcome_l']}: {t['outcome'][c['outcome']]}", f"- {t['post']}: {c['post']['url']}" + (f" ({date_of(c['post']['postedAt'])})" if c["post"]["postedAt"] else ""),
+          "", f"## {t['need']}{i(c['needInferred'])}", "", need]
+    if c["constraints"]:
+        L_ += ["", f"## {t['constraints']}", ""] + [f"- {t['cons'].get(k, k)}: {fmt_money(v['money'], lang) if 'money' in v else v['value']}" for k, v in c["constraints"].items()]
+    if c["agentQuestions"]:
+        L_ += ["", f"## {t['questions']}{i(c['questionsInferred'])}", ""] + [f"{n + 1}. {q}" for n, q in enumerate(c["agentQuestions"])]
+    if proc:
+        L_ += ["", f"## {t['process']}{i(c['processInferred'])}", "", proc]
+    pu = c["purchase"]
+    L_ += ["", f"## {t['purchase']}", ""] + ([f"- {t['item']}: {pu['item']}"] if pu["item"] else []) + ([f"- {t['merchant']}: {pu['merchant']}"] if pu["merchant"] else []) \
+        + ([f"- {t['price']}: {fmt_money(pu['price'], lang)}"] if pu["price"] else []) + ([] if any(pu.values()) else [t["not_shown"]])
+    L_ += ["", f"## {t['result']}", "", t["outcome"][c["outcome"]]]
+    if c["failureModes"]:
+        L_ += ["", f"{t['modes']}: " + ", ".join(f"{t['mode'][m]} (`{m}`)" for m in c["failureModes"])]
+    if c["moneyImpact"]:
+        L_ += [f"{t['impact']}: " + "; ".join(f"{t['money_impact'][k]} {fmt_money(v, lang)}" for k, v in c["moneyImpact"].items())]
+    if c["author"]:
+        L_ += ["", f"{t['by']} {c['author']['displayName']}" + (f" (@{c['author']['handle']})" if c["author"]["handle"] else "")]
+    return "\n".join(L_)
+
+def case_json(c):
+    return {"slug": c["slug"], "url": f"{BASE}/cases/{c['slug']}/", "agent": c["agent"], "surface": c["surface"], "taskType": c["taskType"],
+            "category": c["category"], "sourceLang": c["sourceLang"],
+            "need": {**c["need"], "provenance": "inferred" if c["needInferred"] else "observed"},
+            "constraints": c["constraints"], "budgetBand": c["budgetBand"] or None,
+            "agentQuestions": {"items": c["agentQuestions"], "provenance": "inferred" if c["questionsInferred"] else "observed"},
+            "process": {**c["process"], "provenance": "inferred" if c["processInferred"] else "observed"},
+            "purchase": c["purchase"], "outcome": c["outcome"], "failureModes": c["failureModes"], "moneyImpact": c["moneyImpact"],
+            "post": c["post"], "author": c["author"], "approvedAt": c["approvedAt"]}
+
+# ------------------------------------------------------------ agents & stats ---
+
+def agent_rows(cases, stats):
+    agents = {}
+    for c in cases:
+        agents.setdefault(c["agent"]["slug"], dict(c["agent"]))
+    for s in stats:
+        agents.setdefault(s["agent"]["slug"], dict(s["agent"]))
+    out = []
+    for slug, a in agents.items():
+        mine = [c for c in cases if c["agent"]["slug"] == slug]
+        modes = Counter()
+        for s in stats:
+            if s["agent"]["slug"] == slug:
+                modes[s["mode"]] += s["cases"]
+        out.append({**a, "cases": mine, "success": sum(c["outcome"] == "success" for c in mine),
+                    "partial": sum(c["outcome"] == "partial" for c in mine), "modes": modes})
+    return sorted(out, key=lambda a: (-len(a["cases"]), a["name"].lower()))
+
+def mode_table(t, modes):
+    rows = sorted(modes.items(), key=lambda kv: (-kv[1], STAT_MODES.index(kv[0])))
+    return (f'<div class="tbl"><table><thead><tr><th>{E(t["mode_th"][0])}</th><th>{E(t["mode_th"][1])}</th></tr></thead><tbody>'
+            + "".join(f'<tr><td>{E(t["mode"][m])} <span class="dim mono">{m}</span></td><td>{n}</td></tr>' for m, n in rows) + "</tbody></table></div>")
+
+def top_mode(t, modes):
+    if not modes:
+        return "—"
+    named = {m: n for m, n in modes.items() if m != "other"} or modes   # a named mode beats the folded bucket
+    return t["mode"][max(named.items(), key=lambda kv: (kv[1], -STAT_MODES.index(kv[0])))[0]]
+
+def render_agents(S, agents, lang):
+    t, p = T[lang], T[lang]["prefix"]
+    path = f"{p}/cases/agents/"
+    th = t["ag_th"]
+    rows = "".join(f'<tr><td><a href="{p}/cases/agents/{a["slug"]}/">{E(agent_name(a, lang))}</a></td><td>{len(a["cases"])}</td>'
+                   f'<td>{a["success"]}</td><td>{a["partial"]}</td><td class="l">{E(top_mode(t, a["modes"]))}</td></tr>' for a in agents)
+    body = (crumbs(lang, [(t["nav"][0], "/cases/"), (t["nav"][1], None)]) + f'<h1>{E(t["ag_idx_h1"])}</h1><p class="lead">{E(t["ag_idx_lead"])}</p>'
+            + f'<div class="tbl"><table><thead><tr>{"".join(f"<th>{E(h)}</th>" for h in th[:4])}<th class="l">{E(th[4])}</th></tr></thead><tbody>{rows}</tbody></table></div>')
+    S.page(path, lang, t["ag_idx_title"], t["ag_idx_lead"], body, [breadcrumb_ld(lang, [(t["nav"][0], "/cases/"), (t["nav"][1], "/cases/agents/")])],
+           alts_for("/cases/agents/"))
+    S.md(path, lang, "\n".join([f"# {t['ag_idx_h1']}", "", t["ag_idx_lead"], "", "| " + " | ".join(th) + " | Page |", "|---|---|---|---|---|---|"]
+                               + [f"| {md_cell(agent_name(a, lang))} | {len(a['cases'])} | {a['success']} | {a['partial']} | {top_mode(t, a['modes'])} | "
+                                  f"{BASE}{p}/cases/agents/{a['slug']}.md |" for a in agents]))
+    for a in agents:
+        render_agent(S, a, lang)
+
+def render_agent(S, a, lang):
+    t, p = T[lang], T[lang]["prefix"]
+    path = f"{p}/cases/agents/{a['slug']}/"
+    an = agent_name(a, lang)
+    n = len(a["cases"])
+    trail = [(t["nav"][0], "/cases/"), (t["nav"][1], "/cases/agents/"), (an, None)]
+    body = (crumbs(lang, trail) + f'<h1>{E(t["ag_h1"](an))}</h1><p class="lead">{E(t["ag_lead"](an, n, a["success"], a["partial"]))}</p>'
+            + f'<h2>{E(t["ag_modes"])}</h2>' + (mode_table(t, a["modes"]) + f'<p class="dim">{E(t["fr_box"])}</p>' if a["modes"] else f'<p class="dim">{E(t["ag_modes_none"])}</p>')
+            + (f'<h2>{E(t["ag_cases"])}</h2><ol class="cases">' + "".join(case_card(c, lang) for c in a["cases"]) + "</ol>" if a["cases"] else ""))
+    S.page(path, lang, t["ag_title"](an), t["ag_desc"](an, n), body,
+           [breadcrumb_ld(lang, [(x, u or f"/cases/agents/{a['slug']}/") for x, u in trail])], alts_for(f"/cases/agents/{a['slug']}/"))
+    lines = [f"# {t['ag_h1'](an)}", "", t["ag_lead"](an, n, a["success"], a["partial"]), "", f"## {t['ag_modes']}", ""]
+    lines += ([f"- {t['mode'][m]} (`{m}`): {k}" for m, k in sorted(a["modes"].items(), key=lambda kv: -kv[1])] + ["", t["fr_box"]]) if a["modes"] else [t["ag_modes_none"]]
+    if a["cases"]:
+        lines += ["", f"## {t['ag_cases']}", ""] + [f"- {pick(c['need'], lang)[0]} ({t['outcome'][c['outcome']]}): {BASE}{p}/cases/{c['slug']}.md" for c in a["cases"]]
+    S.md(path, lang, "\n".join(lines))
+
+def agent_json(a):
+    return {"slug": a["slug"], "name": a["name"], "nameZh": a["nameZh"], "url": f"{BASE}/cases/agents/{a['slug']}/",
+            "publishedCases": len(a["cases"]), "success": a["success"], "partial": a["partial"],
+            "failureModes": dict(sorted(a["modes"].items(), key=lambda kv: -kv[1])), "cases": [c["slug"] for c in a["cases"]]}
+
+def matrix(stats):
+    """-> agents (sorted), modes present (taxonomy order), {(agent, mode): n}, {agent: agent-month cases summed}"""
+    cell, tot, ag = Counter(), {}, {}
+    for s in stats:
+        cell[(s["agent"]["slug"], s["mode"])] += s["cases"]
+        ag[s["agent"]["slug"]] = s["agent"]
+        if s["agentMonthCases"] is not None:
+            tot[(s["agent"]["slug"], s["month"])] = s["agentMonthCases"]
+    totals = Counter()
+    for (slug, _), n in tot.items():
+        totals[slug] += n
+    modes = [m for m in STAT_MODES if any(k[1] == m for k in cell)]
+    agents = sorted(ag.values(), key=lambda a: (-sum(cell[(a["slug"], m)] for m in modes), a["name"].lower()))
+    return agents, modes, cell, totals
+
+def stats_table(t, lang, stats, monthly=True):
+    agents, modes, cell, totals = matrix(stats)
+    p = t["prefix"]
+    head = f'<th>{E(t["agent"])}</th><th>{E(t["fr_cases"] if monthly else t["fr_cases_all"])}</th>' + "".join(f'<th title="{m}">{E(t["mode"][m])}</th>' for m in modes)
+    rows = "".join(f'<tr><td><a href="{p}/cases/agents/{a["slug"]}/">{E(agent_name(a, lang))}</a></td><td>{totals.get(a["slug"], "—")}</td>'
+                   + "".join(f'<td>{cell[(a["slug"], m)] or ""}</td>' for m in modes) + "</tr>" for a in agents)
+    return f'<div class="tbl"><table><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>'
+
+def stats_md(t, lang, stats, monthly=True):
+    agents, modes, cell, totals = matrix(stats)
+    return "\n".join([f"| {t['agent']} | {t['fr_cases'] if monthly else t['fr_cases_all']} | " + " | ".join(f"{t['mode'][m]} (`{m}`)" for m in modes) + " |",
+                      "|" + "---|" * (len(modes) + 2)]
+                     + [f"| {md_cell(agent_name(a, lang))} | {totals.get(a['slug'], '—')} | " + " | ".join(str(cell[(a['slug'], m)] or "") for m in modes) + " |"
+                        for a in agents])
+
+def stats_json(stats):
+    agents, modes, cell, totals = matrix(stats)
+    return {"modes": modes, "agents": [{"slug": a["slug"], "name": a["name"], "nameZh": a["nameZh"], "agentMonthCases": totals.get(a["slug"]),
+                                        "failureModes": {m: cell[(a["slug"], m)] for m in modes if cell[(a["slug"], m)]}} for a in agents]}
+
+def render_failures(S, stats, lang):
+    t, p = T[lang], T[lang]["prefix"]
+    path = f"{p}/cases/failures/"
+    months = sorted({s["month"] for s in stats}, reverse=True)
+    span = (months[-1], months[0]) if months else ("—", "—")
+    trail = [(t["nav"][0], "/cases/"), (t["nav"][2], None)]
+    body = (crumbs(lang, trail) + f'<h1>{E(t["fr_h1"])}</h1><p class="lead">{E(t["fr_lead"](*span))}</p><div class="box">{E(t["fr_box"])}</div>'
+            + f'<h2>{E(t["fr_total"])}</h2>' + stats_table(t, lang, stats, monthly=False)
+            + (f'<h2>{E(t["fr_months"])}</h2><ul>' + "".join(f'<li><a href="{p}/cases/failures/{m}/">{m}</a></li>' for m in months) + "</ul>" if months else ""))
+    S.page(path, lang, t["fr_title"], t["fr_desc"], body, [breadcrumb_ld(lang, [(t["nav"][0], "/cases/"), (t["nav"][2], "/cases/failures/")])],
+           alts_for("/cases/failures/"))
+    S.md(path, lang, "\n".join([f"# {t['fr_h1']}", "", t["fr_lead"](*span), "", t["fr_box"], "", f"## {t['fr_total']}", "", stats_md(t, lang, stats, monthly=False), "",
+                                f"## {t['fr_months']}", ""] + [f"- {m}: {BASE}{p}/cases/failures/{m}.md" for m in months]))
+    for m in months:
+        ms = [s for s in stats if s["month"] == m]
+        mp = f"{p}/cases/failures/{m}/"
+        tr = [(t["nav"][0], "/cases/"), (t["nav"][2], "/cases/failures/"), (m, None)]
+        S.page(mp, lang, t["fr_m_title"](m), t["fr_m_desc"](m),
+               crumbs(lang, tr) + f'<h1>{E(t["fr_m_h1"](m))}</h1><div class="box">{E(t["fr_box"])}</div>' + stats_table(t, lang, ms),
+               [breadcrumb_ld(lang, [(x, u or f"/cases/failures/{m}/") for x, u in tr])], alts_for(f"/cases/failures/{m}/"))
+        S.md(mp, lang, "\n".join([f"# {t['fr_m_h1'](m)}", "", t["fr_box"], "", stats_md(t, lang, ms)]))
+    return months
+
+def render_submit(S, lang):
+    t, p = T[lang], T[lang]["prefix"]
+    path = f"{p}/cases/submit/"
+    f = lambda id_, label, inp, hint=None, err=None, req=False: (
+        f'<div class="field"><label for="{id_}">{E(label)}{" <span aria-hidden=\"true\">*</span>" if req else ""}</label>{inp}'
+        + (f'<span id="{id_}-hint" class="dim">{E(hint)}</span>' if hint else "")
+        + (f'<span id="{id_}-err" class="error-msg"><span role="img" aria-label="{E(t["error"])}">✕</span> {E(err)}</span>' if err else "") + "</div>")
+    form = (f'<form id="submit-case" class="lead-form" method="post" action="{CONTACT}" novalidate aria-labelledby="sb-h" '
+            f'data-sending="{E(t["sb_sending"])}" data-ok="{E(t["sb_ok"])}" data-err="{E(t["sb_err"])}">'
+            f'<p class="dim">{E(t["sb_req"])}</p>'
+            + f("f-name", t["sb_name"], '<input id="f-name" name="name" autocomplete="nickname" maxlength="120" required data-error="f-name-err">', err=t["sb_e_name"], req=True)
+            + f("f-email", t["sb_email"], '<input id="f-email" name="email" type="email" autocomplete="email" maxlength="200" required autocorrect="off" '
+                'autocapitalize="none" spellcheck="false" aria-describedby="f-email-hint" data-error="f-email-err">', t["sb_email_hint"], t["sb_e_email"], True)
+            + f("f-url", t["sb_url"], '<input id="f-url" name="post_url" type="url" inputmode="url" maxlength="500" autocorrect="off" autocapitalize="none" '
+                'spellcheck="false" aria-describedby="f-url-hint">', t["sb_url_hint"])
+            + f("f-agent", t["sb_agent"], '<input id="f-agent" name="agent" maxlength="80">')
+            + f("f-story", t["sb_story"], '<textarea id="f-story" name="story" rows="7" maxlength="3500" aria-describedby="f-story-hint" data-error="f-story-err"></textarea>',
+                t["sb_story_hint"], t["sb_e_story"])
+            + f'<div class="field check"><label><input type="checkbox" name="is_author" value="yes"> {E(t["sb_author"])}</label>'
+            f'<label><input type="checkbox" name="credit" value="yes"> {E(t["sb_credit"])}</label></div>'
+            '<div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>'
+            f'<div class="field"><button class="btn primary" type="submit">{E(t["sb_send"])}</button><p id="sb-status" role="status" class="dim"></p></div></form>')
+    trail = [(t["nav"][0], "/cases/"), (t["nav"][3], None)]
+    body = crumbs(lang, trail) + f'<h1 id="sb-h">{E(t["sb_h1"])}</h1><p class="lead">{E(t["sb_lead"])}</p><p>{E(t["sb_full"])}</p>{form}'
+    S.page(path, lang, t["sb_title"], t["sb_desc"], body, [breadcrumb_ld(lang, [(t["nav"][0], "/cases/"), (t["nav"][3], "/cases/submit/")])],
+           alts_for("/cases/submit/"), script=True, json_twin=False)
+    S.md(path, lang, f"# {t['sb_h1']}\n\n{t['sb_lead']}\n\n{t['sb_full']}\n\nForm: {BASE}{path} · Email: hello@savingrabbit.com", json_twin=False)
+
+# --------------------------------------------------------------- assets ---
+
+CSS_EXTRA = """
+.visually-hidden:where(:not(:focus-within,:active)){position:absolute!important;clip-path:inset(50%)!important;overflow:hidden!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;border:0!important;white-space:nowrap!important}
+.eyebrow{font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:24px 0 0}
+.tag.success{color:var(--ok);border-color:var(--ok)}.tag.partial{color:var(--bronze);border-color:var(--bronze)}
+.tag.inf{color:var(--dim);border-color:var(--line-2);border-style:dashed;text-transform:none;letter-spacing:0;font-weight:500;vertical-align:middle}
+.preview{border-color:var(--bronze);color:var(--ink)}
+search form{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px 16px;align-items:end;margin:18px 0}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}.field.q{grid-column:1/-1}.field.actions{justify-content:end}
+label{color:var(--ink);font-size:14px;font-weight:600}
+input,select,textarea{font:inherit;font-size:max(1rem,1em);color:var(--ink);background:var(--paper);border:1px solid var(--line-2);border-radius:8px;padding:10px 12px;min-height:44px;width:100%}
+textarea{resize:vertical}input[type=checkbox]{width:auto;min-height:0;accent-color:var(--accent);margin-right:6px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+fieldset.cons{grid-column:1/-1;border:1px solid var(--line);border-radius:8px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:4px 18px;margin:0}
+fieldset.cons legend{font-size:14px;font-weight:600;color:var(--ink);padding:0 4px}fieldset.cons label{font-weight:400;padding:6px 0}
+.btn{font:inherit;font-size:15px;font-weight:600;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer}
+.btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}.btn:disabled{opacity:.6;cursor:progress}
+.count{font-weight:600;color:var(--ink);margin:8px 0}
+ol.cases{list-style:none;padding:0;margin:8px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.case{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--surface);content-visibility:auto;contain-intrinsic-size:auto 150px}
+.case .meta{margin:0;font-size:13px;color:var(--dim)}.case h3{font-size:17px;line-height:1.35;margin:8px 0;color:var(--ink);font-weight:600}
+.case h3 a{color:var(--ink)}.case .facts{margin:0;font-size:14px}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:12px 0}dl.kv dt{color:var(--dim);font-size:14px}dl.kv dd{margin:0}
+section h2 .tag{font-size:11px}h3{color:var(--ink);font-size:16px;margin:18px 0 6px}
+.tbl th:first-child,.tbl td:first-child{position:sticky;left:0;background:var(--paper);z-index:1}.tbl th:first-child{background:var(--surface);z-index:2}
+.embed{margin:12px 0}.embed .dim{margin:6px 0 0}
+.lead-form{display:grid;gap:16px;max-width:640px;margin:24px 0}.field.check{gap:8px}.field.check label{font-weight:400}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.error-msg{display:none;color:#B3261E;font-size:14px}@media (prefers-color-scheme:dark){.error-msg{color:#F2B8B5}}
+:is(input,textarea):user-invalid{border-color:#B3261E}:is(input,textarea):user-invalid~.error-msg{display:block}
+.field.invalid-story .error-msg{display:block}
+"""
+
+JS = r"""// savingrabbit.com/cases: filters on the case list, click-to-load post embeds, the submit form. No dependencies.
+const $ = (s, r = document) => r.querySelector(s);
+
+// ---- filters: progressive enhancement; without JS every case is listed
+const form = $("#filters");
+if (form) {
+  $("#filters-wrap").hidden = false;
+  const cards = [...document.querySelectorAll("#cases > .case")];
+  const count = $("#count"), none = $("#none"), total = cards.length;
+  const keys = ["agent", "task", "cat", "band", "outcome"];
+  const apply = (push) => {
+    const d = new FormData(form);
+    const q = (d.get("q") || "").trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const cons = d.getAll("cons");
+    let n = 0;
+    for (const c of cards) {
+      const ok = keys.every((k) => { const v = d.get(k); return !v || v === "*" || c.dataset[k] === v; })
+        && cons.every((k) => c.dataset.cons.split(" ").includes(k))
+        && q.every((w) => c.dataset.text.includes(w));
+      c.hidden = !ok;
+      if (ok) n++;
+    }
+    count.textContent = form.dataset.count.replace("{n}", n).replace("{total}", total);
+    none.hidden = n > 0;
+    if (push) {
+      const u = new URL(location.href);
+      u.search = "";
+      for (const [k, v] of d) if (v && v !== "*" && String(v).trim()) u.searchParams.append(k, v);
+      history.replaceState(null, "", u);
+    }
+  };
+  const params = new URLSearchParams(location.search);
+  for (const [k, v] of params) {
+    const el = form.elements[k];
+    if (!el) continue;
+    if (el instanceof RadioNodeList || el.type === "checkbox") {
+      for (const box of form.querySelectorAll(`input[name="${CSS.escape(k)}"]`)) if (box.value === v) box.checked = true;
+    } else if (el.tagName === "SELECT") {
+      if ([...el.options].some((o) => o.value === v)) el.value = v;
+    } else el.value = v;
+  }
+  let timer;
+  form.addEventListener("input", (e) => { clearTimeout(timer); timer = setTimeout(() => apply(true), e.target.type === "search" ? 200 : 0); });
+  form.addEventListener("reset", () => setTimeout(() => apply(true)));
+  form.addEventListener("submit", (e) => e.preventDefault());
+  apply(false);
+}
+
+// ---- embeds: a facade until the reader asks; nothing from X or TikTok loads before the click
+const SCRIPTS = { x: "https://platform.twitter.com/widgets.js", tiktok: "https://www.tiktok.com/embed.js" };
+for (const box of document.querySelectorAll(".embed")) {
+  $("button", box).addEventListener("click", () => {
+    const { platform, url, videoId } = box.dataset;
+    const q = document.createElement("blockquote");
+    const a = document.createElement("a");
+    a.href = url;
+    a.textContent = url;
+    if (platform === "x") {
+      q.className = "twitter-tweet";
+      q.dataset.dnt = "true";
+    } else {
+      q.className = "tiktok-embed";
+      q.cite = url;
+      q.dataset.videoId = videoId;
+      q.style.maxWidth = "605px";
+    }
+    q.append(a);
+    box.replaceChildren(q);
+    const s = document.createElement("script");
+    s.src = SCRIPTS[platform];
+    s.async = true;
+    box.append(s);
+  }, { once: true });
+}
+
+// ---- submit form: posts JSON to the contact endpoint (KV copy + email to a person)
+const sub = $("#submit-case");
+if (sub) {
+  const status = $("#sb-status"), btn = $("button[type=submit]", sub), story = sub.elements.story, url = sub.elements.post_url;
+  const sync = (el) => {
+    if (!el.dataset.error) return;
+    const bad = el.matches(":user-invalid") || el.getAttribute("aria-invalid") === "true" && !el.validity.valid;
+    el.setAttribute("aria-invalid", bad ? "true" : "false");
+    const ids = (el.getAttribute("aria-describedby") || "").split(/\s+/).filter((i) => i && i !== el.dataset.error);
+    if (bad) ids.push(el.dataset.error);
+    if (ids.length) el.setAttribute("aria-describedby", ids.join(" ")); else el.removeAttribute("aria-describedby");
+  };
+  for (const el of sub.querySelectorAll("input, textarea")) if (el.dataset.error) el.setAttribute("aria-invalid", "false");
+  sub.addEventListener("blur", (e) => sync(e.target), true);
+  sub.addEventListener("input", (e) => {
+    if (e.target === story || e.target === url) { story.setCustomValidity(""); story.closest(".field").classList.remove("invalid-story"); }
+    if (e.target.hasAttribute("aria-invalid")) sync(e.target);
+  });
+  sub.addEventListener("invalid", (e) => sync(e.target), true);
+  sub.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    story.setCustomValidity("");
+    story.closest(".field").classList.remove("invalid-story");
+    if (!story.value.trim() && !url.value.trim()) {
+      story.setCustomValidity($("#f-story-err").textContent.trim());
+      story.closest(".field").classList.add("invalid-story");
+    }
+    if (!sub.checkValidity()) {
+      for (const el of sub.querySelectorAll("input, textarea")) if (el.dataset.error) { el.setAttribute("aria-invalid", el.validity.valid ? "false" : "true"); sync(el); }
+      sub.querySelector(":invalid")?.focus();
+      return;
+    }
+    const d = Object.fromEntries(new FormData(sub));
+    const message = [`Case submission (${document.documentElement.lang})`, `Post: ${d.post_url || "-"}`, `Agent: ${d.agent || "-"}`,
+      `Author or own experience: ${d.is_author ? "yes" : "no"}`, `May credit by name: ${d.credit ? "yes" : "no"}`, "", d.story || "(no story)"].join("\n");
+    btn.disabled = true;
+    status.textContent = sub.dataset.sending;
+    try {
+      const r = await fetch(sub.action, { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name: d.name, email: d.email, interest: "Agent case submission", message, website: d.website }) });
+      if (!r.ok) throw new Error();
+      sub.reset();
+      status.textContent = sub.dataset.ok;
+    } catch {
+      status.textContent = sub.dataset.err;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+"""
+
+# ---------------------------------------------------------------- build ---
+
+OWNED = ["cases", "cases.md", "cases.json", "zh/cases", "zh/cases.md"]
+
+def version_of(data_cases, stats):
+    blob = json.dumps({"cases": data_cases, "stats": stats}, sort_keys=True, ensure_ascii=False).encode()
+    return hashlib.sha256(blob).hexdigest()[:12]
+
+def clear(out):
+    for rel in OWNED:
+        p = os.path.join(out, rel)
+        if os.path.isdir(p):
+            shutil.rmtree(p)
+        elif os.path.exists(p):
+            os.remove(p)
+
+def sitemap(cases, agents, months, generated):
+    paths = ["/cases/", "/cases/agents/", "/cases/failures/", "/cases/submit/"] + [f"/cases/{c['slug']}/" for c in cases] \
+        + [f"/cases/agents/{a['slug']}/" for a in agents] + [f"/cases/failures/{m}/" for m in months]
+    lm = {f"/cases/{c['slug']}/": date_of(c["approvedAt"]) for c in cases}
+    alt = lambda p: "".join(f'<xhtml:link rel="alternate" hreflang="{h}" href="{BASE}{x}"/>' for h, x in (("en", p), (ZH, "/zh" + p), ("x-default", p)))
+    body = "".join(f"<url><loc>{BASE}{u}</loc><lastmod>{lm.get(p) or generated[:10]}</lastmod>{alt(p)}</url>" for p in paths for u in (p, "/zh" + p))
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+            f'xmlns:xhtml="http://www.w3.org/1999/xhtml">{body}</urlset>\n')
+
+def build(data, out, listed=False, fixture=False):
+    """-> summary dict. Never writes fixture data into site/."""
+    if fixture and os.path.realpath(out) == os.path.realpath(SITE):
+        sys.exit("refusing to write fixture cases into site/: use --out preview (the default)")
+    cases, rejected = [], Counter()
+    for row in data.get("cases") or []:
+        c, why = normalize(row)
+        if c:
+            cases.append(c)
+        else:
+            rejected[why] += 1
+    slugs = Counter(c["slug"] for c in cases)
+    if any(n > 1 for n in slugs.values()):
+        sys.exit("duplicate case slugs: " + ", ".join(s for s, n in slugs.items() if n > 1))
+    cases.sort(key=lambda c: (str(c["approvedAt"] or ""), c["slug"]), reverse=True)
+    stats, dropped = normalize_stats(data.get("failure_stats"))
+    generated = data.get("fetchedAt") or "1970-01-01T00:00:00Z"
+    version = version_of([case_json(c) for c in cases], stats)
+    clear(out)
+    S = Site(out, version, generated, listed, fixture)
+    agents = agent_rows(cases, stats)
+    for lang in T:
+        render_index(S, cases, lang)
+        for c in cases:
+            render_case(S, c, cases, lang)
+        render_agents(S, agents, lang)
+        months = render_failures(S, stats, lang)
+        render_submit(S, lang)
+    vblock = {"id": version, "fetchedAt": generated}
+    rules = {"facts": "purchase.*, constraints.*, failureModes and moneyImpact appear only when observed in the post",
+             "narrative": "need, agentQuestions and process may be inferred; each carries provenance",
+             "outcomes": "only success and partial cases are listed; failures are counted in /cases/failures.json",
+             "authors": "named only with the author's permission", "posts": "no post text or media is copied; post.url links to the original"}
+    S.write("/cases.json", {"schema": SCHEMAS["dataset"], "version": vblock, "snapshot": data.get("snapshot"), "listed": listed and not fixture,
+                            "fixture": fixture, "rules": rules,
+                            "taxonomy": {"taskTypes": TASKS, "outcomes": OUTCOMES, "failureModes": MODES, "budgetBandsUsd": {k: [lo, hi] for k, lo, hi in BANDS}},
+                            "agents": [agent_json(a) for a in agents], "cases": [case_json(c) for c in cases]})
+    for c in cases:
+        S.write(f"/cases/{c['slug']}.json", {"schema": SCHEMAS["case"], "version": vblock, "fixture": fixture, "case": case_json(c)})
+    S.write("/cases/agents.json", {"schema": SCHEMAS["agents"], "version": vblock, "fixture": fixture, "agents": [agent_json(a) for a in agents]})
+    for a in agents:
+        S.write(f"/cases/agents/{a['slug']}.json", {"schema": SCHEMAS["agent"], "version": vblock, "fixture": fixture, "agent": agent_json(a),
+                                                    "cases": [case_json(c) for c in a["cases"]]})
+    S.write("/cases/failures.json", {"schema": SCHEMAS["failures"], "version": vblock, "fixture": fixture, "minCell": K_MIN,
+                                     "note": T["en"]["fr_box"], "months": months, "all": stats_json(stats)})
+    for m in months:
+        S.write(f"/cases/failures/{m}.json", {"schema": SCHEMAS["failures"], "version": vblock, "fixture": fixture, "minCell": K_MIN,
+                                              "month": m, **stats_json([s for s in stats if s["month"] == m])})
+    S.write("/cases/cases.css", B.CSS + CSS_EXTRA)
+    S.write("/cases/cases.js", JS)
+    if listed and not fixture:
+        S.write("/cases/sitemap.xml", sitemap(cases, agents, months, generated))
+    if os.path.realpath(out) == os.path.realpath(SITE):
+        B.SITE = SITE
+        B.write("/robots.txt", B.robots())   # adds or drops the cases sitemap line to match
+    else:
+        for f in ("logo.svg", "favicon.ico", "og.png"):   # so a preview directory renders on its own
+            src = os.path.join(SITE, f)
+            if os.path.exists(src):
+                shutil.copyfile(src, os.path.join(out, f))
+    return {"version": version, "cases": len(cases), "rejected": dict(rejected), "agents": len(agents), "statsRows": len(stats),
+            "statsDropped": dropped, "months": months, "out": out}
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--fixtures", help="build from a fixture directory (cases.json + failure_stats.json) into preview/")
+    ap.add_argument("--offline", action="store_true", help="rebuild from the snapshot in data/cases/")
+    ap.add_argument("--out", help="output directory (default: site/, or preview/ for fixtures)")
+    ap.add_argument("--listed", action="store_true", help="index the pages: drop noindex, write /cases/sitemap.xml")
+    args = ap.parse_args()
+    data, out, fixture = load(args)
+    r = build(data, out, listed=args.listed, fixture=fixture)
+    print(f"cases version {r['version']}: {r['cases']} cases, {r['agents']} agents, {r['statsRows']} stat rows, months {', '.join(r['months']) or '—'} "
+          f"-> {os.path.relpath(r['out'], HERE)}" + (" (fixture, noindex)" if fixture else "" if args.listed else " (noindex, not in sitemap)"), file=sys.stderr)
+    if r["rejected"] or r["statsDropped"]:
+        print(f"  rejected rows: {r['rejected']}; stat rows dropped: {r['statsDropped']}", file=sys.stderr)
+    if args.listed and not fixture:
+        print("  listed: run `python3 build_prices.py --offline` so llms.txt links the cases too", file=sys.stderr)
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,146 @@
+"""Self-check for the case library build: publication gate, display rules, no leaks, takedowns, twins.
+Run: python3 test_build_cases.py"""
+import copy, glob, json, os, re, shutil, tempfile
+import build_cases as C
+import build_prices as B
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+FIX = os.path.join(HERE, "data", "cases_fixture")
+
+def fixture():
+    return C.as_data(C.read_dir(FIX))
+
+def by_agent_task(data, agent, task):
+    return next(r for r in data["cases"] if r["agent_slug"] == agent and r["task_type"] == task)
+
+def build(data, listed=False, fixture_=True):
+    out = tempfile.mkdtemp(prefix="cases-")
+    return out, C.build(data, out, listed=listed, fixture=fixture_)
+
+def read(out, rel):
+    return open(os.path.join(out, rel.lstrip("/"))).read()
+
+def everything(out):
+    return {p: open(p).read() for p in glob.glob(os.path.join(out, "**", "*"), recursive=True)
+            if os.path.isfile(p) and p.endswith((".html", ".md", ".json"))}
+
+def test():
+    data = fixture()
+    out, r = build(data)
+    # --- gate: the build re-applies the view's rules
+    assert r["cases"] == 14, r
+    assert r["rejected"] == {"NOT_PUBLIC_OUTCOME": 1, "OUTCOME_NOT_OBSERVED": 1, "BAD_POST_URL": 1, "BAD_SLUG": 1}, r["rejected"]
+    assert r["statsDropped"] == 1 and r["months"] == ["2026-12", "2026-11", "2026-10"], r
+    files = everything(out)
+    blob = "\n".join(files.values())
+    for bad in ("evil.example", "Buy a laptop.", "Buy a desk lamp.", "/cases/agents/index.html\"", "author_hash", "xsec_token", "xsec_source",
+                "?s=20", "price_hallucination\": 2"):
+        assert bad not in blob, bad
+    assert not os.path.exists(os.path.join(out, "cases/agents.json")) or json.load(open(os.path.join(out, "cases/agents.json")))["agents"]
+
+    # --- fact fields: shown only when observed
+    stream = by_agent_task(data, "orbit-voice", "subscription")      # purchase.price inferred
+    j = json.load(open(os.path.join(out, f"cases/{stream['slug']}.json")))["case"]
+    assert j["purchase"]["price"] is None and j["purchase"]["item"] == "Standard plan, no ads"
+    page = read(out, f"/cases/{stream['slug']}/index.html")
+    assert "10.99" not in page and "10.99" not in read(out, f"/cases/{stream['slug']}.md") and "10.99" not in read(out, "/cases.json")
+    museum = by_agent_task(data, "parcel-pilot", "tickets")          # purchase.merchant inferred
+    assert "Example Museum" not in blob
+    # --- narrative fields: shown when inferred, and marked
+    assert j["agentQuestions"]["provenance"] == "inferred" and "Do you want to keep 4K?" in page
+    assert re.search(r"What the agent asked<span[^>]*> <span class=\"tag inf\"|What the agent asked <span class=\"tag inf\"", page), "inferred tag"
+    zh = read(out, f"/zh/cases/{stream['slug']}/index.html")
+    assert "推断" in zh and 'lang="zh-Hans"' in zh
+    # partial: failure modes and money impact only with observed provenance
+    jacket = by_agent_task(data, "lumen-shopper", "shopping")
+    jj = json.load(open(os.path.join(out, f"cases/{jacket['slug']}.json")))["case"]
+    assert jj["failureModes"] == ["overspend"] and jj["moneyImpact"]["overspend"]["amount"] == 6
+
+    # --- authors: only with consent (the view nulls public_author otherwise)
+    shoes = by_agent_task(data, "acme-agent", "shopping")
+    assert "Sample Runner" in read(out, f"/cases/{shoes['slug']}/index.html")
+    assert sum("Sample Runner" in t for p, t in files.items() if p.endswith(".html")) == 2   # en + zh page of that case only
+    # --- post links: query stripped, embeds are a facade (no third-party script in the HTML)
+    assert "https://www.xiaohongshu.com/explore/000000000000000000000002\"" in blob
+    assert "platform.twitter.com" not in "".join(t for p, t in files.items() if p.endswith(".html"))
+    assert 'data-platform="tiktok"' in read(out, f"/cases/{jacket['slug']}/index.html")
+
+    # --- money formatting
+    assert "$64.50" in read(out, "/cases/index.html") and "CNY 129 (about $17.90)" in read(out, "/cases/index.html")
+    assert C.band_of(24.99) == "lt25" and C.band_of(25) == "25-100" and C.band_of(500) == "500plus" and C.band_of(None) == ""
+
+    # --- every page: canonical, noindex while unlisted/fixture, twins exist; zh shares the JSON
+    pages = [p for p in files if p.endswith("index.html")]
+    assert len(pages) == 2 * (14 + 1 + 1 + 5 + 1 + 3 + 1), len(pages)
+    for p in pages:
+        h = files[p]
+        rel = "/" + os.path.relpath(os.path.dirname(p), out) + "/"
+        assert f'<link rel="canonical" href="{B.BASE}{rel}">' in h, rel
+        assert '<meta name="robots" content="noindex, nofollow">' in h, rel
+        assert "Preview build from invented sample data" in h or "预览版本" in h, rel
+        md, js = B.twins(rel)
+        assert os.path.exists(os.path.join(out, md.lstrip("/"))), md
+        if not rel.endswith("/submit/"):
+            js = B.twins(rel[3:])[1] if rel.startswith("/zh/") else js
+            assert os.path.exists(os.path.join(out, js.lstrip("/"))), js
+        else:
+            assert "application/json" not in h, rel
+    ds = json.load(open(os.path.join(out, "cases.json")))
+    assert ds["schema"] == "savingrabbit.cases/v1" and ds["fixture"] is True and ds["listed"] is False and len(ds["cases"]) == 14
+    fr = json.load(open(os.path.join(out, "cases/failures.json")))
+    acme = next(a for a in fr["all"]["agents"] if a["slug"] == "acme-agent")
+    assert acme["failureModes"]["blocked"] == 13 and "wrong_item" not in acme["failureModes"] and acme["agentMonthCases"] == 52
+    assert all(n >= C.K_MIN for a in fr["all"]["agents"] for n in a["failureModes"].values())
+
+    # --- escaping: hostile text stays text
+    evil = copy.deepcopy(data)
+    row = by_agent_task(evil, "acme-agent", "travel")
+    row["user_need_en"] = '<script>alert(1)</script> "quoted" & more'
+    row["purchase"]["item"] = "<img src=x onerror=alert(1)>"
+    out2, _ = build(evil)
+    h = read(out2, f"/cases/{row['slug']}/index.html")
+    assert "<script>alert(1)" not in h and "<img src=x" not in h and "&lt;script&gt;alert(1)&lt;/script&gt;" in h
+
+    # --- zh-only need on the English page is marked as Chinese
+    one = copy.deepcopy(data)
+    r1 = by_agent_task(one, "xiaoqi", "tickets")
+    r1["user_need_en"] = None
+    out3, _ = build(one)
+    assert re.search(r'<h1 lang="zh-Hans">买两张', read(out3, f"/cases/{r1['slug']}/index.html"))
+
+    # --- takedown: a case missing from the next snapshot disappears, files and all
+    gone = copy.deepcopy(data)
+    gone["cases"] = [x for x in gone["cases"] if x["slug"] != shoes["slug"]]
+    C.build(gone, out, fixture=True)
+    assert not os.path.exists(os.path.join(out, "cases", shoes["slug"])) and not os.path.exists(os.path.join(out, f"cases/{shoes['slug']}.json"))
+    assert not os.path.exists(os.path.join(out, "zh/cases", shoes["slug"])) and shoes["slug"] not in read(out, "/cases.json")
+
+    # --- listed (real data): no noindex, a sitemap with en/zh pairs
+    out4, _ = build(data, listed=True, fixture_=False)
+    assert "noindex" not in read(out4, "/cases/index.html") and "Preview build" not in read(out4, "/cases/index.html")
+    sm = read(out4, "/cases/sitemap.xml")
+    assert f"<loc>{B.BASE}/zh/cases/{museum['slug']}/</loc>" in sm and sm.count("<url>") == 2 * (4 + 14 + 5 + 3)
+
+    # --- fixtures can never land in site/
+    try:
+        C.build(data, C.SITE, fixture=True)
+        raise AssertionError("fixture build wrote into site/")
+    except SystemExit as e:
+        assert "refusing" in str(e)
+    # --- envelope: only schema_version 1 with rows
+    for bad in (b'{"schema_version": "2", "rows": []}', b'{"schema_version": "1"}', b"not json"):
+        try:
+            C.envelope(bad, "x")
+            raise AssertionError(bad)
+        except SystemExit:
+            pass
+    assert C.envelope(b'{"schema_version": "1", "rows": [], "new_key": 1}', "x")["rows"] == []   # unknown keys ignored
+    # --- Pages Functions run on /cases (content negotiation)
+    assert {"/cases", "/cases.md", "/cases.json", "/cases/*"} <= set(B.ROUTES["include"])
+
+    for d in (out, out2, out3, out4):
+        shutil.rmtree(d)
+    print("ok: gate, fact/narrative rules, consent, no leaks, escaping, takedown, twins, sitemap")
+
+if __name__ == "__main__":
+    test()
