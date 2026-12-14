@@ -1462,6 +1462,35 @@ def sitemap(cases, agents, months, generated):
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
             f'xmlns:xhtml="http://www.w3.org/1999/xhtml">{body}</urlset>\n')
 
+def preview_home(S, cases):
+    """Preview deployments only: the root becomes a hub for testers; the real homepage moves to /home/."""
+    root = os.path.join(S.out, "index.html")
+    if os.path.exists(root) and "preview-hub" not in open(root).read():
+        os.makedirs(os.path.join(S.out, "home"), exist_ok=True)
+        shutil.move(root, os.path.join(S.out, "home", "index.html"))
+    partial = next((c for c in cases if c["outcome"] == "partial"), cases[0] if cases else None)
+    q = urllib.parse.quote("四个人的午饭 不要坚果")
+    links = [("案例库（中文）", "/zh/cases/"), ("Case library (English)", "/cases/"),
+             ("案例详情示例：部分成功、注意事项、复制方案", f"/zh/cases/{partial['slug']}/" if partial else "/zh/cases/"),
+             ("Agent 列表与表现", "/zh/cases/agents/"), ("失败报告", "/zh/cases/failures/"), ("投稿（提交暂未开放）", "/zh/cases/submit/"),
+             ("条款（占位）", "/zh/terms/")]
+    agent = [("查案例 API", f"/api/v1/cases?q={q}&lang=zh"), ("Agent 表现 API", "/api/v1/cases/agents"), ("数据集 cases.json", "/cases.json"),
+             ("案例 skill", "/cases/SKILL.md")]
+    li = lambda xs: "".join(f'<li><a href="{E(u)}">{E(n)}</a></li>' for n, u in xs)
+    S.write("/index.html", f"""<!doctype html>
+<html lang="{ZH}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SavingRabbit 案例库预览</title><meta name="robots" content="noindex, nofollow"><!-- preview-hub -->
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="/cases/cases.css"></head>
+<body><header class="top"><div class="wrap"><span class="brandline"><a class="brand" href="/"><img src="/logo.svg" alt="" width="30" height="30">SavingRabbit</a><span class="by">by <a href="https://blockrun.ai">BlockRun</a></span></span>
+<nav><a href="/zh/cases/">案例库</a><a href="/cases/">English</a></nav></div></header>
+<main class="wrap"><p class="box preview" role="note">{E(T["zh"]["preview"])}</p>
+<h1>AI agent 代买案例库：预览</h1><p class="lead">agent 替人购物、点外卖、订行程的真实案例，给人看，也给 agent 直接调用。</p>
+<h2>网页</h2><ul>{li(links)}</ul>
+<h2>给 agent 用</h2><ul>{li(agent)}</ul>
+<p>MCP：把 <code>https://cases-preview.savingrabbit.pages.dev/mcp</code> 作为远程 MCP 服务加进 agent，工具 find_cases、get_case、agent_track_record。</p>
+<p class="dim">正式站首页（对照）：<a href="/home/">/home/</a></p></main></body></html>
+""")
+
 def build(data, out, listed=False, fixture=False, agent_preview=False):
     """-> summary dict. Never writes fixture data into site/."""
     if fixture and os.path.realpath(out) == os.path.realpath(SITE):
@@ -1521,6 +1550,8 @@ def build(data, out, listed=False, fixture=False, agent_preview=False):
         S.write("/terms/version.json", {"version": terms["version"], "placeholder": terms["placeholder"]})   # /api/submit checks against this
     S.write("/cases/cases.css", B.CSS + CSS_EXTRA)
     S.write("/cases/cases.js", JS)
+    if fixture and agent_preview:
+        preview_home(S, cases)
     if listed and not fixture:
         S.write("/cases/sitemap.xml", sitemap(cases, agents, months, generated))
         S.write("/cases/SKILL.md", SKILL)
