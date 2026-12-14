@@ -2226,7 +2226,7 @@ if (fb) {
       b.disabled = !!localStorage.getItem(key);
     }
     const ag = $(".fb-agents", fb);
-    if (c.agentWorked || c.agentDidnt) {
+    if ((c.agentWorked || 0) + (c.agentDidnt || 0) >= 3) {   // one or two reports are not a pattern (same floor as failure counts)
       ag.textContent = fb.dataset.agents.replace("{w}", c.agentWorked || 0).replace("{d}", c.agentDidnt || 0);
       ag.hidden = false;
     }
