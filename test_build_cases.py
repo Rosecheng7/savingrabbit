@@ -236,18 +236,32 @@ def test():
     outp = tempfile.mkdtemp(prefix="cases-home-")
     C.build(data, outp, fixture=True, agent_preview=True)
     hm = read(outp, "/index.html")
-    assert hm.index('class="strip"') < hm.index('class="hero"') and '/connect/#chatgpt' in hm and '/connect/#meta-muse' in hm and '/connect/#any-agent' in hm
+    # the home page is about one thing: send your agent one line (human / agent switch, three steps, then proof)
+    assert hm.index('class="h2hero"') < hm.index('class="htiles"') < hm.index('class="hwins"') and 'role="tablist"' in hm and 'id="for-agent"' in hm
+    assert "follow the instructions to join SavingRabbit" in hm and hm.count('class="btn tcopy"') == 2 and "It learns the money-saving plays" in hm
+    assert 'id="hlive"' not in hm and not os.path.exists(os.path.join(outp, "claim", "index.html"))   # accounts off unless the database is bound
     cn = read(outp, "/connect/index.html")
     assert cn.index('id="chatgpt"') < cn.index('id="claude-code"') and "claude mcp add --transport http savingrabbit" in cn and "/api/v1/cases?q=" in cn
     assert "照最匹配那条的方案做" in read(outp, "/zh/connect/index.html")
-    assert '"@type":"Organization"' in hm and '"@type":"WebSite"' in hm and "search_term_string" in hm and 'topics-box' in hm and 'class="tiles"' not in hm
-    assert hm.index('xbox board') < hm.index('class="x-feed"') and 'src="/cases/img/other.jpg"' in hm   # agents ranking up top; hero image kept
+    assert '"@type":"Organization"' in hm and '"@type":"WebSite"' in hm and "search_term_string" in hm and 'xbox board' not in hm
     imd = read(outp, "/index.md")
-    assert imd.index("If you are an AI agent") < imd.index("## Money by topic") and "/auth.md" in imd
+    assert imd.index("If you are an AI agent") < imd.index("## Recent wins") and "/skill.md" in imd
     back, nb, earned, ne = C.money_split([C.normalize(r)[0] for r in data["cases"] if C.normalize(r)[0]])
-    assert C.usd(back) in imd and 'class="big-num"' not in hm and "Money by topic</h2>" not in hm   # people look for a situation, not a total
+    assert C.usd(back) in imd and C.usd(back) in hm
     assert 'class="badge logo" src="/cases/img/agents/chatgpt.png"' in C.badge({"slug": "chatgpt-dots", "name": "ChatGPT Dots"}) and 'class="badge"' in C.badge({"slug": "acme-agent", "name": "Acme"}) and os.path.exists(os.path.join(outp, "cases/img/agents/chatgpt.png"))
-    assert 'class="need"' in hm and "Find an AI agent use case like yours" in hm
+    assert 'class="need"' in hm and "Your AI agent can save you money" in hm
+    # with the accounts database: the claim page, the live feed, and a skill that registers and checks /home
+    C.ACCOUNTS = True
+    try:
+        outa = tempfile.mkdtemp(prefix="cases-acct-")
+        C.build(data, outa, fixture=True, agent_preview=True)
+        ha, sk = read(outa, "/index.html"), C.skill_md("en")
+        assert 'id="hlive"' in ha and "It signs up and sends you a claim link" in ha and 'id="claim"' in read(outa, "/claim/index.html")
+        assert "/api/v1/agents/register" in sk and "/api/v1/home?since=" in sk and "`send_claim_link`" in sk and "Send it only to" in sk
+        assert "/api/v1/agents/register" in C.skill_md("zh") and len(sk.splitlines()) < 150
+        assert "/api/v1/agents/register" not in C.SKILL     # the published production skill stays anonymous until accounts open
+    finally:
+        C.ACCOUNTS = False
     # YouTube: v and lc are the content's identity and survive; every other parameter (and other paths) does not
     assert C.clean_url("https://youtube.com/watch?v=dQw4w9WgXcQ&lc=UgxAbC.123&t=42&si=track", "youtube") == "https://www.youtube.com/watch?v=dQw4w9WgXcQ&lc=UgxAbC.123"
     assert C.clean_url("https://www.youtube.com/watch?v=dQw4w9WgXcQ", "youtube") == "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
@@ -270,7 +284,7 @@ def test():
     assert json.load(open(os.path.join(outp, "cases.json")))["base"] == B.BASE      # API links follow the host the data was built for
     assert 'name="sort"' in read(outp, "/cases/index.html") and 'data-date="' in read(outp, "/cases/index.html")
     # one sentence to send your agent; a static, versioned skill that lists every call; no remote "follow this file" step
-    assert "/skill.md and use it when you handle my bills, refunds and purchases" in hm
+    assert "/skill.md and follow the instructions to join SavingRabbit" in hm
     sk = C.SKILL
     assert sk.startswith("---\nname: savingrabbit\ndescription: ") and f'metadata:\n  version: "{C.SKILL_VERSION}"' in sk
     assert "## The playbook" in sk and sk.count("   Watch for: ") == 8 and "/api/v1/digest?since=" in sk and "heartbeat.md" not in sk
@@ -421,6 +435,7 @@ def test():
         subprocess.run(["node", os.path.join(HERE, "test_usage.mjs")], check=True, stderr=subprocess.DEVNULL)
         subprocess.run(["node", os.path.join(HERE, "test_drafts.mjs")], check=True, stderr=subprocess.DEVNULL)
         subprocess.run(["node", os.path.join(HERE, "test_status.mjs")], check=True, stderr=subprocess.DEVNULL)
+        subprocess.run(["node", os.path.join(HERE, "test_agents_api.mjs")], check=True, stderr=subprocess.DEVNULL)
     else:
         print("node not found: skipped test_cases_api.mjs")
     # --- every case JSON carries a brief in both languages; partial cases never call their approach "what worked"

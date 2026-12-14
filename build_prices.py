@@ -1808,7 +1808,9 @@ def build(snap, site=None, hf_cache=None, links=None):
     if cases_listed():
         # one sentence for people to send their agent: "Read https://savingrabbit.com/skill.md and follow the instructions"
         # /heartbeat.md (a file agents were told to read and follow) is retired: the daily check is data from /api/v1/digest
-        write("/_redirects", "/skill.md /SKILL.md 200\n/heartbeat.md /skill.md 301\n")
+        claim = os.path.exists(os.path.join(SITE, "claim", "index.html"))     # agent accounts (preview until the terms are live)
+        write("/_redirects", "/skill.md /SKILL.md 200\n/heartbeat.md /skill.md 301\n"
+              + ("/claim/* /claim/ 200\n/zh/claim/* /zh/claim/ 200\n" if claim else ""))
     write("/auth.md", auth_md())
     write(f"/{INDEXNOW_KEY}.txt", INDEXNOW_KEY)
     skill = os.path.join(root, "skills", "savingrabbit-prices", "SKILL.md")
