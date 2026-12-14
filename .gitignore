@@ -25,3 +25,9 @@ site/index.md
 site/zh/index.html
 site/zh/index.md
 site/zh.md
+
+# Connect page: rebuilt with the cases on every deploy (it carries the case data version)
+site/connect.md
+site/connect/
+site/zh/connect.md
+site/zh/connect/
