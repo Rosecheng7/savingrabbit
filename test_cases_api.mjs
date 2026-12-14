@@ -155,7 +155,10 @@ console.log("ok: case matching, filters, errors, pin, REST, MCP gating");
   for (const gone of ["jane@x.io", "555-0132", "0013 8000", "4111", "3344556", "AB12345678", "Pennsylvania", "1266号", "PA20261234"]) assert.ok(!r.text.includes(gone), gone);
   for (const kept of ["$1,200", "$22,604", "1,000,000 yen", "2026-12-14", "$85.30/mo"]) assert.ok(r.text.includes(kept), kept);
   assert.deepEqual(Object.keys(r.removed).sort(), ["address", "card number", "email", "id", "phone", "地址"].sort());
-  const s = casesCall(null, "case_share", { story: "Comcast raised my bill; I called from 415-555-0132 and got $40/mo off." }).body;
-  assert.ok(s.draft.story.includes("[phone]") && s.draft.story.includes("$40/mo") && s.removed.phone === 1 && !s.url.includes("555"));
+  // the user's agent removes personal details; the server only checks, refuses, and never echoes or edits
+  let s = casesCall(null, "case_share", { story: "Comcast raised my bill; I called from 415-555-0132 and got $40/mo off." });
+  assert.equal(s.status, 400); assert.equal(s.body.error.code, "PERSONAL_DETAILS"); assert.ok(!JSON.stringify(s.body).includes("555"));
+  s = casesCall(null, "case_share", { story: "Comcast raised my bill; I called from [phone] and got $40/mo off." }).body;
+  assert.equal(s.draft.story, "Comcast raised my bill; I called from [phone] and got $40/mo off.");
 }
-console.log("ok: share_case redaction");
+console.log("ok: share_case checks for personal details, never edits");

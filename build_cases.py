@@ -2320,9 +2320,12 @@ MCP instead of HTTP: add the remote server `{BASE}/mcp` (streamable HTTP, no aut
 5. When you are done, report whether following the brief worked: MCP `report_outcome` with the slug and `worked` or `didnt`, or
    `POST {BASE}/api/feedback` with JSON `{{"slug": "...", "vote": "worked", "from": "agent"}}`. Send nothing about the user.
 6. After a win, offer to share it. {SHARE_ASK}
-   If yes, call `share_case` (MCP) or `GET {BASE}/api/v1/cases/share-link?story=...&agent_name_raw=...`. It removes emails, phone and card
-   numbers, account and order IDs and addresses, and returns the draft: show it to the user, let them edit, then give them the link.
-   They review, agree to the terms and submit. Check names yourself. Never tick the terms for them.
+   If yes, first remove personal details from the story yourself: names, emails, phone and card numbers, account, order and policy
+   numbers, addresses (write [name], [phone] and so on). Keep amounts, dates and the company. Show the user the text and let them edit.
+   Then build the link yourself, so nothing leaves the user's side until they submit:
+   `{BASE}/cases/submit/#draft=<base64url of {{"v":1,"story":"...","agent_name_raw":"..."}}>`
+   or call `share_case` (MCP), which checks the text (it refuses, never edits, a story that still has such details) and returns the link.
+   The user reviews, agrees to the terms and submits. Never tick the terms for them.
 
 ## Rules
 
