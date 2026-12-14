@@ -154,7 +154,11 @@ T = {
         "source_h": "Source", "sub_on": lambda d: "Written by the person it happened to, on savingrabbit.com" + (f", {d}" if d else "") + ".",
         "by_sub": "Shared by", "anon": "Submitted anonymously.", "submitted": "Submitted", "sub_post": "Submitted to savingrabbit.com by the person who posted it.",
         "more": lambda a: f"More with {a}", "all_cases": "All cases", "similar_h": lambda tp: f"More in {tp}", "show_brief": "Show the brief",
-        "fb_q": "Did this work for you too?", "fb_worked": "Worked for me too", "fb_didnt": "Didn't work for me", "fb_thanks": "Thanks, counted.", "fb_again": "You already voted on this case today.", "fb_agents": "Agents that followed this brief reported: {w} worked, {d} didn't.",
+        "fb_q": "Did you try this?", "fb_worked": "It worked for me too", "fb_thanks": "Thanks, counted.", "fb_again": "You already said so today.",
+        "fb_agents": "{n} agents that followed this brief report it worked.", "fb_people": "{n} people say it worked for them too", "fb_copies": "brief copied {n} times",
+        "fb_saved_q": "What did it save you? (optional)", "fb_saved_send": "Add", "fb_report": "Didn't work, or out of date? Tell us privately",
+        "fb_reasons": {"didnt_work": "I tried it and it didn't work", "outdated": "The company's policy or price changed", "amount_wrong": "The amount looks wrong", "looks_fake": "This looks made up or promotional", "other": "Something else"},
+        "fb_report_note": "This goes to the person who reviews cases, not to a public count.", "fb_report_send": "Send", "fb_private_thanks": "Thanks. Someone will look at this case.",
         "case_title": lambda a, need: f"{a}: {need} | SavingRabbit cases",
         "case_desc": lambda a, money, title: f"{a}" + (f": {money}." if money else ".") + f" {title}. What the agent did, what it cost and what to watch for.",
         "surface": "Surface", "category": "Category", "posted": "Posted", "agent": "Agent", "task_l": "Task", "outcome_l": "Outcome",
@@ -320,7 +324,11 @@ T = {
         "source_h": "来源", "sub_on": lambda d: "由当事人在 savingrabbit.com 投稿" + (f"，{d}" if d else "") + "。",
         "by_sub": "投稿人：", "anon": "匿名投稿。", "submitted": "投稿时间", "sub_post": "由发帖人本人投稿到 savingrabbit.com。",
         "more": lambda a: f"{a} 的更多案例", "all_cases": "全部案例", "similar_h": lambda tp: f"更多「{tp}」案例", "show_brief": "展开方案",
-        "fb_q": "这个方法对你也管用吗？", "fb_worked": "我也成功了", "fb_didnt": "对我没用", "fb_thanks": "谢谢，已记录。", "fb_again": "你今天已经对这个案例投过票了。", "fb_agents": "照这个方案做过的 agent 报告：{w} 次成功，{d} 次没用。",
+        "fb_q": "你试过这个方法吗？", "fb_worked": "我也成功了", "fb_thanks": "谢谢，已记录。", "fb_again": "你今天已经说过了。",
+        "fb_agents": "照这个方案做过的 agent 中，有 {n} 个报告成功。", "fb_people": "{n} 个人说对他们也管用", "fb_copies": "方案被复制了 {n} 次",
+        "fb_saved_q": "帮你省了多少？（选填）", "fb_saved_send": "添加", "fb_report": "没用，或者已经过时？私下告诉我们",
+        "fb_reasons": {"didnt_work": "我试了，没用", "outdated": "公司的政策或价格变了", "amount_wrong": "金额看起来不对", "looks_fake": "像是编的或者广告", "other": "其他"},
+        "fb_report_note": "只会发给审核案例的人，不会公开计数。", "fb_report_send": "发送", "fb_private_thanks": "谢谢，我们会检查这个案例。",
         "case_title": lambda a, need: f"{a}：{need} | SavingRabbit 案例库",
         "case_desc": lambda a, money, title: f"{a}" + (f"：{money}。" if money else "。") + f"{title}。agent 做了什么、花了多少、要注意什么。",
         "surface": "形态", "category": "品类", "posted": "发布时间", "agent": "Agent", "task_l": "任务类型", "outcome_l": "结果",
@@ -1101,11 +1109,16 @@ def render_case(S, c, cases, lang):
         sec.append(f'<section class="watch"><h2>{E(t["worth"])}{inf(t) if c["worthKnowingInferred"] else ""}</h2><p{lattr(wl, lang)}>{E(wk)}</p></section>')
     if details:
         sec.append(f'<section class="pdetails">{dl(details)}</section>')
-    sec.append(f'<section class="fb" data-slug="{E(c["slug"])}" data-thanks="{E(t["fb_thanks"])}" data-again="{E(t["fb_again"])}" data-agents="{E(t["fb_agents"])}" hidden>'
+    sec.append(f'<section class="fb" data-slug="{E(c["slug"])}" data-thanks="{E(t["fb_thanks"])}" data-again="{E(t["fb_again"])}" data-agents="{E(t["fb_agents"])}" '
+               f'data-people="{E(t["fb_people"])}" data-copies="{E(t["fb_copies"])}" data-private="{E(t["fb_private_thanks"])}" hidden>'
                f'<h2>{E(t["fb_q"])}</h2><p class="fb-row">'
-               f'<button type="button" class="fbtn" data-vote="worked" aria-pressed="false">👍 {E(t["fb_worked"])} <span class="n"></span></button>'
-               f'<button type="button" class="fbtn" data-vote="didnt" aria-pressed="false">👎 {E(t["fb_didnt"])} <span class="n"></span></button>'
-               f'<span class="fb-status dim small" role="status"></span></p><p class="fb-agents dim small" hidden></p></section>')
+               f'<button type="button" class="fbtn" data-vote="worked" aria-pressed="false">✓ {E(t["fb_worked"])}</button>'
+               f'<span class="fb-proof dim small"></span><span class="fb-status dim small" role="status"></span></p>'
+               f'<form class="fb-saved" hidden><label>{E(t["fb_saved_q"])} <span class="cur">$</span><input type="number" name="usd" min="1" max="999999" step="1" inputmode="numeric"></label>'
+               f'<button type="submit" class="fbtn">{E(t["fb_saved_send"])}</button></form>'
+               f'<details class="fb-report"><summary>{E(t["fb_report"])}</summary><form><fieldset><legend class="visually-hidden">{E(t["fb_report"])}</legend>'
+               + "".join(f'<label><input type="radio" name="reason" value="{k}"{" checked" if i == 0 else ""}> {E(t["fb_reasons"][k])}</label>' for i, k in enumerate(("didnt_work", "outdated", "amount_wrong", "looks_fake", "other")))
+               + f'</fieldset><p class="dim small">{E(t["fb_report_note"])}</p><button type="submit" class="fbtn">{E(t["fb_report_send"])}</button></form></details></section>')
 
     post = c["post"]
     embed = ""
@@ -2045,6 +2058,9 @@ ol.xlist li a::before{content:counter(r);width:16px;color:var(--dim);font-size:1
 .embed iframe.yt{width:100%;max-width:640px;aspect-ratio:16/9;border:0;border-radius:12px}
 .tag.assist{color:var(--accent);border-color:var(--accent);text-transform:none;letter-spacing:0}.tag.assist.advised{color:var(--bronze);border-color:var(--bronze)}
 .tag.ctx{color:var(--dim);border-color:var(--line-2);text-transform:none;letter-spacing:0}
+.fb-saved{display:flex;align-items:center;gap:8px;margin:8px 0 0;font-size:14px}.fb-saved input{width:110px;min-height:34px;padding:4px 8px;display:inline-block}
+.fb-report{margin:8px 0 0;font-size:13px}.fb-report summary{cursor:pointer;color:var(--dim)}.fb-report fieldset{border:0;padding:4px 0;margin:0;display:flex;flex-direction:column;gap:2px}
+.fb-report label{font-size:14px}.fb-proof{margin-left:4px}
 .fb-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.fbtn{font:inherit;font-size:14px;border:1px solid var(--line-2);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:36px}
 .fbtn:hover:not(:disabled){border-color:var(--accent)}.fbtn[aria-pressed=true]{background:var(--accent);color:var(--paper);border-color:var(--accent)}.fbtn:disabled{cursor:default}.fbtn .n{font-variant-numeric:tabular-nums;color:inherit;opacity:.8}
 .bcard{border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:10px 14px;margin:8px 0 0}.bcard .bhead{font-size:13px;color:var(--dim);margin:0 0 4px}
@@ -2214,45 +2230,52 @@ for (const box of document.querySelectorAll(".embed")) {
   else $("button", box).addEventListener("click", load, { once: true });
 }
 
-// ---- "worked for me too" / "didn't work for me": shown only when /api/feedback answers
+// ---- outcome signals: public "it worked for me too" (+ optional saving), brief copies, private "didn't work" reports
 const fb = $(".fb");
 if (fb) {
-  const slug = fb.dataset.slug, key = "fb:" + slug, status = $(".fb-status", fb);
+  const slug = fb.dataset.slug, key = "fb:" + slug, status = $(".fb-status", fb), proof = $(".fb-proof", fb), btn = $(".fbtn[data-vote=worked]", fb);
+  const send = (body) => fetch("/api/feedback", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ slug, ...body }) })
+    .then(async (r) => { const d = await r.json(); if (!r.ok || !d.ok) throw new Error(d.error && d.error.message); return d; });
   const show = (c) => {
-    for (const b of fb.querySelectorAll(".fbtn")) {
-      const n = c[b.dataset.vote];
-      $(".n", b).textContent = n ? String(n) : "";
-      b.setAttribute("aria-pressed", String(localStorage.getItem(key) === b.dataset.vote));
-      b.disabled = !!localStorage.getItem(key);
-    }
-    const ag = $(".fb-agents", fb);
-    if ((c.agentWorked || 0) + (c.agentDidnt || 0) >= 3) {   // one or two reports are not a pattern (same floor as failure counts)
-      ag.textContent = fb.dataset.agents.replace("{w}", c.agentWorked || 0).replace("{d}", c.agentDidnt || 0);
-      ag.hidden = false;
-    }
+    const bits = [];
+    if (c.worked) bits.push(fb.dataset.people.replace("{n}", c.worked));
+    if (c.copied) bits.push(fb.dataset.copies.replace("{n}", c.copied));
+    if ((c.agentWorked || 0) >= 3) bits.push(fb.dataset.agents.replace("{n}", c.agentWorked));   // one or two reports are not a pattern
+    proof.textContent = bits.join(" · ");
+    const done = localStorage.getItem(key) === "worked";
+    btn.setAttribute("aria-pressed", String(done));
+    btn.disabled = done;
   };
   fetch("/api/feedback?slug=" + encodeURIComponent(slug)).then((r) => (r.ok ? r.json() : null)).then((d) => {
     if (!d || !d.ok) return;
     show(d);
     fb.hidden = false;
   }).catch(() => {});
-  fb.addEventListener("click", async (e) => {
-    const b = e.target.closest(".fbtn");
-    if (!b || b.disabled) return;
-    for (const x of fb.querySelectorAll(".fbtn")) x.disabled = true;
+  btn.addEventListener("click", async () => {
+    btn.disabled = true;
     try {
-      const r = await fetch("/api/feedback", { method: "POST", headers: { "content-type": "application/json" },
-                                               body: JSON.stringify({ slug, vote: b.dataset.vote }) });
-      const d = await r.json();
-      if (!r.ok || !d.ok) throw new Error(d.error && d.error.message);
-      localStorage.setItem(key, b.dataset.vote);
+      const d = await send({ vote: "worked" });
+      localStorage.setItem(key, "worked");
       status.textContent = d.counted ? fb.dataset.thanks : fb.dataset.again;
       show(d);
-    } catch (err) {
-      status.textContent = (err && err.message) || "";
-      for (const x of fb.querySelectorAll(".fbtn")) x.disabled = false;
-    }
+      if (d.counted) $(".fb-saved", fb).hidden = false;
+    } catch (err) { status.textContent = (err && err.message) || ""; btn.disabled = false; }
   });
+  $(".fb-saved", fb).addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const usd = Number(new FormData(e.target).get("usd"));
+    e.target.hidden = true;
+    if (usd > 0) { try { await send({ vote: "worked", saved_usd: usd }); } catch { /* the vote itself already counted */ } }
+  });
+  $(".fb-report form", fb).addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const reason = new FormData(e.target).get("reason");
+    try { await send({ vote: "didnt", reason }); e.target.replaceChildren(Object.assign(document.createElement("p"), { className: "dim small", textContent: fb.dataset.private })); }
+    catch (err) { status.textContent = (err && err.message) || ""; }
+  });
+  // a copied brief is an honest signal of intent: count it (once per case per day per network)
+  const copy = $("#copy-brief");
+  if (copy) copy.addEventListener("click", () => { send({ vote: "copied" }).then(show).catch(() => {}); });
 }
 
 // ---- connect page: on a preview deployment, point snippets and links at this host instead of savingrabbit.com

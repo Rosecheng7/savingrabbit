@@ -21,7 +21,11 @@ function namespace(Cls) {
   };
 }
 const PUBLISHED = new Set(["acme-shopping-1234abcd", "xiaoqi-food-delivery-5e989202"]);
-const assets = { fetch: async (u) => new Response("{}", { status: PUBLISHED.has(new URL(u).pathname.replace(/^\/cases\/|\.json$/g, "")) ? 200 : 404 }) };
+const assets = { fetch: async (u) => {
+  const path = new URL(u).pathname;
+  if (path === "/cases.json") return Response.json({ cases: [...PUBLISHED].map((slug) => ({ slug })) });
+  return new Response("{}", { status: PUBLISHED.has(path.replace(/^\/cases\/|\.json$/g, "")) ? 200 : 404 });
+} };
 const envOpen = () => ({ CASE_FEEDBACK: namespace(CaseFeedback), SUBMIT_LIMITER: namespace(SubmitLimiter), RATE_SALT: "salt", ASSETS: assets });
 const SITE = "https://savingrabbit.com";
 const get = (env, slug) => feedback({ env, request: new Request(`${SITE}/api/feedback?slug=${slug}`) });
@@ -35,20 +39,36 @@ assert.equal(st, 503); assert.equal(b.error.code, "FEEDBACK_CLOSED");
 
 const env = envOpen();
 [st, b] = await json(await get(env, "acme-shopping-1234abcd"));
-assert.deepEqual([st, b.worked, b.didnt, b.agentWorked, b.agentDidnt], [200, 0, 0, 0, 0]);
+assert.deepEqual(b, { schema: "savingrabbit.feedback/v2", ok: true, slug: "acme-shopping-1234abcd", worked: 0, copied: 0, agentWorked: 0 });
 assert.equal((await get(env, "Bad Slug!")).status, 400);
 assert.equal((await get(env, "not-a-published-case")).status, 404);
 
-// a person votes once per case per day; the repeat is answered with the counts and counted: false
-[st, b] = await json(await post(env, { slug: "acme-shopping-1234abcd", vote: "worked" }));
+// a person says "worked" once per case per day (a repeat answers with the counts, counted: false); a copy is a separate act
+[st, b] = await json(await post(env, { slug: "acme-shopping-1234abcd", vote: "worked", saved_usd: 212 }));
 assert.deepEqual([st, b.counted, b.worked, b.from], [200, true, 1, "person"]);
-[st, b] = await json(await post(env, { slug: "acme-shopping-1234abcd", vote: "didnt" }));
-assert.deepEqual([st, b.counted, b.worked, b.didnt], [200, false, 1, 0]);
-[st, b] = await json(await post(env, { slug: "acme-shopping-1234abcd", vote: "didnt" }, { "cf-connecting-ip": "5.6.7.8" }));
-assert.deepEqual([b.counted, b.didnt], [true, 1]);
+[st, b] = await json(await post(env, { slug: "acme-shopping-1234abcd", vote: "worked" }));
+assert.deepEqual([b.counted, b.worked], [false, 1]);
+[st, b] = await json(await post(env, { slug: "acme-shopping-1234abcd", vote: "copied" }));
+assert.deepEqual([b.counted, b.copied, b.worked], [true, 1, 1]);
+
+// "didn't work" is private: never in a public answer, kept with its reason for review
+[st, b] = await json(await post(env, { slug: "acme-shopping-1234abcd", vote: "didnt", reason: "outdated" }, { "cf-connecting-ip": "5.6.7.8" }));
+assert.equal(b.counted, true); assert.ok(!("didnt" in b) && !("agentDidnt" in b), JSON.stringify(b));
+assert.equal((await post(env, { slug: "acme-shopping-1234abcd", vote: "didnt", reason: "hate" }, { "cf-connecting-ip": "5.6.7.9" })).status, 400);
+[st, b] = await json(await get(env, "acme-shopping-1234abcd"));
+assert.ok(!JSON.stringify(b).includes("didnt") && !JSON.stringify(b).includes("reason"));
+
+// the export (token only) has every count: slug and numbers, nothing about anyone
+const exp = (token) => feedback({ env: { ...env, FEEDBACK_EXPORT_TOKEN: "t0ken" }, request: new Request(`${SITE}/api/feedback?export=1`, { headers: token ? { authorization: `Bearer ${token}` } : {} }) });
+assert.equal((await exp()).status, 403); assert.equal((await exp("wrong")).status, 403);
+const all = (await (await exp("t0ken")).json()).cases;
+const row = all.find((x) => x.slug === "acme-shopping-1234abcd");
+assert.deepEqual([row.worked, row.copied, row.didnt, row.reasons.outdated, row.savedReports, row.savedUsdSum], [1, 1, 1, 1, 1, 212]);
+assert.equal(all.length, 2);
 
 // validation, cross-site, content type, unknown cases
 assert.equal((await post(env, { slug: "acme-shopping-1234abcd", vote: "maybe" })).status, 400);
+assert.equal((await post(env, { slug: "acme-shopping-1234abcd", vote: "copied", from: "agent" }, { origin: "" })).status, 400);
 assert.equal((await post(env, { slug: "acme-shopping-1234abcd", vote: "worked", from: "bot" })).status, 400);
 assert.equal((await post(env, { slug: "not-a-published-case", vote: "worked" })).status, 404);
 assert.equal((await post(env, { slug: "acme-shopping-1234abcd", vote: "worked" }, { origin: "https://evil.example" })).status, 403);
@@ -74,8 +94,10 @@ const d = { version: { id: "v" }, cases: { listed: true, fixture: false, cases: 
 const tools = mcpHandle(d, { jsonrpc: "2.0", id: 1, method: "tools/list" }).result.tools.map((t) => t.name);
 assert.ok(tools.includes("report_outcome"), tools);
 const call = (args, ctx = { env, ip: "1.1.1.1" }) => mcpDispatch(d, { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "report_outcome", arguments: args } }, ctx);
-let r = (await call({ slug: "acme-shopping-1234abcd", outcome: "didnt" })).result;
-assert.equal(r.isError, false); assert.equal(r.structuredContent.agentDidnt, 1); assert.match(r.content[0].text, /Counted/);
+let r = (await call({ slug: "acme-shopping-1234abcd", outcome: "worked", saved_usd: 40 })).result;
+assert.equal(r.isError, false); assert.equal(r.structuredContent.agentWorked, 1); assert.match(r.content[0].text, /Counted/);
+r = (await call({ slug: "acme-shopping-1234abcd", outcome: "didnt", reason: "outdated" })).result;
+assert.equal(r.isError, false); assert.ok(!("agentDidnt" in r.structuredContent));
 r = (await call({ slug: "nope-nope-nope", outcome: "worked" })).result;
 assert.equal(r.isError, true); assert.equal(r.structuredContent.error.code, "NOT_FOUND");
 r = (await call({ slug: "acme-shopping-1234abcd", outcome: "worked" }, { env: {}, ip: "1.1.1.1" })).result;
@@ -83,4 +105,4 @@ assert.equal(r.structuredContent.error.code, "FEEDBACK_CLOSED");
 // other tools still go through the synchronous handler
 assert.ok((await mcpDispatch(d, { jsonrpc: "2.0", id: 3, method: "tools/list" }, {})).result.tools.length > 3);
 
-console.log("ok: feedback closed by default, one vote per case per day, cross-site refused, agent reports apart, report_outcome over MCP");
+console.log("ok: feedback public positives only, private reasons, copies, export by token, agent reports apart, report_outcome over MCP");
