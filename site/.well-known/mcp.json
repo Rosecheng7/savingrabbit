@@ -2,9 +2,9 @@
  "protocolVersion": "2025-11-25",
  "serverInfo": {
   "name": "savingrabbit-prices",
-  "version": "1.1.0+7f143ba933014a44"
+  "version": "1.1.0+d20ce13c955be359"
  },
- "description": "Open-weight LLM API prices by provider. Anonymous and read-only.",
+ "description": "Open-weight LLM API prices by provider, and past purchases by personal AI agents to reuse. Anonymous and read-only.",
  "transport": {
   "type": "streamable-http",
   "url": "https://savingrabbit.com/mcp"
@@ -17,7 +17,10 @@
   "get_prices",
   "resolve_model",
   "list_models",
-  "compare_providers"
+  "compare_providers",
+  "find_cases",
+  "get_case",
+  "agent_track_record"
  ],
  "links": {
   "llms": "https://savingrabbit.com/llms.txt",

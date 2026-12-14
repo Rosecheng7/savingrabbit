@@ -42,9 +42,9 @@ SiliconFlow 支持 OpenAI 兼容请求：base URL https://api.siliconflow.com/v1
 
 **Kimi K2.5 的价格多久更新一次？**
 
-本页每天根据 models.dev 和 BlockRun 的实时模型数据重新生成。当前价格抓取于 2026-12-08（数据版本 7f143ba933014a44）。
+本页每天根据 models.dev 和 BlockRun 的实时模型数据重新生成。当前价格抓取于 2026-12-08（数据版本 d20ce13c955be359）。
 
 Agent 调用: `GET https://savingrabbit.com/api/v1/prices?model=kimi-k2.5&preset=chat|coding|long_output`
 ---
-Web page: https://savingrabbit.com/zh/prices/kimi-k2.5/ · This page as JSON: https://savingrabbit.com/prices/kimi-k2.5.json · Data version: 7f143ba933014a44 · Prices as of: 2026-12-08T04:03:20Z
+Web page: https://savingrabbit.com/zh/prices/kimi-k2.5/ · This page as JSON: https://savingrabbit.com/prices/kimi-k2.5.json · Data version: d20ce13c955be359 · Prices as of: 2026-12-08T04:03:20Z
 SavingRabbit is run by BlockRun. Price data: models.dev (MIT) and https://api.blockrun.ai/v1/models.

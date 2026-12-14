@@ -85,5 +85,5 @@
 
 https://savingrabbit.com/prices.json · `GET https://savingrabbit.com/api/v1/cheapest?needs=tools&min_context=128000` · `GET https://savingrabbit.com/api/v1/prices?model=<name>` · https://savingrabbit.com/prices/methodology/
 ---
-Web page: https://savingrabbit.com/zh/prices/ · This page as JSON: https://savingrabbit.com/prices.json · Data version: 7f143ba933014a44 · Prices as of: 2026-12-08T04:03:20Z
+Web page: https://savingrabbit.com/zh/prices/ · This page as JSON: https://savingrabbit.com/prices.json · Data version: d20ce13c955be359 · Prices as of: 2026-12-08T04:03:20Z
 SavingRabbit is run by BlockRun. Price data: models.dev (MIT) and https://api.blockrun.ai/v1/models.

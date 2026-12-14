@@ -21,5 +21,5 @@ Sources: Claude Code, Claude API, Cursor, OpenAI/Codex, GitHub Copilot, your LLM
 Which provider is cheapest for DeepSeek, Kimi, GLM, Qwen, MiniMax, gpt-oss, Gemma, Llama and Nemotron models: https://savingrabbit.com/prices/ · for agents: https://savingrabbit.com/llms.txt
 
 ---
-Web page: https://savingrabbit.com/ · Source: https://github.com/BlockRunAI/savingrabbit · Contact: hello@savingrabbit.com
+Web page: https://savingrabbit.com/cli/ · Source: https://github.com/BlockRunAI/savingrabbit · Contact: hello@savingrabbit.com
 SavingRabbit is run by BlockRun (https://blockrun.ai).

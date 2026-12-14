@@ -18,3 +18,10 @@ site/zh/terms/
 site/zh/terms.md
 data/cases_seed/
 site/llms-full.txt
+
+# Case homepage (launch): carries case summaries, so never in git (takedowns must not live on in history)
+site/index.html
+site/index.md
+site/zh/index.html
+site/zh/index.md
+site/zh.md

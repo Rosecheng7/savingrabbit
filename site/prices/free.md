@@ -51,5 +51,5 @@ As of 2026-12-08, 25 open-weight models have a free ($0) API listing from 10 pro
 
 Agents: `GET https://savingrabbit.com/api/v1/prices?model=<name>&free=true` · JSON: https://savingrabbit.com/prices/free.json
 ---
-Web page: https://savingrabbit.com/prices/free/ · This page as JSON: https://savingrabbit.com/prices/free.json · Data version: 7f143ba933014a44 · Prices as of: 2026-12-08T04:03:20Z
+Web page: https://savingrabbit.com/prices/free/ · This page as JSON: https://savingrabbit.com/prices/free.json · Data version: d20ce13c955be359 · Prices as of: 2026-12-08T04:03:20Z
 SavingRabbit is run by BlockRun. Price data: models.dev (MIT) and https://api.blockrun.ai/v1/models.

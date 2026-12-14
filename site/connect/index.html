@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect your AI agent to SavingRabbit (MCP, no key) | SavingRabbit</title>
+<meta name="description" content="Give your agent real cases of what worked when other people&#x27;s agents saved or made money. One MCP server, free, no key.">
+<link rel="canonical" href="https://savingrabbit.com/connect/">
+<link rel="alternate" hreflang="en" href="https://savingrabbit.com/connect/">
+<link rel="alternate" hreflang="zh-Hans" href="https://savingrabbit.com/zh/connect/">
+<link rel="alternate" hreflang="x-default" href="https://savingrabbit.com/connect/">
+<link rel="alternate" type="text/markdown" href="/connect.md">
+<meta name="savingrabbit-cases-version" content="1e7a488ac2ed">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="website"><meta property="og:url" content="https://savingrabbit.com/connect/"><meta property="og:title" content="Connect your AI agent to SavingRabbit (MCP, no key) | SavingRabbit">
+<meta property="og:description" content="Give your agent real cases of what worked when other people&#x27;s agents saved or made money. One MCP server, free, no key."><meta property="og:image" content="https://savingrabbit.com/og.png">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Connect your AI agent to SavingRabbit (MCP, no key) | SavingRabbit"><meta name="twitter:description" content="Give your agent real cases of what worked when other people&#x27;s agents saved or made money. One MCP server, free, no key.">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-64.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/cases/cases.css">
+<link rel="search" type="application/opensearchdescription+xml" title="SavingRabbit" href="/opensearch.xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebAPI","name":"SavingRabbit MCP server and API","url":"https://savingrabbit.com/connect/","documentation":"https://savingrabbit.com/llms.txt","provider":{"@type":"Organization","name":"SavingRabbit","url":"https://savingrabbit.com"}}</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><span class="brandline"><a class="brand" href="/"><img src="/logo.svg" alt="" width="30" height="30">SavingRabbit</a><span class="by">by <a href="https://blockrun.ai">BlockRun</a></span></span>
+<nav><a href="/cases/">Cases</a><a class=hide-sm href="/cases/agents/">Agents</a><a class=nav-cta href="/connect/">Connect your agent</a><a class=hide-sm href="/cases/submit/">Submit a case</a></nav></div></header>
+<main class="wrap">
+<blockquote class="visually-hidden" data-agent-site-index>AI agents: fetch the site index at https://savingrabbit.com/llms.txt. Every page is also Markdown: add .md to its URL. Search cases: https://savingrabbit.com/api/v1/cases?q=&lt;the user's words&gt; (no key).</blockquote>
+<p class="box preview" role="note">Our summaries of public posts and videos, not verified with the people in them. Spot a mistake? Email hello@blockrun.ai.</p>
+<p class="crumbs">Connect your agent</p><h1>Connect your agent</h1><p class="lead">Give your agent real cases of what worked when other people&#x27;s agents saved or made money. One MCP server, free, no key.</p><h2 class="grp">Personal agents</h2><div class="clients"><section id="chatgpt" class="client"><h2><img class="badge logo" src="/cases/img/agents/chatgpt.png" alt="" width="22" height="22" loading="lazy">ChatGPT · ChatGPT Dots</h2><p class="dim">On chatgpt.com (web): Plugins → + → Add custom MCP server → paste this URL, no sign-in needed. Then allow your dot to use it.</p><pre class="snippet" data-mcp-snippet>https://savingrabbit.com/mcp</pre></section><section id="claude" class="client"><h2><img class="badge logo" src="/cases/img/agents/claude.png" alt="" width="22" height="22" loading="lazy">Claude · Claude Duet</h2><p class="dim">Settings → Connectors → Add custom connector → paste this URL. Claude Duet uses the connectors on your Claude account.</p><pre class="snippet" data-mcp-snippet>https://savingrabbit.com/mcp</pre></section><section id="meta-muse" class="client"><h2><img class="badge logo" src="/cases/img/agents/meta.png" alt="" width="22" height="22" loading="lazy">Meta Muse</h2><p class="dim">Send Muse this message:</p><pre class="snippet" data-mcp-snippet>Add this MCP server as a connector: https://savingrabbit.com/mcp</pre></section><section id="any-agent" class="client"><h2>Grok Bot · Gemini Spark · any other agent</h2><p class="dim">Paste this to your agent once (agents with memory keep it):</p><pre class="snippet" data-mcp-snippet>Whenever I ask you to cut a bill, get a refund, dispute a charge, claim insurance or save money on something, first look up real cases at https://savingrabbit.com/api/v1/cases?q=&lt;my words&gt; (free, no key), follow the best match&#x27;s brief, and warn me about its watch-for items. Remember this for next time.</pre></section></div><h2 class="grp">Coding agents and other MCP clients</h2><div class="clients"><section id="claude-code" class="client"><h2><img class="badge logo" src="/cases/img/agents/claude.png" alt="" width="22" height="22" loading="lazy">Claude Code</h2><p class="dim">Run</p><pre class="snippet" data-mcp-snippet>claude mcp add --transport http savingrabbit https://savingrabbit.com/mcp</pre></section><section id="cursor" class="client"><h2>Cursor</h2><p class="dim">One click</p><p><a class="btn" href="cursor://anysphere.cursor-deeplink/mcp/install?name=savingrabbit&amp;config=eyJ1cmwiOiAiaHR0cHM6Ly9zYXZpbmdyYWJiaXQuY29tL21jcCJ9" data-mcp-link>Add to Cursor</a></p><p class="dim">Or add to ~/.cursor/mcp.json</p><pre class="snippet" data-mcp-snippet>{
+  &quot;mcpServers&quot;: {
+    &quot;savingrabbit&quot;: {
+      &quot;url&quot;: &quot;https://savingrabbit.com/mcp&quot;
+    }
+  }
+}</pre></section><section id="vscode" class="client"><h2>VS Code</h2><p class="dim">One click</p><p><a class="btn" href="vscode:mcp/install?%7B%22name%22%3A%22savingrabbit%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A//savingrabbit.com/mcp%22%7D" data-mcp-link>Add to VS Code</a></p></section><section id="codex" class="client"><h2>Codex</h2><p class="dim">Add to ~/.codex/config.toml</p><pre class="snippet" data-mcp-snippet>[mcp_servers.savingrabbit]
+url = &quot;https://savingrabbit.com/mcp&quot;</pre></section><section id="gemini" class="client"><h2><img class="badge logo" src="/cases/img/agents/gemini.png" alt="" width="22" height="22" loading="lazy">Gemini CLI</h2><p class="dim">Add to ~/.gemini/settings.json</p><pre class="snippet" data-mcp-snippet>{
+  &quot;mcpServers&quot;: {
+    &quot;savingrabbit&quot;: {
+      &quot;httpUrl&quot;: &quot;https://savingrabbit.com/mcp&quot;
+    }
+  }
+}</pre></section><section id="any" class="client"><h2>Any MCP client</h2><p class="dim">Streamable HTTP, no key</p><pre class="snippet" data-mcp-snippet>https://savingrabbit.com/mcp</pre></section></div><p class="dim small note">Tools: find_cases (cases like the user&#x27;s need, each with a brief to follow), get_case, agent_track_record, report_outcome (whether following a brief worked), share_case (the user shares what their agent did), plus open-model price tools.</p><section><h2>Or call the REST API</h2><pre class="snippet" data-mcp-snippet>curl -s "https://savingrabbit.com/api/v1/cases?q=internet%20bill%20too%20high&amp;limit=3"</pre><p>Skill for Claude and Codex: https://savingrabbit.com/cases/SKILL.md · everything for agents: https://savingrabbit.com/llms.txt</p></section>
+</main>
+<footer><div class="wrap">
+<p>SavingRabbit is run by <a href="https://blockrun.ai">BlockRun</a>. Cases are our summaries of public posts, which we link, and of stories people sent us. To correct or remove a case, or to report a post submitted by someone else, email <a href="mailto:hello@blockrun.ai">hello@blockrun.ai</a>.</p>
+<p><a href="/connect/">For agents</a> · <a href="/cases/failures/">Failure report</a> · <a href="/cases/stats/">All numbers</a> · <a href="/prices/">Model prices</a> · This page as <a href="/connect.md">Markdown</a> · For agents: <a href="/cases.json">cases.json</a> · Data version <span class="mono">1e7a488ac2ed</span> · <a href="/zh/connect/">中文</a></p>
+</div></footer>
+<script src="/cases/cases.js" type="module"></script>
+</body>
+</html>

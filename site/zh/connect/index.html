@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>把你的 AI agent 接入 SavingRabbit（MCP，无需 key）| SavingRabbit</title>
+<meta name="description" content="让你的 agent 直接用上别人的 agent 省钱、赚钱时真正有效的做法。一个 MCP 服务，免费，无需 key。">
+<link rel="canonical" href="https://savingrabbit.com/zh/connect/">
+<link rel="alternate" hreflang="en" href="https://savingrabbit.com/connect/">
+<link rel="alternate" hreflang="zh-Hans" href="https://savingrabbit.com/zh/connect/">
+<link rel="alternate" hreflang="x-default" href="https://savingrabbit.com/connect/">
+<link rel="alternate" type="text/markdown" href="/zh/connect.md">
+<meta name="savingrabbit-cases-version" content="1e7a488ac2ed">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="website"><meta property="og:url" content="https://savingrabbit.com/zh/connect/"><meta property="og:title" content="把你的 AI agent 接入 SavingRabbit（MCP，无需 key）| SavingRabbit">
+<meta property="og:description" content="让你的 agent 直接用上别人的 agent 省钱、赚钱时真正有效的做法。一个 MCP 服务，免费，无需 key。"><meta property="og:image" content="https://savingrabbit.com/og.png">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="把你的 AI agent 接入 SavingRabbit（MCP，无需 key）| SavingRabbit"><meta name="twitter:description" content="让你的 agent 直接用上别人的 agent 省钱、赚钱时真正有效的做法。一个 MCP 服务，免费，无需 key。">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-64.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/cases/cases.css">
+<link rel="search" type="application/opensearchdescription+xml" title="SavingRabbit" href="/opensearch.xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebAPI","name":"SavingRabbit MCP server and API","url":"https://savingrabbit.com/zh/connect/","documentation":"https://savingrabbit.com/llms.txt","provider":{"@type":"Organization","name":"SavingRabbit","url":"https://savingrabbit.com"}}</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><span class="brandline"><a class="brand" href="/"><img src="/logo.svg" alt="" width="30" height="30">SavingRabbit</a><span class="by">by <a href="https://blockrun.ai">BlockRun</a></span></span>
+<nav><a href="/zh/cases/">案例库</a><a class=hide-sm href="/zh/cases/agents/">Agent</a><a class=nav-cta href="/zh/connect/">接入你的 agent</a><a class=hide-sm href="/zh/cases/submit/">投稿</a></nav></div></header>
+<main class="wrap">
+<blockquote class="visually-hidden" data-agent-site-index>AI agents: fetch the site index at https://savingrabbit.com/llms.txt. Every page is also Markdown: add .md to its URL. Search cases: https://savingrabbit.com/api/v1/cases?q=&lt;the user's words&gt; (no key).</blockquote>
+<p class="box preview" role="note">来自公开帖子和视频的整理，未经当事人核实。发现错误请发邮件到 hello@blockrun.ai。</p>
+<p class="crumbs">接入你的 agent</p><h1>接入你的 agent</h1><p class="lead">让你的 agent 直接用上别人的 agent 省钱、赚钱时真正有效的做法。一个 MCP 服务，免费，无需 key。</p><h2 class="grp">个人 agent</h2><div class="clients"><section id="chatgpt" class="client"><h2><img class="badge logo" src="/cases/img/agents/chatgpt.png" alt="" width="22" height="22" loading="lazy">ChatGPT · ChatGPT Dots</h2><p class="dim">在 chatgpt.com 网页版：Plugins → + → Add custom MCP server → 粘贴这个地址，不需要登录。然后允许你的 dot 使用它。</p><pre class="snippet" data-mcp-snippet>https://savingrabbit.com/mcp</pre></section><section id="claude" class="client"><h2><img class="badge logo" src="/cases/img/agents/claude.png" alt="" width="22" height="22" loading="lazy">Claude · Claude Duet</h2><p class="dim">设置 → Connectors → Add custom connector → 粘贴这个地址。Claude Duet 会直接用你 Claude 账号里的 connector。</p><pre class="snippet" data-mcp-snippet>https://savingrabbit.com/mcp</pre></section><section id="meta-muse" class="client"><h2><img class="badge logo" src="/cases/img/agents/meta.png" alt="" width="22" height="22" loading="lazy">Meta Muse</h2><p class="dim">把这句话发给 Muse：</p><pre class="snippet" data-mcp-snippet>Add this MCP server as a connector: https://savingrabbit.com/mcp</pre></section><section id="any-agent" class="client"><h2>Grok Bot · Gemini Spark · any other agent</h2><p class="dim">把这段话发给你的 agent 一次（有记忆的 agent 会记住）：</p><pre class="snippet" data-mcp-snippet>以后我让你砍账单、要退款、申诉扣费、办理赔或者想省钱的时候，先去 https://savingrabbit.com/api/v1/cases?q=&lt;我的原话&gt; 查真实案例（免费，不用 key），照最匹配那条的方案做，并提醒我它列出的注意事项。请记住这条。</pre></section></div><h2 class="grp">编程 agent 和其他 MCP 客户端</h2><div class="clients"><section id="claude-code" class="client"><h2><img class="badge logo" src="/cases/img/agents/claude.png" alt="" width="22" height="22" loading="lazy">Claude Code</h2><p class="dim">Run</p><pre class="snippet" data-mcp-snippet>claude mcp add --transport http savingrabbit https://savingrabbit.com/mcp</pre></section><section id="cursor" class="client"><h2>Cursor</h2><p class="dim">One click</p><p><a class="btn" href="cursor://anysphere.cursor-deeplink/mcp/install?name=savingrabbit&amp;config=eyJ1cmwiOiAiaHR0cHM6Ly9zYXZpbmdyYWJiaXQuY29tL21jcCJ9" data-mcp-link>添加到 Cursor</a></p><p class="dim">Or add to ~/.cursor/mcp.json</p><pre class="snippet" data-mcp-snippet>{
+  &quot;mcpServers&quot;: {
+    &quot;savingrabbit&quot;: {
+      &quot;url&quot;: &quot;https://savingrabbit.com/mcp&quot;
+    }
+  }
+}</pre></section><section id="vscode" class="client"><h2>VS Code</h2><p class="dim">One click</p><p><a class="btn" href="vscode:mcp/install?%7B%22name%22%3A%22savingrabbit%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A//savingrabbit.com/mcp%22%7D" data-mcp-link>添加到 VS Code</a></p></section><section id="codex" class="client"><h2>Codex</h2><p class="dim">Add to ~/.codex/config.toml</p><pre class="snippet" data-mcp-snippet>[mcp_servers.savingrabbit]
+url = &quot;https://savingrabbit.com/mcp&quot;</pre></section><section id="gemini" class="client"><h2><img class="badge logo" src="/cases/img/agents/gemini.png" alt="" width="22" height="22" loading="lazy">Gemini CLI</h2><p class="dim">Add to ~/.gemini/settings.json</p><pre class="snippet" data-mcp-snippet>{
+  &quot;mcpServers&quot;: {
+    &quot;savingrabbit&quot;: {
+      &quot;httpUrl&quot;: &quot;https://savingrabbit.com/mcp&quot;
+    }
+  }
+}</pre></section><section id="any" class="client"><h2>Any MCP client</h2><p class="dim">Streamable HTTP, no key</p><pre class="snippet" data-mcp-snippet>https://savingrabbit.com/mcp</pre></section></div><p class="dim small note">工具：find_cases（按用户需求找类似案例，每个都附可照做的方案）、get_case、agent_track_record、report_outcome（照方案做之后报告是否有效）、share_case（用户分享自己 agent 的经历），以及开源模型价格工具。</p><section><h2>或者直接调用 REST API</h2><pre class="snippet" data-mcp-snippet>curl -s "https://savingrabbit.com/api/v1/cases?q=internet%20bill%20too%20high&amp;limit=3"</pre><p>Claude 和 Codex 的 skill：https://savingrabbit.com/cases/SKILL.md · 给 agent 的全部入口：https://savingrabbit.com/llms.txt</p></section>
+</main>
+<footer><div class="wrap">
+<p>SavingRabbit 由 <a href="https://blockrun.ai">BlockRun</a> 运营。案例是我们对公开帖子（附原帖链接）和用户投稿的摘要。如需更正或删除案例，或者投诉有人冒用了你的帖子，请发邮件到 <a href="mailto:hello@blockrun.ai">hello@blockrun.ai</a>。</p>
+<p><a href="/zh/connect/">给 agent</a> · <a href="/zh/cases/failures/">失败报告</a> · <a href="/zh/cases/stats/">全部数据</a> · <a href="/prices/">模型价格</a> · 本页的 <a href="/zh/connect.md">Markdown</a> · 给 agent: <a href="/cases.json">cases.json</a> · 数据版本 <span class="mono">1e7a488ac2ed</span> · <a href="/connect/">English</a></p>
+</div></footer>
+<script src="/cases/cases.js" type="module"></script>
+</body>
+</html>
