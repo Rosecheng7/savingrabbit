@@ -236,7 +236,10 @@ def test():
     outp = tempfile.mkdtemp(prefix="cases-home-")
     C.build(data, outp, fixture=True, agent_preview=True)
     hm = read(outp, "/index.html")
-    assert hm.index('class="strip"') < hm.index('class="hero"') and "claude mcp add --transport http savingrabbit" in hm
+    assert hm.index('class="strip"') < hm.index('class="hero"') and '/connect/#chatgpt' in hm and '/connect/#meta-muse' in hm and '/connect/#any-agent' in hm
+    cn = read(outp, "/connect/index.html")
+    assert cn.index('id="chatgpt"') < cn.index('id="claude-code"') and "claude mcp add --transport http savingrabbit" in cn and "/api/v1/cases?q=" in cn
+    assert "照最匹配那条的方案做" in read(outp, "/zh/connect/index.html")
     assert '"@type":"Organization"' in hm and '"@type":"WebSite"' in hm and "search_term_string" in hm and 'topics-box' in hm and 'class="tiles"' not in hm
     assert hm.index('xbox board') < hm.index('class="x-feed"') and 'src="/cases/img/other.jpg"' in hm   # agents ranking up top; hero image kept
     imd = read(outp, "/index.md")

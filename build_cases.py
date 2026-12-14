@@ -224,7 +224,7 @@ T = {
         "home_search": "Describe your situation, e.g. my internet bill went up", "home_go": "Find cases",
         "home_topics": "Browse by situation", "home_big": "Latest use cases", "home_agents": "Which agents people use", "home_agents_n": lambda n: f"{n} cases", "home_agents_all": lambda n: f"All {n} agents", "home_chart": "Money by topic",
         "home_all": "All cases", "home_stats": "All numbers", "home_cases_n": lambda n: f"{n} cases",
-        "strip": "AI agents: connect once and check real cases before you act", "strip_more": "All clients",
+        "strip": "Connect your agent once, and it checks real cases before it acts:", "strip_more": "How", "strip_any": "Grok Bot, Gemini and others", "strip_code": "Coding agents",
         "st_title": "How much AI agents saved and made people: the numbers | SavingRabbit",
         "st_h1": "What personal AI agents saved and made, in numbers",
         "st_lead": lambda n, back, nb, earned, ne, d: f"{n} published cases. {nb} saved, refunded or recovered a stated {back} in total; {ne} earned {earned}. Recurring savings count once. Data as of {d}.",
@@ -381,7 +381,7 @@ T = {
         "home_search": "说说你的情况，例如：宽带费涨了", "home_go": "找案例",
         "home_topics": "按情况浏览", "home_big": "最新案例", "home_agents": "大家在用哪个 agent", "home_agents_n": lambda n: f"{n} 个案例", "home_agents_all": lambda n: f"全部 {n} 个 agent", "home_chart": "各分类金额",
         "home_all": "全部案例", "home_stats": "全部数据", "home_cases_n": lambda n: f"{n} 个案例",
-        "strip": "AI agent：接入一次，动手前先查真实案例", "strip_more": "全部客户端",
+        "strip": "把你的 agent 接入一次，它动手前就会先查真实案例：", "strip_more": "怎么接", "strip_any": "Grok Bot、Gemini 等", "strip_code": "编程 agent",
         "st_title": "AI agent 帮人省了多少、赚了多少：数据 | SavingRabbit",
         "st_h1": "个人 AI agent 省钱赚钱数据",
         "st_lead": lambda n, back, nb, earned, ne, d: f"共 {n} 个公开案例。其中 {nb} 个合计省下、退回或追回 {back}，{ne} 个赚到 {earned}（按月或按年的省钱只计一次）。数据截至 {d}。",
@@ -1663,10 +1663,26 @@ def opensearch():
             f'<InputEncoding>UTF-8</InputEncoding><Url type="text/html" template="{BASE}/cases/?q={{searchTerms}}"/>'
             f'<Url type="application/json" template="{BASE}/api/v1/cases?q={{searchTerms}}"/></OpenSearchDescription>\n')
 
-CLIENTS = [  # (id, name, how) - how: list of (label, snippet, kind) ; kind: code | link
+AGENT_PROMPT = {
+    "en": (f"Whenever I ask you to cut a bill, get a refund, dispute a charge, claim insurance or save money on something, first look up "
+           f"real cases at {BASE}/api/v1/cases?q=<my words> (free, no key), follow the best match's brief, and warn me about its "
+           f"watch-for items. Remember this for next time."),
+    "zh": (f"以后我让你砍账单、要退款、申诉扣费、办理赔或者想省钱的时候，先去 {BASE}/api/v1/cases?q=<我的原话> 查真实案例"
+           f"（免费，不用 key），照最匹配那条的方案做，并提醒我它列出的注意事项。请记住这条。"),
+}
+
+# Personal agents first: that is who most people use. Steps per vendor as of 2026-12 (custom MCP is web-only in ChatGPT;
+# Claude Duet reuses the Claude account's connectors; Muse accepts an MCP link sent in chat). Agents with no custom
+# connectors yet get the prompt, which works with any agent that can read a web page.
+CLIENTS = [  # (id, name, how) - how: list of (label, snippet, kind) ; kind: code | link ; label: str or {lang: str}
+    ("chatgpt", "ChatGPT · ChatGPT Dots", [({"en": "On chatgpt.com (web): Plugins → + → Add custom MCP server → paste this URL, no sign-in needed. Then allow your dot to use it.",
+                                             "zh": "在 chatgpt.com 网页版：Plugins → + → Add custom MCP server → 粘贴这个地址，不需要登录。然后允许你的 dot 使用它。"}, MCP_URL, "code")]),
+    ("claude", "Claude · Claude Duet", [({"en": "Settings → Connectors → Add custom connector → paste this URL. Claude Duet uses the connectors on your Claude account.",
+                                         "zh": "设置 → Connectors → Add custom connector → 粘贴这个地址。Claude Duet 会直接用你 Claude 账号里的 connector。"}, MCP_URL, "code")]),
+    ("meta-muse", "Meta Muse", [({"en": "Send Muse this message:", "zh": "把这句话发给 Muse："}, f"Add this MCP server as a connector: {MCP_URL}", "code")]),
+    ("any-agent", "Grok Bot · Gemini Spark · any other agent", [({"en": "Paste this to your agent once (agents with memory keep it):",
+                                                                   "zh": "把这段话发给你的 agent 一次（有记忆的 agent 会记住）："}, "PROMPT", "code")]),
     ("claude-code", "Claude Code", [("Run", f"claude mcp add --transport http savingrabbit {MCP_URL}", "code")]),
-    ("claude", "Claude (claude.ai, Desktop, mobile)", [("Settings → Connectors → Add custom connector → URL", MCP_URL, "code")]),
-    ("chatgpt", "ChatGPT", [("Add a custom MCP connector (developer mode) with this URL", MCP_URL, "code")]),
     ("cursor", "Cursor", [("One click", "cursor://anysphere.cursor-deeplink/mcp/install?name=savingrabbit&config="
                            + __import__("base64").b64encode(json.dumps({"url": MCP_URL}).encode()).decode(), "link"),
                           ("Or add to ~/.cursor/mcp.json", json.dumps({"mcpServers": {"savingrabbit": {"url": MCP_URL}}}, indent=2), "code")]),
@@ -1676,14 +1692,21 @@ CLIENTS = [  # (id, name, how) - how: list of (label, snippet, kind) ; kind: cod
     ("any", "Any MCP client", [("Streamable HTTP, no key", MCP_URL, "code")]),
 ]
 
+def lbl(label, lang):
+    return label.get(lang) or label["en"] if isinstance(label, dict) else label
+
+def snippet(snip, lang):
+    return AGENT_PROMPT[lang] if snip == "PROMPT" else snip
+
 def render_connect(S, lang):
     t, p = T[lang], T[lang]["prefix"]
     path = f"{p}/connect/"
     blocks = []
     for cid, name, how in CLIENTS:
-        rows = "".join((f'<p class="dim">{E(label)}</p><p><a class="btn" href="{E(snip)}" data-mcp-link>{E(t["connect_add"](name))}</a></p>' if kind == "link"
-                        else f'<p class="dim">{E(label)}</p><pre class="snippet" data-mcp-snippet>{E(snip)}</pre>') for label, snip, kind in how)
-        blocks.append(f'<section id="{cid}" class="client"><h2>{E(name)}</h2>{rows}</section>')
+        rows = "".join((f'<p class="dim">{E(lbl(label, lang))}</p><p><a class="btn" href="{E(snip)}" data-mcp-link>{E(t["connect_add"](name))}</a></p>' if kind == "link"
+                        else f'<p class="dim">{E(lbl(label, lang))}</p><pre class="snippet" data-mcp-snippet>{E(snippet(snip, lang))}</pre>') for label, snip, kind in how)
+        logo = {"chatgpt": "chatgpt", "claude": "claude", "meta-muse": "meta-muse", "claude-code": "claude-code", "gemini": "gemini"}.get(cid)
+        blocks.append(f'<section id="{cid}" class="client"><h2>{badge({"slug": logo, "name": name}, lang) if logo else ""}{E(name)}</h2>{rows}</section>')
     body = (crumbs(lang, [(t["connect_h1"], None)]) + f'<h1>{E(t["connect_h1"])}</h1><p class="lead">{E(t["connect_lead"])}</p>'
             + f'<div class="box">{md_inline(t["connect_tools"])}</div>' + "".join(blocks)
             + f'<section><h2>{E(t["connect_rest"])}</h2><pre class="snippet" data-mcp-snippet>curl -s "{BASE}/api/v1/cases?q=internet%20bill%20too%20high&amp;limit=3"</pre>'
@@ -1694,7 +1717,7 @@ def render_connect(S, lang):
            alts_for("/connect/"), script=True, json_twin=False)
     md = [f"# {t['connect_h1']}", "", t["connect_lead"], "", t["connect_tools"], ""]
     for cid, name, how in CLIENTS:
-        md += [f"## {name}", ""] + [x for label, snip, kind in how for x in (label + ":", "", f"```\n{snip}\n```" if kind == "code" else f"<{snip}>", "")]
+        md += [f"## {name}", ""] + [x for label, snip, kind in how for x in (lbl(label, lang).rstrip(":") + ":", "", f"```\n{snippet(snip, lang)}\n```" if kind == "code" else f"<{snip}>", "")]
     md += [f"## {t['connect_rest']}", "", f'```\ncurl -s "{BASE}/api/v1/cases?q=internet%20bill%20too%20high&limit=3"\n```', "", t["connect_skill"]]
     S.md(path, lang, "\n".join(md), json_twin=False)
 
@@ -1752,7 +1775,7 @@ ol.cases{display:block;max-width:720px;border:1px solid var(--line);border-radiu
 .topic-head{display:grid;grid-template-columns:1fr 200px;gap:24px;align-items:center}.topic-head img{width:200px;height:200px;border-radius:16px}
 @media (max-width:700px){.topic-head{grid-template-columns:1fr}.topic-head img{width:120px;height:120px}}
 .strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:18px 0 6px;padding:10px 14px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface);font-size:14px}
-.strip-h{font-weight:700;color:var(--ink)}.strip code{font:12px var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:3px 6px;word-break:break-all}
+.strip-h{font-weight:700;color:var(--ink)}.strip a.ag{display:inline-flex;align-items:center;color:var(--ink);font-weight:600}.strip code{font:12px var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:3px 6px;word-break:break-all}
 .xhome{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"hero side" "feed side";gap:0 40px;align-items:start}
 .x-hero{grid-area:hero}.x-feed{grid-area:feed;min-width:0}.x-side{grid-area:side;position:sticky;top:12px;display:flex;flex-direction:column;gap:14px;margin-top:18px}
 .hero{display:grid;grid-template-columns:1fr 200px;gap:24px;align-items:center;margin:8px 0 12px}.hero img{width:200px;height:200px;border-radius:16px}
@@ -2072,11 +2095,11 @@ def render_home(S, cases, agents, lang, total, with_amount, earned, n_earned):
     tmap = {r["topic"]: r for r in ts}
     # newest first: people look for a situation like theirs, not the biggest number
     top = [(c, None) for c in sorted(cases, key=lambda c: (str(c["post"]["postedAt"] or c["approvedAt"] or ""), c["slug"]), reverse=True)[:10]]
-    claude_cmd = f"claude mcp add --transport http savingrabbit {MCP_URL}"
+    who = [("chatgpt", "chatgpt-dots", "ChatGPT · Dots"), ("claude", "claude-duet", "Claude · Duet"), ("meta-muse", "meta-muse", "Meta Muse"),
+           ("any-agent", "grok-bot", t["strip_any"]), ("claude-code", "claude-code", t["strip_code"])]
     strip = (f'<section class="strip" aria-label="{E(t["strip"])}"><span class="strip-h">{E(t["strip"])}</span>'
-             f'<code data-mcp-snippet>{E(claude_cmd)}</code>'
-             f'<a href="{p}/connect/#cursor">Cursor</a><a href="{p}/connect/#vscode">VS Code</a><a href="{p}/connect/#chatgpt">ChatGPT</a>'
-             f'<a href="/llms.txt">llms.txt</a><a href="/auth.md">auth: none</a><a href="{p}/connect/">{E(t["strip_more"])} →</a></section>')
+             + "".join(f'<a class="ag" href="{p}/connect/#{cid}">{badge({"slug": slug, "name": name}, lang)}{E(name)}</a>' for cid, slug, name in who)
+             + f'<a href="{p}/connect/">{E(t["strip_more"])} →</a></section>')
     ranked = sorted((a for a in agents if a["cases"]), key=lambda a: (-len(a["cases"]), agent_name(a, lang)))
     most = len(ranked[0]["cases"]) if ranked else 1
     rows = "".join(f'<li><a href="{p}/cases/agents/{a["slug"]}/">{badge(a, lang)}<span class="nm">{E(agent_name(a, lang))}</span>'
