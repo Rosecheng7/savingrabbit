@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { submit, validate, socialUrl, extractSocialUrl, RATE_MAX } from "./lib/submit_api.mjs";
+import { SubmitLimiter } from "./workers/ratelimit/src/index.js";
 
 const SITE = process.argv[2];
 const VERSION = JSON.parse(fs.readFileSync(path.join(SITE, "terms/version.json"), "utf8")).version;
@@ -12,8 +13,30 @@ const ASSETS = { async fetch(u) {
   return fs.existsSync(p) ? new Response(fs.readFileSync(p), { headers: { "content-type": "application/json" } })
     : new Response("<!doctype html>", { headers: { "content-type": "text/html" } });
 } };
-const kv = () => { const m = new Map(); return { get: async (k) => m.get(k) ?? null, put: async (k, v) => { m.set(k, v); }, m }; };
-const OPEN = { SUBMISSIONS_OPEN: "true", SUBMISSIONS_API_URL: "https://submissions-api.example.run.app/", SUBMISSIONS_API_SECRET: "api-secret", TURNSTILE_SECRET: "ts-secret", RATE_SALT: "salt" };
+// Durable Object namespace stand-in: the real SubmitLimiter class, one instance per name, events handled one at a time
+// (as Cloudflare does per object), storage calls that yield so an unserialized limiter would race.
+const tick = () => new Promise((r) => setTimeout(r, 1));
+function doNamespace() {
+  const objects = new Map();
+  const ns = {
+    names: [],
+    idFromName: (name) => { ns.names.push(name); return name; },
+    get: (id) => {
+      if (!objects.has(id)) {
+        const data = new Map();
+        const storage = { get: async (k) => { await tick(); return data.get(k); }, put: async (k, v) => { await tick(); data.set(k, structuredClone(v)); },
+          setAlarm: async () => {}, deleteAll: async () => data.clear() };
+        objects.set(id, { obj: new SubmitLimiter({ storage }), queue: Promise.resolve() });
+      }
+      const o = objects.get(id);
+      return { fetch: (u) => { const run = o.queue.then(() => o.obj.fetch(new Request(u))); o.queue = run.catch(() => {}); return run; } };
+    },
+  };
+  return ns;
+}
+const OPEN = { SUBMISSIONS_OPEN: "true", SUBMISSIONS_API_URL: "https://submissions-api.example.run.app/", SUBMISSIONS_API_SECRET: "api-secret",
+  TURNSTILE_SECRET: "ts-secret", RATE_SALT: "salt", SUBMIT_LIMITER: doNamespace() };
+const fresh = () => ({ ...OPEN, SUBMIT_LIMITER: doNamespace() });
 const good = { contact_email: "me@example.com", story: "My agent bought the wrong size.", source_url: "", agent_name_raw: "Acme", display_name: "",
   terms_version: VERSION, terms_accepted: true, turnstile: "tok", website: "" };
 
@@ -24,7 +47,7 @@ globalThis.fetch = async (url, init) => {
   if (String(url).includes("turnstile")) return new Response(JSON.stringify({ success: turnstilePass }), { status: 200 });
   return new Response(JSON.stringify(apiBody), { status: apiStatus });
 };
-const post = (body, env = OPEN, headers = {}) => submit({ env: { ASSETS, ...env }, request: new Request("https://savingrabbit.com/api/submit", {
+const post = (body, env = fresh(), headers = {}) => submit({ env: { ASSETS, ...env }, request: new Request("https://savingrabbit.com/api/submit", {
   method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "203.0.113.9", ...headers },
   body: typeof body === "string" ? body : JSON.stringify(body) }) });
 const read = async (r) => ({ status: r.status, body: await r.json() });
@@ -98,11 +121,29 @@ assert.equal(await code(good), "CHALLENGE_FAILED");
 assert.equal(calls.filter((c) => c.url.includes("submissions-api")).length, 0);
 turnstilePass = true; calls.length = 0;
 
-// rate limit: RATE_MAX per hour per IP, IP stored only as a salted hash
-const rate = kv();
-for (let i = 0; i < RATE_MAX; i++) assert.equal((await post(good, { ...OPEN, SUBMIT_RATE: rate })).status, 201);
-assert.equal(await code(good, { ...OPEN, SUBMIT_RATE: rate }), "RATE_LIMITED");
-assert.ok([...rate.m.keys()].every((k) => !k.includes("203.0.113.9") && /^submit:[0-9a-f]{64}:\d+$/.test(k)));
+// rate limit: strict. Ten concurrent submissions from one IP -> exactly RATE_MAX accepted; the key is a salted hash, never the IP
+const limited = fresh();
+const burst = await Promise.all(Array.from({ length: 10 }, () => post(good, limited)));
+assert.equal(burst.filter((r) => r.status === 201).length, RATE_MAX);
+assert.equal(burst.filter((r) => r.status === 429).length, 10 - RATE_MAX);
+assert.ok(limited.SUBMIT_LIMITER.names.every((n) => /^[0-9a-f]{64}$/.test(n) && !n.includes("203.0.113.9")));
+assert.equal((await post(good, limited, { "cf-connecting-ip": "198.51.100.7" })).status, 201);   // another IP has its own window
+// limiter missing -> closed; limiter failing -> try later, nothing stored
+assert.equal(await code(good, { ...OPEN, SUBMIT_LIMITER: undefined }), "SUBMISSIONS_CLOSED");
+assert.equal(await code(good, { ...OPEN, RATE_SALT: "" }), "SUBMISSIONS_CLOSED");
+const before = calls.filter((c) => c.url.includes("submissions-api")).length;
+assert.equal(await code(good, { ...OPEN, SUBMIT_LIMITER: { idFromName: (n) => n, get: () => ({ fetch: async () => { throw new Error("down"); } }) } }), "TRY_LATER");
+assert.equal(calls.filter((c) => c.url.includes("submissions-api")).length, before);
+// the limiter itself: window resets, bad parameters refused
+{
+  const data = new Map();
+  const lim = new SubmitLimiter({ storage: { get: async (k) => data.get(k), put: async (k, v) => data.set(k, v), setAlarm: async () => {}, deleteAll: async () => data.clear() } });
+  const take = async (q) => (await lim.fetch(new Request(`https://limiter/take?${q}`))).json();
+  assert.deepEqual([(await take("limit=2&window=60")).ok, (await take("limit=2&window=60")).ok, (await take("limit=2&window=60")).ok], [true, true, false]);
+  data.set("w", { count: 2, resetAt: Date.now() - 1 });
+  assert.equal((await take("limit=2&window=60")).ok, true);
+  assert.equal((await lim.fetch(new Request("https://limiter/take?limit=0&window=60"))).status, 400);
+}
 calls.length = 0;
 
 // submissions-api errors map to user-facing codes; 401 (our config) never shows its reason; nothing echoes the row

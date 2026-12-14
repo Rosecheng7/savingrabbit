@@ -1,0 +1,12 @@
+name = "savingrabbit-ratelimit"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[[durable_objects.bindings]]
+name = "SUBMIT_LIMITER"
+class_name = "SubmitLimiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["SubmitLimiter"]
