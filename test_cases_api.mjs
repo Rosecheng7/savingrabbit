@@ -110,7 +110,7 @@ assert.ok(!list().includes("find_cases"));
 assert.equal(A.mcpHandle(d, { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "find_cases", arguments: { q: "shoes" } } }).error.code, -32602);
 assert.ok(C.casesListed({ fixture: true, agentPreview: true }) && !C.casesListed({ fixture: false, agentPreview: true }) && !C.casesListed({ listed: true, fixture: true }));
 d.cases = C.indexCases({ ...structuredClone(raw), listed: true, fixture: false });
-assert.deepEqual(list().slice(-4), ["find_cases", "get_case", "share_case", "agent_track_record"]);
+assert.deepEqual(list().slice(-5), ["find_cases", "get_case", "share_case", "report_outcome", "agent_track_record"]);
 const init = A.mcpHandle(d, { jsonrpc: "2.0", id: 3, method: "initialize", params: {} }).result;
 assert.match(init.instructions, /find_cases/);
 r = A.mcpHandle(d, { jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "find_cases", arguments: { q: "jacket for a child", constraints: ["size"] } } }).result;

@@ -1118,6 +1118,7 @@ def llms(models, version, fetched, stats):
 Agents start here: connect the MCP server {BASE}/mcp (no key; install for your client: {BASE}/connect/), or call the REST API directly. Case router: {BASE}/cases/llms.txt · every page at once: {BASE}/llms-full.txt
 """ if on else "")
     case_rows = (f"""| save or make money on X (a bill, refund, claim, cashback, price match, subscription, card, tuition, trip) | GET {BASE}/api/v1/cases?q=<the user's words>&topic=<topic> · MCP find_cases |
+| after following a case's brief | MCP report_outcome (slug, worked or didnt) · POST {BASE}/api/feedback {{"slug", "vote": "worked"\|"didnt", "from": "agent"}} |
 | after finishing a money task for the user | MCP share_case → a link the user reviews and submits |
 """ if on else "")
     head = f"""# {title}
@@ -1268,7 +1269,7 @@ Sitemap: {BASE}/sitemap.xml
 ROUTES = {"version": 1, "include": ["/", "/index.md", "/llms.txt", "/robots.txt", "/sitemap.xml", "/openapi.json", "/SKILL.md", "/AGENTS.md",
                                      "/prices", "/prices.md", "/prices.json", "/prices/*", "/cases", "/cases.md", "/cases.json", "/cases/*",
                                      "/zh/*", "/terms", "/terms/*", "/connect", "/connect.md", "/connect/*", "/cli", "/cli.md", "/cli/*", "/auth.md",
-                                     "/api/v1/*", "/api/submit", "/mcp", "/.well-known/*"],
+                                     "/api/v1/*", "/api/submit", "/api/feedback", "/mcp", "/.well-known/*"],
           "exclude": ["/api/contact"]}
 
 # ------------------------------------------------------- Hugging Face prep ---

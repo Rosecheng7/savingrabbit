@@ -345,6 +345,7 @@ def test():
         shutil.copyfile(os.path.join(HERE, "site", "prices.json"), os.path.join(out, "prices.json"))
         subprocess.run(["node", os.path.join(HERE, "test_cases_api.mjs"), out], check=True)
         subprocess.run(["node", os.path.join(HERE, "test_submit_api.mjs"), out], check=True, stderr=subprocess.DEVNULL)
+        subprocess.run(["node", os.path.join(HERE, "test_feedback_api.mjs")], check=True, stderr=subprocess.DEVNULL)
     else:
         print("node not found: skipped test_cases_api.mjs")
     # --- every case JSON carries a brief in both languages; partial cases never call their approach "what worked"
