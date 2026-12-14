@@ -30,9 +30,9 @@ Listed context windows range from 200,000 to 202,752 tokens across the 3 provide
 
 **How often are GLM-4.7-FlashX prices updated?**
 
-The page is rebuilt daily from models.dev and BlockRun's live model feed. These prices were fetched on 2026-12-08 (data version 7f143ba933014a44).
+The page is rebuilt daily from models.dev and BlockRun's live model feed. These prices were fetched on 2026-12-08 (data version d20ce13c955be359).
 
 Agents: `GET https://savingrabbit.com/api/v1/prices?model=glm-4.7-flashx&preset=chat|coding|long_output`
 ---
-Web page: https://savingrabbit.com/prices/glm-4.7-flashx/ · This page as JSON: https://savingrabbit.com/prices/glm-4.7-flashx.json · Data version: 7f143ba933014a44 · Prices as of: 2026-12-08T04:03:20Z
+Web page: https://savingrabbit.com/prices/glm-4.7-flashx/ · This page as JSON: https://savingrabbit.com/prices/glm-4.7-flashx.json · Data version: d20ce13c955be359 · Prices as of: 2026-12-08T04:03:20Z
 SavingRabbit is run by BlockRun. Price data: models.dev (MIT) and https://api.blockrun.ai/v1/models.

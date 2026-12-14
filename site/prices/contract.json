@@ -1,7 +1,7 @@
 {
  "schema": "savingrabbit.contract/v1",
  "version": {
-  "id": "7f143ba933014a44",
+  "id": "d20ce13c955be359",
   "fetchedAt": "2026-12-08T04:03:20Z"
  },
  "base": "https://savingrabbit.com",
@@ -205,6 +205,142 @@
      "required": false
     }
    ]
+  },
+  {
+   "name": "cases_find",
+   "method": "GET",
+   "path": "/api/v1/cases",
+   "schema": "savingrabbit.cases-find/v1",
+   "summary": "Real cases where a personal AI agent saved or made someone money (medical bills, insurance, tuition, travel, cashback, price match, credit cards, bills and subscriptions, earning) or bought something for them, matched to a user's need: what the agent did, how much it saved or made, what to watch for, a ready-to-follow brief, and the agent's reported track record.",
+   "parameters": [
+    {
+     "name": "q",
+     "required": false,
+     "description": "the user's need in their words, any language"
+    },
+    {
+     "name": "topic",
+     "required": false,
+     "enum": [
+      "earn_money",
+      "medical",
+      "insurance",
+      "tuition",
+      "travel",
+      "cashback",
+      "price_match",
+      "credit_card",
+      "bills_subscriptions",
+      "other"
+     ]
+    },
+    {
+     "name": "task",
+     "required": false,
+     "enum": [
+      "shopping",
+      "food_delivery",
+      "travel",
+      "tickets",
+      "subscription",
+      "other"
+     ]
+    },
+    {
+     "name": "category",
+     "required": false
+    },
+    {
+     "name": "agent",
+     "required": false,
+     "description": "agent slug or name"
+    },
+    {
+     "name": "outcome",
+     "required": false,
+     "enum": [
+      "success",
+      "partial"
+     ]
+    },
+    {
+     "name": "max_price_usd",
+     "required": false,
+     "type": "number",
+     "minimum": 0
+    },
+    {
+     "name": "constraints",
+     "required": false,
+     "description": "comma-separated keys the user cares about: budget,size,deadline,return_window,allergies,dietary,brand,quantity,delivery"
+    },
+    {
+     "name": "lang",
+     "required": false,
+     "enum": [
+      "en",
+      "zh"
+     ],
+     "default": "en"
+    },
+    {
+     "name": "limit",
+     "required": false,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 20,
+     "default": 5
+    },
+    {
+     "name": "version",
+     "required": false,
+     "description": "pin a case data version"
+    }
+   ]
+  },
+  {
+   "name": "case_get",
+   "method": "GET",
+   "path": "/api/v1/case",
+   "schema": "savingrabbit.case/v1",
+   "summary": "One published case by slug, with its brief and the agent's track record.",
+   "parameters": [
+    {
+     "name": "slug",
+     "required": true
+    },
+    {
+     "name": "lang",
+     "required": false,
+     "enum": [
+      "en",
+      "zh"
+     ],
+     "default": "en"
+    },
+    {
+     "name": "version",
+     "required": false
+    }
+   ]
+  },
+  {
+   "name": "cases_agents",
+   "method": "GET",
+   "path": "/api/v1/cases/agents",
+   "schema": "savingrabbit.cases-agents/v1",
+   "summary": "Each agent's reported outcomes (success share from 10 outcomes; posted outcomes, not a measured rate) and most reported failure modes.",
+   "parameters": [
+    {
+     "name": "agent",
+     "required": false,
+     "description": "slug or name; omit for all agents"
+    },
+    {
+     "name": "version",
+     "required": false
+    }
+   ]
   }
  ],
  "presets": {
@@ -261,7 +397,10 @@
    "MODEL_NOT_FOUND": 404,
    "NOT_FOUND": 404,
    "METHOD_NOT_ALLOWED": 405,
-   "VERSION_CHANGED": 409
+   "VERSION_CHANGED": 409,
+   "CASE_NOT_FOUND": 404,
+   "AGENT_NOT_FOUND": 404,
+   "CASES_NOT_AVAILABLE": 503
   }
  },
  "statuses": {
@@ -277,7 +416,10 @@
    "get_prices",
    "resolve_model",
    "list_models",
-   "compare_providers"
+   "compare_providers",
+   "find_cases",
+   "get_case",
+   "agent_track_record"
   ],
   "serverCard": "https://savingrabbit.com/.well-known/mcp.json"
  },
@@ -295,7 +437,12 @@
   "changesAtom": "https://savingrabbit.com/prices/changes.atom",
   "skill": "https://savingrabbit.com/SKILL.md",
   "agents": "https://savingrabbit.com/AGENTS.md",
-  "chinese": "https://savingrabbit.com/zh/prices/"
+  "chinese": "https://savingrabbit.com/zh/prices/",
+  "cases": "https://savingrabbit.com/cases.json",
+  "caseJson": "https://savingrabbit.com/cases/{slug}.json",
+  "caseMarkdown": "https://savingrabbit.com/cases/{slug}.md",
+  "caseFailures": "https://savingrabbit.com/cases/failures.json",
+  "caseSkill": "https://savingrabbit.com/cases/SKILL.md"
  },
  "callRecipe": {
   "shape": {

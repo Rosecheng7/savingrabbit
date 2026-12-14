@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "SavingRabbit open-model price API",
-  "version": "1.1.0+7f143ba933014a44",
+  "version": "1.1.0+d20ce13c955be359",
   "description": "Free, anonymous, read-only. Prices are decimal strings in USD per 1M tokens."
  },
  "servers": [
@@ -120,6 +120,16 @@
         }
        }
       }
+     },
+     "503": {
+      "description": "typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
      }
     }
    }
@@ -198,6 +208,16 @@
       }
      },
      "409": {
+      "description": "typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "503": {
       "description": "typed error",
       "content": {
        "application/json": {
@@ -285,6 +305,16 @@
       }
      },
      "409": {
+      "description": "typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "503": {
       "description": "typed error",
       "content": {
        "application/json": {
@@ -446,6 +476,16 @@
         }
        }
       }
+     },
+     "503": {
+      "description": "typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
      }
     }
    }
@@ -543,6 +583,402 @@
         }
        }
       }
+     },
+     "503": {
+      "description": "typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/cases": {
+   "get": {
+    "operationId": "cases_find",
+    "summary": "Real cases where a personal AI agent saved or made someone money (medical bills, insurance, tuition, travel, cashback, price match, credit cards, bills and subscriptions, earning) or bought something for them, matched to a user's need: what the agent did, how much it saved or made, what to watch for, a ready-to-follow brief, and the agent's reported track record.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "the user's need in their words, any language"
+     },
+     {
+      "name": "topic",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "earn_money",
+        "medical",
+        "insurance",
+        "tuition",
+        "travel",
+        "cashback",
+        "price_match",
+        "credit_card",
+        "bills_subscriptions",
+        "other"
+       ]
+      },
+      "description": ""
+     },
+     {
+      "name": "task",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "shopping",
+        "food_delivery",
+        "travel",
+        "tickets",
+        "subscription",
+        "other"
+       ]
+      },
+      "description": ""
+     },
+     {
+      "name": "category",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": ""
+     },
+     {
+      "name": "agent",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "agent slug or name"
+     },
+     {
+      "name": "outcome",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "success",
+        "partial"
+       ]
+      },
+      "description": ""
+     },
+     {
+      "name": "max_price_usd",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "number",
+       "minimum": 0
+      },
+      "description": ""
+     },
+     {
+      "name": "constraints",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "comma-separated keys the user cares about: budget,size,deadline,return_window,allergies,dietary,brand,quantity,delivery"
+     },
+     {
+      "name": "lang",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "en",
+        "zh"
+       ],
+       "default": "en"
+      },
+      "description": ""
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 5,
+       "minimum": 1,
+       "maximum": 20
+      },
+      "description": ""
+     },
+     {
+      "name": "version",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "pin a case data version"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "savingrabbit.cases-find/v1",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "schema": {
+           "const": "savingrabbit.cases-find/v1"
+          },
+          "version": {
+           "$ref": "#/components/schemas/Version"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/case": {
+   "get": {
+    "operationId": "case_get",
+    "summary": "One published case by slug, with its brief and the agent's track record.",
+    "parameters": [
+     {
+      "name": "slug",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": ""
+     },
+     {
+      "name": "lang",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "en",
+        "zh"
+       ],
+       "default": "en"
+      },
+      "description": ""
+     },
+     {
+      "name": "version",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": ""
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "savingrabbit.case/v1",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "schema": {
+           "const": "savingrabbit.case/v1"
+          },
+          "version": {
+           "$ref": "#/components/schemas/Version"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/cases/agents": {
+   "get": {
+    "operationId": "cases_agents",
+    "summary": "Each agent's reported outcomes (success share from 10 outcomes; posted outcomes, not a measured rate) and most reported failure modes.",
+    "parameters": [
+     {
+      "name": "agent",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "slug or name; omit for all agents"
+     },
+     {
+      "name": "version",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": ""
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "savingrabbit.cases-agents/v1",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "schema": {
+           "const": "savingrabbit.cases-agents/v1"
+          },
+          "version": {
+           "$ref": "#/components/schemas/Version"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
      }
     }
    }
@@ -577,7 +1013,10 @@
          "MODEL_NOT_FOUND",
          "NOT_FOUND",
          "METHOD_NOT_ALLOWED",
-         "VERSION_CHANGED"
+         "VERSION_CHANGED",
+         "CASE_NOT_FOUND",
+         "AGENT_NOT_FOUND",
+         "CASES_NOT_AVAILABLE"
         ]
        },
        "message": {

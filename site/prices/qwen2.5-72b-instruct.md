@@ -38,9 +38,9 @@ Listed context windows range from 32,768 to 33,000 tokens across the 5 providers
 
 **How often are Qwen2.5 72B Instruct prices updated?**
 
-The page is rebuilt daily from models.dev and BlockRun's live model feed. These prices were fetched on 2026-12-08 (data version 7f143ba933014a44).
+The page is rebuilt daily from models.dev and BlockRun's live model feed. These prices were fetched on 2026-12-08 (data version d20ce13c955be359).
 
 Agents: `GET https://savingrabbit.com/api/v1/prices?model=qwen2.5-72b-instruct&preset=chat|coding|long_output`
 ---
-Web page: https://savingrabbit.com/prices/qwen2.5-72b-instruct/ · This page as JSON: https://savingrabbit.com/prices/qwen2.5-72b-instruct.json · Data version: 7f143ba933014a44 · Prices as of: 2026-12-08T04:03:20Z
+Web page: https://savingrabbit.com/prices/qwen2.5-72b-instruct/ · This page as JSON: https://savingrabbit.com/prices/qwen2.5-72b-instruct.json · Data version: d20ce13c955be359 · Prices as of: 2026-12-08T04:03:20Z
 SavingRabbit is run by BlockRun. Price data: models.dev (MIT) and https://api.blockrun.ai/v1/models.

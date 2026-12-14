@@ -1,6 +1,6 @@
 # How the price tables are built
 
-Prices fetched 2026-12-08T04:03:20Z, data version 7f143ba933014a44. 78 models, 28 providers, 636 ranked listings, 383 listings unmatched.
+Prices fetched 2026-12-08T04:03:20Z, data version d20ce13c955be359. 78 models, 28 providers, 636 ranked listings, 383 listings unmatched.
 
 ## Sources
 
@@ -87,5 +87,5 @@ Excluded:
 
 Rebuilt daily. fetchedAt is when this site fetched the source, not when the provider changed its price.
 ---
-Web page: https://savingrabbit.com/prices/methodology/ · This page as JSON: https://savingrabbit.com/prices/methodology.json · Data version: 7f143ba933014a44 · Prices as of: 2026-12-08T04:03:20Z
+Web page: https://savingrabbit.com/prices/methodology/ · This page as JSON: https://savingrabbit.com/prices/methodology.json · Data version: d20ce13c955be359 · Prices as of: 2026-12-08T04:03:20Z
 SavingRabbit is run by BlockRun. Price data: models.dev (MIT) and https://api.blockrun.ai/v1/models.
