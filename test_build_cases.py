@@ -262,6 +262,16 @@ def test():
     n_topics = len({cj["topic"] for cj in json.load(open(os.path.join(out4, "cases.json")))["cases"]})
     assert f"<loc>{B.BASE}/zh/cases/{museum['slug']}/</loc>" in sm and sm.count("<url>") == 2 * (4 + 16 + 5 + 3 + n_topics)
 
+    # --- a listed build refuses to write the case homepage into site/ while git still tracks those files
+    assert "site/index.html" in C.tracked_home()
+    before_site = sorted(os.listdir(C.SITE))
+    try:
+        C.build(data, C.SITE, listed=True, fixture=False)
+        raise AssertionError("listed build wrote into tracked homepage files")
+    except SystemExit as e:
+        assert "launch step first" in str(e) and "git rm --cached" in str(e)
+    assert sorted(os.listdir(C.SITE)) == before_site                      # nothing written
+    # category filters (a category-only search returns only that category)
     # --- fixtures can never land in site/
     try:
         C.build(data, C.SITE, fixture=True)

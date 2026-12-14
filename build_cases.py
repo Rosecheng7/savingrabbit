@@ -77,7 +77,7 @@ SITE_PLATFORM = "savingrabbit"             # a story written on our own form: no
 SOURCES = ("social", "submission")
 EMBED = {"x", "tiktok"}                    # official embeds, loaded on click; xhs and reddit get a link
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
-RESERVED = {"agents", "failures", "submit"}
+RESERVED = {"agents", "failures", "submit", "stats", "topics", "versus", "img", "skill", "llms", "sitemap", "cases"}   # generated paths under /cases/
 NARRATIVE = ("user_need", "agent_questions", "process_summary")
 CONSTRAINT_ORDER = ["budget", "size", "color", "deadline", "return_window", "allergies", "dietary", "brand", "quantity", "delivery_speed", "delivery", "other"]
 CONSTRAINT_KEYS = {"budget", "size", "color", "quantity", "deadline", "return_window", "brand", "dietary", "allergies", "delivery_speed"}   # pipeline's whitelist
@@ -2002,6 +2002,33 @@ def sitemap(cases, agents, months, generated):
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
             f'xmlns:xhtml="http://www.w3.org/1999/xhtml">{body}</urlset>\n')
 
+HOME_FILES = ["index.html", "index.md", "zh/index.html", "zh/index.md", "cli/index.html", "cli.md"]
+
+def tracked_home():
+    """Generated-home paths that git still tracks in site/. They must be untracked before a listed build writes case content there."""
+    try:
+        r = subprocess.run(["git", "ls-files", "--"] + [f"site/{f}" for f in HOME_FILES], cwd=HERE, capture_output=True, text=True)
+        return [x for x in r.stdout.split() if x]
+    except OSError:
+        return []
+
+def restore_cli_home(out):
+    """Unlisted build after launch: the homepage goes back to the coding-spend landing; no case content stays on /."""
+    src = os.path.join(HERE, "pages", "cli", "index.html")
+    if not os.path.exists(src):
+        return
+    html_ = open(src).read().replace("https://savingrabbit.com/cli/", "https://savingrabbit.com/").replace('      <a href="/">AI agent savings</a>\n', "")
+    with open(os.path.join(out, "index.html"), "w") as f:
+        f.write(html_)
+    md_src = os.path.join(HERE, "pages", "cli", "index.md")
+    if os.path.exists(md_src):
+        with open(os.path.join(out, "index.md"), "w") as f:
+            f.write(open(md_src).read().replace("https://savingrabbit.com/cli/", "https://savingrabbit.com/"))
+    for rel in ("zh/index.html", "zh/index.md", "cli.md"):
+        if os.path.exists(os.path.join(out, rel)):
+            os.remove(os.path.join(out, rel))
+    shutil.rmtree(os.path.join(out, "cli"), ignore_errors=True)
+
 def copy_cli(out):
     """The coding-spend landing lives at /cli/ once the case home takes over /; its source is pages/cli/."""
     src = os.path.join(HERE, "pages", "cli")
@@ -2069,6 +2096,11 @@ def build(data, out, listed=False, fixture=False, agent_preview=False):
     """-> summary dict. Never writes fixture data into site/."""
     if fixture and os.path.realpath(out) == os.path.realpath(SITE):
         sys.exit("refusing to write fixture cases into site/: use --out preview (the default)")
+    into_site = os.path.realpath(out) == os.path.realpath(SITE)
+    if listed and into_site and tracked_home():
+        # The case homepage carries case summaries; the repo is public and takedowns must not survive in its history.
+        t_ = " ".join(tracked_home())
+        sys.exit(f"launch step first: git rm --cached {t_} && add them (and site/llms-full.txt) to .gitignore; then rerun with --listed")
     cases, rejected = [], Counter()
     for row in data.get("cases") or []:
         c, why = normalize(row)
@@ -2137,6 +2169,8 @@ def build(data, out, listed=False, fixture=False, agent_preview=False):
     S.write("/opensearch.xml", opensearch())
     S.write("/cases/cases.css", B.CSS + CSS_EXTRA)
     S.write("/cases/cases.js", JS)
+    if into_site and not listed and not tracked_home() and os.path.exists(os.path.join(out, "zh", "index.html")):
+        restore_cli_home(out)                             # de-listed after launch: no stale case content on the homepage
     if (fixture and agent_preview) or listed:
         for lang in T:                                    # the case library becomes the homepage; the coding-spend landing moves to /cli/
             render_home(S, cases, agents, lang, *stats_total)

@@ -72,6 +72,11 @@ assert.match(call("cases_find", { q: "headphone price drop" }).body.results[0].b
 }
 assert.match(call("cases_find", { q: "headphone price drop" }).body.results[0].similar, /\/api\/v1\/cases\?topic=price_match/);
 
+// category is a filter: a category-only search returns only matching cases
+r = call("cases_find", { category: "headphones" });
+assert.ok(r.body.results.length >= 1 && r.body.results.every((x) => (x.case.category || "").toLowerCase().includes("headphones")), JSON.stringify(r.body.excluded));
+assert.ok(r.body.excluded.category > 0);
+
 // errors: typed, with the parameter and allowed values
 assert.equal(call("cases_find", {}).body.error.parameter, "q");
 assert.deepEqual(call("cases_find", { task: "groceries" }).body.error.allowed, ["shopping", "food_delivery", "travel", "tickets", "subscription", "other"]);

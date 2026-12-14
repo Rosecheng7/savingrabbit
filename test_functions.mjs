@@ -202,8 +202,9 @@ assert.match(await res.text(), /^# DeepSeek V4\.1 Flash API 价格/);
 res = await A.middleware(ctx("/prices/deepseek-v4.1-flash/"));
 for (const rel of ['rel="describedby"', 'rel="service-desc"', 'rel="service-doc"', 'rel="api-catalog"']) assert.ok(res.headers.get("link").includes(rel), rel);
 // a browser opening /mcp is sent to the install page; MCP clients are not
+// no case library deployed in this fixture site: keep the help text, never send people to a missing /connect/
 res = await A.mcp({ request: new Request("https://savingrabbit.com/mcp", { headers: { accept: "text/html,application/xhtml+xml" } }), env });
-assert.equal(res.status, 302); assert.equal(res.headers.get("location"), "/connect/");
+assert.equal(res.status, 405); assert.ok(!(await res.text()).includes("/connect/"));
 res = await A.mcp({ request: new Request("https://savingrabbit.com/mcp", { headers: { accept: "text/event-stream" } }), env });
 assert.equal(res.status, 405);
 // Chinese page + JSON -> the shared English-path JSON twin, and a Range header never yields truncated "200" JSON
