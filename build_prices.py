@@ -1215,7 +1215,7 @@ Sitemap: {BASE}/sitemap.xml
 # Paths that run Pages Functions (negotiation, version header, API, MCP); images and the rest stay static.
 ROUTES = {"version": 1, "include": ["/", "/index.md", "/llms.txt", "/robots.txt", "/sitemap.xml", "/openapi.json", "/SKILL.md", "/AGENTS.md",
                                      "/prices", "/prices.md", "/prices.json", "/prices/*", "/cases", "/cases.md", "/cases.json", "/cases/*",
-                                     "/zh/*", "/api/v1/*", "/mcp", "/.well-known/*"],
+                                     "/zh/*", "/terms", "/terms/*", "/api/v1/*", "/api/submit", "/mcp", "/.well-known/*"],
           "exclude": ["/api/contact"]}
 
 # ------------------------------------------------------- Hugging Face prep ---

@@ -68,12 +68,18 @@ K_MIN = 3                                  # the view drops cells under this; we
 MIN_SHARE_N = 10                           # a reported success share is shown only from this many reported outcomes
 PLATFORMS = {"x": ("X", ("x.com", "twitter.com")), "tiktok": ("TikTok", ("tiktok.com",)),
              "xhs": ("小红书 Xiaohongshu", ("xiaohongshu.com", "xhslink.com")), "reddit": ("Reddit", ("reddit.com",))}
+SITE_PLATFORM = "savingrabbit"             # a story written on our own form: no original post, post_url is null
+SOURCES = ("social", "submission")
 EMBED = {"x", "tiktok"}                    # official embeds, loaded on click; xhs and reddit get a link
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 RESERVED = {"agents", "failures", "submit"}
 NARRATIVE = ("user_need", "agent_questions", "process_summary")
 CONSTRAINT_ORDER = ["budget", "size", "deadline", "return_window", "allergies", "dietary", "brand", "quantity", "delivery", "other"]
-CONTACT = "https://savingrabbit.com/api/contact"   # savingrabbit-contact Worker: KV copy + email
+DEL = "hello@blockrun.ai"                   # deletion requests and impersonation reports (pipeline sets withdrawn_at / rejected)
+SUBMIT = "/api/submit"                     # Pages Function -> Supabase public.submissions (lib/submit_api.mjs)
+TERMS_DIR = os.path.join(HERE, "terms")     # counsel's text: VERSION, en.md, zh.md, optional summary.en.md / summary.zh.md
+SITEKEY_ENV = "SAVINGRABBIT_TURNSTILE_SITEKEY"
+TEST_SITEKEY = "1x00000000000000000000AA"   # Cloudflare's always-pass test key: preview builds only
 
 # ------------------------------------------------------------------ strings ---
 
@@ -97,8 +103,8 @@ T = {
         "idx_title": "Personal AI agent purchase cases: what agents bought and how it went | SavingRabbit",
         "idx_h1": "What personal AI agents bought, and how it went",
         "idx_desc": lambda n: f"{n} real cases of AI agents shopping, ordering food and booking travel for people: the request, the constraints, what the agent did, what it paid.",
-        "idx_lead": lambda n, a: f"{n} cases from public posts, across {a} agents. Each one is a summary we wrote: what the person asked for, the limits they set, what the agent did, what it bought and for how much, and whether it worked.",
-        "idx_box": ('We do not copy posts. Each case links to the original. Fields marked <span class="tag inf">inferred</span> are our reading of the post, not '
+        "idx_lead": lambda n, a: f"{n} cases from public posts and from people who sent us their story, across {a} agents. Each one is a summary we wrote: what the person asked for, the limits they set, what the agent did, what it bought and for how much, and whether it worked.",
+        "idx_box": ('We do not copy posts: a case from a public post links to the original. Fields marked <span class="tag inf">inferred</span> are our reading of the post, not '
                     'something it states; prices, merchants and constraints appear only when the post shows them. Cases where the agent failed are not listed one by one; '
                     'they are counted in the <a href="{p}/cases/failures/">failure report</a>.'),
         "filters": "Filter cases", "f_agent": "Agent", "f_task": "Task", "f_cat": "Category", "f_band": "Budget",
@@ -112,6 +118,8 @@ T = {
         "post_on": lambda p, d: f"Posted on {p}" + (f", {d}" if d else ""),
         "load": lambda p: f"Show the post from {p}", "load_note": lambda p: f"Loads {p}'s embed, which may set {p} cookies. Nothing from {p} loads until you click.",
         "open": lambda p: f"Open on {p}", "by": "Shared with permission by", "no_author": "Author not named: we show authors only with their permission.",
+        "source_h": "Source", "sub_on": lambda d: "Written by the person it happened to, on savingrabbit.com" + (f", {d}" if d else "") + ".",
+        "by_sub": "Shared by", "anon": "Submitted anonymously.", "submitted": "Submitted", "sub_post": "Submitted to savingrabbit.com by the person who posted it.",
         "more": lambda a: f"More cases with {a}", "all_cases": "All cases",
         "case_title": lambda a, need: f"{a}: {need} | SavingRabbit cases",
         "case_desc": lambda a, t, o: f"{a}, {t.lower()}, {o.lower()}: the request, the constraints, what the agent did and what it paid, from a public post.",
@@ -152,23 +160,32 @@ T = {
         "sb_desc": "Had an AI agent buy, order or book something for you? Send the post or the conversation; we write it up as a case.",
         "sb_lead": ("Had an AI agent buy, order or book something for you, and it went well or badly? Send us the post, or tell us what happened. "
                     "A person reads every submission; if it becomes a case, we write a summary and link to your post, and we name you only if you say we can."),
-        "sb_name": "Your name or handle", "sb_email": "Email", "sb_email_hint": "Only to ask you questions about this case. We don't add it to any list.",
-        "sb_url": "Link to the post (optional)", "sb_url_hint": "X, TikTok, 小红书 or Reddit.",
-        "sb_agent": "Which agent (optional)", "sb_story": "What happened", "sb_story_hint": "What you asked for, what the agent did, what it bought and for how much. Leave out card numbers, addresses and order IDs.",
-        "sb_author": "I wrote this post, or this happened to me", "sb_credit": "You may name me on the case",
-        "sb_send": "Send case", "sb_sending": "Sending…", "sb_ok": "Thanks. We'll email you if we write it up.",
+        "sb_email": "Email", "sb_email_hint": "Only to contact you about this submission. Never published, never licensed.",
+        "sb_url": "Link to your own post (optional)",
+        "sb_url_hint": "If you posted about it on X, TikTok, 小红书 or Reddit. Only submit posts you wrote yourself.",
+        "sb_agent": "Which agent (optional)", "sb_story": "What happened",
+        "sb_story_hint": "What you asked for, what the agent asked, what it did, what it bought and for how much, and how it went. Paste the conversation if you have it. Leave out card numbers, addresses, phone numbers and order IDs.",
+        "sb_display": "Name to show (optional)", "sb_display_hint": "Leave blank to stay anonymous.",
+        "sb_terms": "I have read and agree to the", "sb_terms_link": "savingrabbit.com Terms", "sb_e_terms": "Agree to the terms to submit.",
+        "sb_short": "In short",
+        "sb_send": "Submit", "sb_sending": "Sending…", "sb_ok": "Thanks. A person reads every submission; if it becomes a case, we'll email you.",
+        "sb_delete": f"To delete your submission, or to report someone submitting your post as theirs, email {DEL}.",
         "sb_err": "Couldn't send. You can also email hello@savingrabbit.com.", "sb_req": "Fields marked * are required.",
-        "sb_e_name": "Add your name or handle.", "sb_e_email": "Add an email we can reply to.", "sb_e_story": "Tell us what happened, or add a link.",
+        "sb_e_email": "Add an email we can reach you at.", "sb_e_story": "Tell us what happened, or add a link to your post.",
         "sb_full": ("Full conversations are the most useful thing you can send: they let other people's agents reuse what worked. "
                     "For now, paste the relevant part into the box; a file upload is coming."),
+        "sb_closed": "Submissions open once our terms are published. Until then, email your story to hello@savingrabbit.com.",
+        "terms_title": "Terms | SavingRabbit", "terms_desc": "The terms you agree to when you submit a case to savingrabbit.com.",
+        "terms_version": lambda v: f"Version {v}", "terms_nav": "Terms",
+        "terms_placeholder": "Placeholder for preview builds. Counsel is drafting the real terms; they replace this text before submissions open.",
         "error": "Error",
         "reuse": "Reuse this case", "reuse_lead": "A brief you can paste into your own agent: the goal, the limits to set, what to ask, what worked and what to watch for.",
         "copy": "Copy brief", "copied": "Copied", "selected": "Selected: press Ctrl+C or ⌘C",
         "b_head": lambda a, o, url: f"Reference case from savingrabbit.com: a past purchase by {a} ({o.lower()}). Use it as a pattern; check current prices and stock before buying. {url}",
         "b_goal": "Goal", "b_cons": "Limits to confirm with the user", "b_ask": "Questions the agent asked", "b_how": "Approach that worked", "b_did": "What the agent did", "colon": ": ", "semi": "; ", "comma": " ",
         "b_got": "What it bought", "b_watch": "Watch for", "b_from": lambda m: f"from {m}", "b_for": lambda p: f"for {p}",
-        "foot": ("SavingRabbit is run by <a href=\"https://blockrun.ai\">BlockRun</a>. Cases are our summaries of public posts; each links to the original. "
-                 "To correct or remove a case, email <a href=\"mailto:hello@savingrabbit.com\">hello@savingrabbit.com</a>."),
+        "foot": ("SavingRabbit is run by <a href=\"https://blockrun.ai\">BlockRun</a>. Cases are our summaries of public posts, which we link, and of stories people sent us. "
+                 "To correct or remove a case, or to report a post submitted by someone else, email <a href=\"mailto:hello@blockrun.ai\">hello@blockrun.ai</a>."),
         "foot_twins": "This page as", "for_agents": "For agents", "zh_link": "中文", "en_link": "English",
         "data_version": "Data version", "preview": "Preview build from invented sample data. Not real posts, people or agents.",
     },
@@ -189,8 +206,8 @@ T = {
         "idx_title": "AI Agent 代买真实案例库：agent 买了什么、结果如何 | SavingRabbit",
         "idx_h1": "AI agent 帮人买东西：真实案例",
         "idx_desc": lambda n: f"{n} 个 AI agent 帮人购物、点外卖、订行程的真实案例：需求、约束、agent 做了什么、花了多少钱。",
-        "idx_lead": lambda n, a: f"共 {n} 个案例，来自公开帖子，涉及 {a} 个 agent。每个案例都是我们写的摘要：用户要什么、设了哪些限制、agent 做了什么、买了什么、花了多少、结果如何。",
-        "idx_box": ('我们不转载原帖，每个案例都附原帖链接。标了 <span class="tag inf">推断</span> 的内容是我们对帖子的理解，原帖没有明说；'
+        "idx_lead": lambda n, a: f"共 {n} 个案例，来自公开帖子和用户投稿，涉及 {a} 个 agent。每个案例都是我们写的摘要：用户要什么、设了哪些限制、agent 做了什么、买了什么、花了多少、结果如何。",
+        "idx_box": ('我们不转载原帖，来自公开帖子的案例都附原帖链接。标了 <span class="tag inf">推断</span> 的内容是我们对帖子的理解，原帖没有明说；'
                     '价格、商家和约束只有在原帖里明确出现时才展示。agent 失败的案例不逐条列出，只计入<a href="{p}/cases/failures/">失败报告</a>。'),
         "filters": "筛选案例", "f_agent": "Agent", "f_task": "任务类型", "f_cat": "品类", "f_band": "预算",
         "f_outcome": "结果", "f_cons": "用户设了哪些约束", "f_q": "搜索", "f_q_hint": "需求、商品或商家里的词",
@@ -203,6 +220,8 @@ T = {
         "post_on": lambda p, d: f"发布于 {p}" + (f"，{d}" if d else ""),
         "load": lambda p: f"显示 {p} 原帖", "load_note": lambda p: f"会加载 {p} 的嵌入代码，{p} 可能会设置 cookie。点击之前不会加载任何 {p} 的内容。",
         "open": lambda p: f"在 {p} 打开", "by": "经作者授权展示：", "no_author": "未署名：只有作者授权后我们才展示作者。",
+        "source_h": "来源", "sub_on": lambda d: "由当事人在 savingrabbit.com 投稿" + (f"，{d}" if d else "") + "。",
+        "by_sub": "投稿人：", "anon": "匿名投稿。", "submitted": "投稿时间", "sub_post": "由发帖人本人投稿到 savingrabbit.com。",
         "more": lambda a: f"{a} 的更多案例", "all_cases": "全部案例",
         "case_title": lambda a, need: f"{a}：{need} | SavingRabbit 案例库",
         "case_desc": lambda a, t, o: f"{a}，{t}，{o}：需求、约束、agent 做了什么、花了多少钱，整理自公开帖子。",
@@ -242,22 +261,31 @@ T = {
         "sb_desc": "让 AI agent 帮你买过、订过东西吗？把帖子或对话发给我们，我们整理成案例。",
         "sb_lead": ("让 AI agent 帮你买过、点过或订过东西吗？不管顺利还是翻车，都可以把帖子发给我们，或者直接讲讲经过。"
                     "每条投稿都有人看；整理成案例时，我们会写摘要并附上你的帖子链接，只有你同意才会署名。"),
-        "sb_name": "名字或账号", "sb_email": "邮箱", "sb_email_hint": "只用来问你这个案例的细节，不会加进任何邮件列表。",
-        "sb_url": "帖子链接（选填）", "sb_url_hint": "X、TikTok、小红书或 Reddit。",
-        "sb_agent": "哪个 agent（选填）", "sb_story": "经过", "sb_story_hint": "你让 agent 做什么、它怎么做的、买了什么、花了多少。请不要填卡号、地址和订单号。",
-        "sb_author": "这是我发的帖子，或者是我自己的经历", "sb_credit": "可以在案例上署我的名字",
-        "sb_send": "提交", "sb_sending": "提交中…", "sb_ok": "谢谢！如果整理成案例，我们会发邮件告诉你。",
+        "sb_email": "邮箱", "sb_email_hint": "只用来就这次投稿联系你。不会公开，也不会授权给任何人。",
+        "sb_url": "你自己发的帖子链接（选填）",
+        "sb_url_hint": "如果你在 X、TikTok、小红书或 Reddit 发过。只能提交你自己发的帖子。",
+        "sb_agent": "哪个 agent（选填）", "sb_story": "经过",
+        "sb_story_hint": "你让 agent 做什么、它问了什么、怎么做的、买了什么、花了多少、结果如何。有对话记录可以直接粘贴。请不要填卡号、地址、手机号和订单号。",
+        "sb_display": "署名（选填）", "sb_display_hint": "留空即匿名。",
+        "sb_terms": "我已阅读并同意", "sb_terms_link": "《savingrabbit.com 条款》", "sb_e_terms": "同意条款后才能提交。",
+        "sb_short": "简要说明",
+        "sb_send": "提交", "sb_sending": "提交中…", "sb_ok": "谢谢！每条投稿都有人看；整理成案例后我们会发邮件告诉你。",
+        "sb_delete": f"申请删除自己的投稿，或者投诉有人冒用了你的帖子，请发邮件到 {DEL}。",
         "sb_err": "提交失败。也可以发邮件到 hello@savingrabbit.com。", "sb_req": "标 * 的为必填项。",
-        "sb_e_name": "请填写名字或账号。", "sb_e_email": "请填写可以联系到你的邮箱。", "sb_e_story": "请讲讲经过，或者填写帖子链接。",
+        "sb_e_email": "请填写可以联系到你的邮箱。", "sb_e_story": "请讲讲经过，或者填写你的帖子链接。",
         "sb_full": "完整的 agent 对话最有价值：别人的 agent 可以直接复用成功的做法。目前请把相关部分粘贴到文本框里，文件上传功能稍后上线。",
+        "sb_closed": "条款正式发布后开放投稿。在那之前，可以把你的经历发邮件到 hello@savingrabbit.com。",
+        "terms_title": "条款 | SavingRabbit", "terms_desc": "向 savingrabbit.com 投稿时你同意的条款。",
+        "terms_version": lambda v: f"版本 {v}", "terms_nav": "条款",
+        "terms_placeholder": "预览版本的占位文本。正式条款由律师起草，开放投稿前会替换这里的内容。",
         "error": "错误",
         "reuse": "复用这个案例", "reuse_lead": "可以直接粘贴给你自己的 agent：目标、要设的限制、要问的问题、有效的做法和需要注意的坑。",
         "copy": "复制方案", "copied": "已复制", "selected": "已选中：按 Ctrl+C 或 ⌘C 复制",
         "b_head": lambda a, o, url: f"参考案例（来自 savingrabbit.com）：{a} 过去的一次代买（{o}）。请当作参考做法使用，下单前确认当前价格和库存。{url}",
         "b_goal": "目标", "b_cons": "需要和用户确认的限制", "b_ask": "agent 问过的问题", "b_how": "有效的做法", "b_did": "agent 的做法", "colon": "：", "semi": "；", "comma": "，",
         "b_got": "最后买了", "b_watch": "注意", "b_from": lambda m: f"商家：{m}", "b_for": lambda p: f"价格：{p}",
-        "foot": ("SavingRabbit 由 <a href=\"https://blockrun.ai\">BlockRun</a> 运营。案例是我们对公开帖子的摘要，每个都附原帖链接。"
-                 "如需更正或删除案例，请发邮件到 <a href=\"mailto:hello@savingrabbit.com\">hello@savingrabbit.com</a>。"),
+        "foot": ("SavingRabbit 由 <a href=\"https://blockrun.ai\">BlockRun</a> 运营。案例是我们对公开帖子（附原帖链接）和用户投稿的摘要。"
+                 "如需更正或删除案例，或者投诉有人冒用了你的帖子，请发邮件到 <a href=\"mailto:hello@blockrun.ai\">hello@blockrun.ai</a>。"),
         "foot_twins": "本页的", "for_agents": "给 agent", "zh_link": "中文", "en_link": "English",
         "data_version": "数据版本", "preview": "预览版本，使用虚构的样例数据，不是真实的帖子、用户或 agent。",
     },
@@ -414,9 +442,15 @@ def normalize(row):
     if not seen("outcome"):
         return None, "OUTCOME_NOT_OBSERVED"
     platform = row.get("platform")
-    post_url = clean_url(row.get("post_url"), platform)
-    if not post_url:
-        return None, "BAD_POST_URL"
+    source = row.get("source_type") if row.get("source_type") in SOURCES else "social"
+    if platform == SITE_PLATFORM:
+        if row.get("post_url") is not None or source != "submission":
+            return None, "BAD_POST_URL"           # a form story has no post to link, and is always a submission
+        post_url = None
+    else:
+        post_url = clean_url(row.get("post_url"), platform)
+        if not post_url:
+            return None, "BAD_POST_URL"
     need = {"en": text(row.get("user_need_en")), "zh": text(row.get("user_need_zh"))}
     if not (need["en"] or need["zh"]):
         return None, "NO_USER_NEED"
@@ -454,7 +488,7 @@ def normalize(row):
     a = row.get("public_author")
     if isinstance(a, dict) and text(a.get("display_name")):
         author = {"displayName": text(a["display_name"]), "handle": text(a.get("handle")),
-                  "platform": a.get("platform") if a.get("platform") in PLATFORMS else None,
+                  "platform": a.get("platform") if a.get("platform") in PLATFORMS or a.get("platform") == SITE_PLATFORM else None,
                   "profileUrl": safe_https(a.get("profile_url"))}
 
     budget = cons.get("budget", {}).get("money")
@@ -469,7 +503,7 @@ def normalize(row):
         "process": process, "processInferred": not seen("process_summary"),
         "purchase": purchase, "outcome": row["outcome"], "failureModes": modes, "moneyImpact": impact,
         "budgetBand": band_of(budget["amountUsd"] if budget else None),
-        "post": {"platform": platform, "url": post_url, "postedAt": row.get("posted_at")},
+        "post": {"platform": platform, "url": post_url, "postedAt": row.get("posted_at"), "source": source},
         "author": author, "approvedAt": row.get("approved_at"),
     }, None
 
@@ -592,7 +626,7 @@ class Site:
 </main>
 <footer><div class="wrap">
 <p>{t['foot']}</p>
-<p>{t['foot_twins']} <a href="{md}">Markdown</a>{f' · <a href="{js}">JSON</a>' if json_twin else ""} · {t['for_agents']}: <a href="/cases.json">cases.json</a> · {t['data_version']} <span class="mono">{self.version}</span>{' · ' + other if other else ''}</p>
+<p>{f'<a href="{p}/terms/">{t["terms_nav"]}</a> · ' if getattr(self, "terms", None) else ""}{t['foot_twins']} <a href="{md}">Markdown</a>{f' · <a href="{js}">JSON</a>' if json_twin else ""} · {t['for_agents']}: <a href="/cases.json">cases.json</a> · {t['data_version']} <span class="mono">{self.version}</span>{' · ' + other if other else ''}</p>
 </div></footer>
 {'<script src="/cases/cases.js" type="module"></script>' if script else ''}
 </body>
@@ -701,7 +735,8 @@ def render_case(S, c, cases, lang):
     need, nl = pick(c["need"], lang)
     proc, pl = pick(c["process"], lang)
     sl = src_lattr(c, lang)
-    plat = PLATFORMS[c["post"]["platform"]][0] if c["post"]["platform"] != "xhs" or lang == "zh" else "Xiaohongshu (小红书)"
+    own = c["post"]["platform"] == SITE_PLATFORM
+    plat = "savingrabbit.com" if own else PLATFORMS[c["post"]["platform"]][0] if c["post"]["platform"] != "xhs" or lang == "zh" else "Xiaohongshu (小红书)"
     if lang == "zh" and c["post"]["platform"] == "xhs":
         plat = "小红书"
     head = dl([(t["agent"], f'<a href="{p}/cases/agents/{c["agent"]["slug"]}/">{E(an)}</a>')]
@@ -709,7 +744,7 @@ def render_case(S, c, cases, lang):
               + [(t["task_l"], E(t["task"][c["taskType"]]))]
               + ([(t["category"], f'<span{sl}>{E(c["category"])}</span>')] if c["category"] else [])
               + [(t["outcome_l"], f'<span class="tag {c["outcome"]}">{E(t["outcome"][c["outcome"]])}</span>')]
-              + ([(t["posted"], E(date_of(c["post"]["postedAt"])))] if c["post"]["postedAt"] else []))
+              + ([(t["submitted"] if own else t["posted"], E(date_of(c["post"]["postedAt"])))] if c["post"]["postedAt"] else []))
     sec = []
     sec.append(f'<section><h2>{E(t["need"])}{inf(t) if c["needInferred"] else ""}</h2><p class="lead"{lattr(nl, lang)}>{E(need)}</p></section>')
     if c["constraints"]:
@@ -736,6 +771,7 @@ def render_case(S, c, cases, lang):
 
     post = c["post"]
     embed = ""
+    sub = post["source"] == "submission"
     if post["platform"] in EMBED:
         vid = re.search(r"/video/(\d+)", post["url"]) if post["platform"] == "tiktok" else None
         if post["platform"] == "x" or vid:
@@ -746,11 +782,15 @@ def render_case(S, c, cases, lang):
         a = c["author"]
         who = E(a["displayName"]) + (f' (@{E(a["handle"])})' if a["handle"] else "")
         who = f'<a href="{E(a["profileUrl"])}" rel="nofollow ugc noopener">{who}</a>' if a["profileUrl"] else who
-        credit = f'<p>{E(t["by"])} {who}</p>'
+        credit = f'<p>{E(t["by_sub"] if sub else t["by"])} {who}</p>'
     else:
-        credit = f'<p class="dim">{E(t["no_author"])}</p>'
-    sec.append(f'<section><h2>{E(t["post"])}</h2><p>{E(t["post_on"](plat, date_of(post["postedAt"])))} · '
-               f'<a href="{E(post["url"])}" rel="nofollow noopener">{E(t["open"](plat))}</a></p>{credit}{embed}</section>')
+        credit = f'<p class="dim">{E(t["anon"] if sub else t["no_author"])}</p>'
+    if own:
+        sec.append(f'<section><h2>{E(t["source_h"])}</h2><p>{E(t["sub_on"](date_of(post["postedAt"])))}</p>{credit}</section>')
+    else:
+        sec.append(f'<section><h2>{E(t["post"])}</h2><p>{E(t["post_on"](plat, date_of(post["postedAt"])))} · '
+                   f'<a href="{E(post["url"])}" rel="nofollow noopener">{E(t["open"](plat))}</a></p>'
+                   + (f'<p class="dim">{E(t["sub_post"])}</p>' if sub else "") + f'{credit}{embed}</section>')
 
     sec.append(f'<section class="reuse"><h2 id="reuse-h">{E(t["reuse"])}</h2><p class="dim">{E(t["reuse_lead"])}</p>'
                f'<pre id="brief" tabindex="0" aria-labelledby="reuse-h">{E(brief(c, lang))}</pre>'
@@ -764,7 +804,7 @@ def render_case(S, c, cases, lang):
     body = crumbs(lang, trail) + f'<p class="eyebrow">{E(an)} · {E(t["task"][c["taskType"]])}</p><h1{lattr(nl, lang)}>{E(need)}</h1>{head}' + "".join(sec)
     ld = [breadcrumb_ld(lang, trail),
           {"@context": "https://schema.org", "@type": "Article", "headline": short(need, 110), "url": f"{BASE}{path}", "inLanguage": t["html"],
-           "datePublished": c["approvedAt"], "isBasedOn": post["url"], "about": {"@type": "SoftwareApplication", "name": c["agent"]["name"]},
+           "datePublished": c["approvedAt"], **({"isBasedOn": post["url"]} if post["url"] else {}), "about": {"@type": "SoftwareApplication", "name": c["agent"]["name"]},
            "publisher": {"@type": "Organization", "name": "SavingRabbit", "url": BASE}}]
     S.page(path, lang, t["case_title"](an, short(need, 70)), t["case_desc"](an, t["task"][c["taskType"]], t["outcome"][c["outcome"]]),
            "\n".join([body]), ld, alts_for(f"/cases/{c['slug']}/"), script=True)
@@ -782,7 +822,8 @@ def case_md(c, lang):
     i = lambda flag: f" ({t['inferred']})" if flag else ""
     L_ = [f"# {need}", "", f"- {t['agent']}: {agent_name(c['agent'], lang)}" + (f" ({c['surface']})" if c["surface"] else ""),
           f"- {t['task_l']}: {t['task'][c['taskType']]}" + (f" · {t['category']}: {c['category']}" if c["category"] else ""),
-          f"- {t['outcome_l']}: {t['outcome'][c['outcome']]}", f"- {t['post']}: {c['post']['url']}" + (f" ({date_of(c['post']['postedAt'])})" if c["post"]["postedAt"] else ""),
+          f"- {t['outcome_l']}: {t['outcome'][c['outcome']]}", (f"- {t['source_h']}: {t['sub_on'](date_of(c['post']['postedAt']))}" if c["post"]["platform"] == SITE_PLATFORM
+           else f"- {t['post']}: {c['post']['url']}" + (f" ({date_of(c['post']['postedAt'])})" if c["post"]["postedAt"] else "")),
           "", f"## {t['need']}{i(c['needInferred'])}", "", need]
     if c["constraints"]:
         L_ += ["", f"## {t['constraints']}", ""] + [f"- {t['cons'].get(k, k)}: {fmt_money(v['money'], lang) if 'money' in v else v['value']}" for k, v in c["constraints"].items()]
@@ -799,7 +840,9 @@ def case_md(c, lang):
     if c["moneyImpact"]:
         L_ += [f"{t['impact']}: " + "; ".join(f"{t['money_impact'][k]} {fmt_money(v, lang)}" for k, v in c["moneyImpact"].items())]
     if c["author"]:
-        L_ += ["", f"{t['by']} {c['author']['displayName']}" + (f" (@{c['author']['handle']})" if c["author"]["handle"] else "")]
+        L_ += ["", f"{t['by_sub'] if c['post']['source'] == 'submission' else t['by']} {c['author']['displayName']}" + (f" (@{c['author']['handle']})" if c["author"]["handle"] else "")]
+    elif c["post"]["source"] == "submission":
+        L_ += ["", t["anon"]]
     L_ += ["", f"## {t['reuse']}", "", "```text", brief(c, lang), "```"]
     return "\n".join(L_)
 
@@ -1002,33 +1045,162 @@ def render_failures(S, stats, lang):
         S.md(mp, lang, "\n".join([f"# {t['fr_m_h1'](m)}", "", t["fr_box"], "", stats_md(t, lang, ms)]))
     return months
 
-def render_submit(S, lang):
+# ---------------------------------------------------------------- terms ---
+
+PLACEHOLDER_TERMS = {
+    "en": """## What this placeholder stands for
+
+The terms below are an outline of what counsel has been asked to draft. They are not in force.
+
+- **Licence.** By submitting, you give SavingRabbit a worldwide, royalty-free, sublicensable licence to use your submission: to publish it on savingrabbit.com, use it in research and benchmarks, and license it to third parties.
+- **Ownership.** You keep ownership of what you submit.
+- **Personal information is not licensed.** Your email address and name, and any address, phone number or other personal details in a conversation you paste, are never licensed or sold. Anything licensed to third parties is de-identified first.
+- **Credit.** If you give a name to show, we credit you by that name; otherwise the case is anonymous.
+- **Your own posts only.** Submit only posts you wrote. If someone submitted your post as theirs, email hello@blockrun.ai and we remove it.
+- **Deletion.** Email hello@blockrun.ai to have your submission deleted. It disappears from the site and from datasets at the next export.
+""",
+    "zh": """## 占位文本说明
+
+以下是请律师起草的条款要点，目前不具效力。
+
+- **许可。** 投稿即授予 SavingRabbit 全球、免费、可转授权的使用许可：在 savingrabbit.com 展示，用于研究和 benchmark，以及授权给第三方。
+- **所有权。** 投稿内容的所有权仍归你。
+- **个人信息不在许可范围内。** 你的邮箱、名字，以及粘贴的对话里的地址、手机号等个人信息，不会被授权或出售。授权给第三方的数据一律先脱敏。
+- **署名。** 填了署名就按署名展示，留空即匿名。
+- **只能提交自己的帖子。** 只能提交你自己发的帖子。如果有人冒用你的帖子投稿，请发邮件到 hello@blockrun.ai，我们会删除。
+- **删除。** 发邮件到 hello@blockrun.ai 申请删除，下一次导出时会从网站和所有数据集中消失。
+""",
+}
+PLACEHOLDER_SUMMARY = {
+    "en": "You keep ownership. You give SavingRabbit a worldwide, free licence to publish your story, use it in research and benchmarks, and license it to others after removing personal details. Your email and name are never licensed. Ask hello@blockrun.ai to delete it at any time.",
+    "zh": "所有权归你。你授予 SavingRabbit 全球、免费的许可：展示你的经历、用于研究和 benchmark，并在去除个人信息后授权给他人。邮箱和名字永远不会被授权。随时可以发邮件到 hello@blockrun.ai 申请删除。",
+}
+
+def load_terms(fixture):
+    """Counsel's terms from terms/, or the marked placeholder in preview builds, or None (form closed)."""
+    need = [os.path.join(TERMS_DIR, f) for f in ("VERSION", "en.md", "zh.md")]
+    if all(os.path.exists(f) for f in need):
+        read = lambda f: open(os.path.join(TERMS_DIR, f)).read()
+        version = read("VERSION").strip()
+        if not re.fullmatch(r"[A-Za-z0-9._-]{1,40}", version):
+            sys.exit("terms/VERSION must be a short version string like 2026-12-13")
+        opt = lambda f: read(f).strip() if os.path.exists(os.path.join(TERMS_DIR, f)) else None
+        return {"version": version, "md": {"en": read("en.md"), "zh": read("zh.md")},
+                "summary": {"en": opt("summary.en.md"), "zh": opt("summary.zh.md")}, "placeholder": False}
+    if fixture:
+        return {"version": "preview-placeholder", "md": PLACEHOLDER_TERMS, "summary": PLACEHOLDER_SUMMARY, "placeholder": True}
+    return None
+
+def md_inline(text):
+    out = E(text)
+    out = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", out)
+    out = re.sub(r"`([^`]+)`", r"<code>\1</code>", out)
+    def link(m):
+        href = html_unescape(m.group(2))
+        ok = href.startswith(("https://", "/", "mailto:"))
+        return f'<a href="{E(href)}">{m.group(1)}</a>' if ok else m.group(1)
+    out = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", link, out)
+    return re.sub(r"(?<![\w/\">])([\w.+-]+@[\w-]+\.[\w.]+)(?![\w<])", r'<a href="mailto:\1">\1</a>', out)
+
+def html_unescape(s):
+    import html as _h
+    return _h.unescape(s)
+
+def md_html(md):
+    """Headings, paragraphs, bullet and numbered lists, bold, code, links. Enough for counsel's terms; everything else is text."""
+    out, para, lst = [], [], None
+    def flush():
+        nonlocal para, lst
+        if para:
+            out.append("<p>" + md_inline(" ".join(para)) + "</p>")
+            para = []
+        if lst:
+            out.append(f"<{lst[0]}>" + "".join(f"<li>{md_inline(x)}</li>" for x in lst[1]) + f"</{lst[0]}>")
+            lst = None
+    for raw in md.splitlines():
+        line = raw.rstrip()
+        h = re.match(r"^(#{1,3})\s+(.*)$", line)
+        b = re.match(r"^\s*[-*]\s+(.*)$", line)
+        n = re.match(r"^\s*\d+[.)]\s+(.*)$", line)
+        if not line.strip():
+            flush()
+        elif h:
+            flush()
+            lvl = min(len(h.group(1)) + 1, 4)          # the page owns <h1>
+            out.append(f"<h{lvl}>{md_inline(h.group(2))}</h{lvl}>")
+        elif b or n:
+            kind = "ul" if b else "ol"
+            if para:
+                out.append("<p>" + md_inline(" ".join(para)) + "</p>")
+                para = []
+            if not lst or lst[0] != kind:
+                if lst:
+                    flush()
+                lst = (kind, [])
+            lst[1].append((b or n).group(1))
+        elif lst and raw.startswith(("  ", "\t")):
+            lst[1][-1] += " " + line.strip()
+        else:
+            if lst:
+                flush()
+            para.append(line.strip())
+    flush()
+    return "\n".join(out)
+
+def render_terms(S, terms, lang):
+    t, p = T[lang], T[lang]["prefix"]
+    path = f"{p}/terms/"
+    banner = f'<p class="box preview" role="note">{E(t["terms_placeholder"])}</p>' if terms["placeholder"] else ""
+    body = (f'<h1>{E(t["terms_nav"])}</h1><p class="dim">{E(t["terms_version"](terms["version"]))}</p>{banner}'
+            f'<div class="terms">{md_html(terms["md"][lang])}</div>')
+    S.page(path, lang, t["terms_title"], t["terms_desc"], body, [], alts_for("/terms/"), json_twin=False)
+    S.md(path, lang, f"# {t['terms_nav']}\n\n{t['terms_version'](terms['version'])}\n\n" + (f"> {t['terms_placeholder']}\n\n" if terms["placeholder"] else "")
+         + terms["md"][lang], json_twin=False)
+
+def render_submit(S, lang, terms, sitekey):
     t, p = T[lang], T[lang]["prefix"]
     path = f"{p}/cases/submit/"
     f = lambda id_, label, inp, hint=None, err=None, req=False: (
         f'<div class="field"><label for="{id_}">{E(label)}{" <span aria-hidden=\"true\">*</span>" if req else ""}</label>{inp}'
         + (f'<span id="{id_}-hint" class="dim">{E(hint)}</span>' if hint else "")
         + (f'<span id="{id_}-err" class="error-msg"><span role="img" aria-label="{E(t["error"])}">✕</span> {E(err)}</span>' if err else "") + "</div>")
-    form = (f'<form id="submit-case" class="lead-form" method="post" action="{CONTACT}" novalidate aria-labelledby="sb-h" '
+    trail = [(t["nav"][0], "/cases/"), (t["nav"][3], None)]
+    intro = crumbs(lang, trail) + f'<h1 id="sb-h">{E(t["sb_h1"])}</h1><p class="lead">{E(t["sb_lead"])}</p><p>{E(t["sb_full"])}</p>'
+    if not (terms and sitekey):
+        body = intro + f'<p class="box">{md_inline(t["sb_closed"])}</p>'
+        S.page(path, lang, t["sb_title"], t["sb_desc"], body, [breadcrumb_ld(lang, [(t["nav"][0], "/cases/"), (t["nav"][3], "/cases/submit/")])],
+               alts_for("/cases/submit/"), json_twin=False)
+        S.md(path, lang, f"# {t['sb_h1']}\n\n{t['sb_lead']}\n\n{t['sb_closed']}", json_twin=False)
+        return False
+    summary = terms["summary"][lang]
+    form = (f'<form id="submit-case" class="lead-form" method="post" action="{SUBMIT}" novalidate aria-labelledby="sb-h" '
             f'data-sending="{E(t["sb_sending"])}" data-ok="{E(t["sb_ok"])}" data-err="{E(t["sb_err"])}">'
             f'<p class="dim">{E(t["sb_req"])}</p>'
-            + f("f-name", t["sb_name"], '<input id="f-name" name="name" autocomplete="nickname" maxlength="120" required data-error="f-name-err">', err=t["sb_e_name"], req=True)
-            + f("f-email", t["sb_email"], '<input id="f-email" name="email" type="email" autocomplete="email" maxlength="200" required autocorrect="off" '
+            + f("f-email", t["sb_email"], '<input id="f-email" name="contact_email" type="email" autocomplete="email" maxlength="200" required autocorrect="off" '
                 'autocapitalize="none" spellcheck="false" aria-describedby="f-email-hint" data-error="f-email-err">', t["sb_email_hint"], t["sb_e_email"], True)
-            + f("f-url", t["sb_url"], '<input id="f-url" name="post_url" type="url" inputmode="url" maxlength="500" autocorrect="off" autocapitalize="none" '
-                'spellcheck="false" aria-describedby="f-url-hint">', t["sb_url_hint"])
-            + f("f-agent", t["sb_agent"], '<input id="f-agent" name="agent" maxlength="80">')
-            + f("f-story", t["sb_story"], '<textarea id="f-story" name="story" rows="7" maxlength="3500" aria-describedby="f-story-hint" data-error="f-story-err"></textarea>',
+            + f("f-story", t["sb_story"], '<textarea id="f-story" name="story" rows="9" maxlength="20000" aria-describedby="f-story-hint" data-error="f-story-err"></textarea>',
                 t["sb_story_hint"], t["sb_e_story"])
-            + f'<div class="field check"><label><input type="checkbox" name="is_author" value="yes"> {E(t["sb_author"])}</label>'
-            f'<label><input type="checkbox" name="credit" value="yes"> {E(t["sb_credit"])}</label></div>'
+            + f("f-url", t["sb_url"], '<input id="f-url" name="source_url" type="url" inputmode="url" maxlength="500" autocorrect="off" autocapitalize="none" '
+                'spellcheck="false" pattern="https://.*" aria-describedby="f-url-hint">', t["sb_url_hint"])
+            + f("f-agent", t["sb_agent"], '<input id="f-agent" name="agent_name_raw" maxlength="80">')
+            + f("f-display", t["sb_display"], '<input id="f-display" name="display_name" maxlength="80" autocomplete="nickname" aria-describedby="f-display-hint">',
+                t["sb_display_hint"])
+            + (f'<div class="box terms-short"><strong>{E(t["sb_short"])}</strong><p>{md_inline(summary)}</p></div>' if summary else "")
+            + f'<div class="field check"><label for="f-terms"><input type="checkbox" id="f-terms" name="terms_accepted" value="yes" required data-error="f-terms-err"> '
+            f'{E(t["sb_terms"])} <a href="{p}/terms/" target="_blank" rel="noopener">{E(t["sb_terms_link"])}</a> <span aria-hidden="true">*</span></label>'
+            f'<span id="f-terms-err" class="error-msg"><span role="img" aria-label="{E(t["error"])}">✕</span> {E(t["sb_e_terms"])}</span></div>'
+            f'<p class="dim">{md_inline(t["sb_delete"])}</p>'
+            f'<input type="hidden" name="terms_version" value="{E(terms["version"])}">'
+            f'<div class="cf-turnstile" data-sitekey="{E(sitekey)}" data-language="{"zh-cn" if lang == "zh" else "en"}"></div>'
             '<div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>'
-            f'<div class="field"><button class="btn primary" type="submit">{E(t["sb_send"])}</button><p id="sb-status" role="status" class="dim"></p></div></form>')
-    trail = [(t["nav"][0], "/cases/"), (t["nav"][3], None)]
-    body = crumbs(lang, trail) + f'<h1 id="sb-h">{E(t["sb_h1"])}</h1><p class="lead">{E(t["sb_lead"])}</p><p>{E(t["sb_full"])}</p>{form}'
+            f'<div class="field"><button class="btn primary" type="submit">{E(t["sb_send"])}</button><p id="sb-status" role="status" class="dim"></p></div></form>'
+            '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>')
+    body = intro + form
     S.page(path, lang, t["sb_title"], t["sb_desc"], body, [breadcrumb_ld(lang, [(t["nav"][0], "/cases/"), (t["nav"][3], "/cases/submit/")])],
            alts_for("/cases/submit/"), script=True, json_twin=False)
-    S.md(path, lang, f"# {t['sb_h1']}\n\n{t['sb_lead']}\n\n{t['sb_full']}\n\nForm: {BASE}{path} · Email: hello@savingrabbit.com", json_twin=False)
+    S.md(path, lang, f"# {t['sb_h1']}\n\n{t['sb_lead']}\n\n{t['sb_full']}\n\nForm: {BASE}{path} · Terms: {BASE}{p}/terms/ · Email: hello@savingrabbit.com",
+         json_twin=False)
+    return True
 
 # --------------------------------------------------------------- assets ---
 
@@ -1063,6 +1235,8 @@ section h2 .tag{font-size:11px}h3{color:var(--ink);font-size:16px;margin:18px 0 
 .error-msg{display:none;color:#B3261E;font-size:14px}@media (prefers-color-scheme:dark){.error-msg{color:#F2B8B5}}
 :is(input,textarea):user-invalid{border-color:#B3261E}:is(input,textarea):user-invalid~.error-msg{display:block}
 .field.invalid-story .error-msg{display:block}
+input[type=checkbox]:user-invalid~.error-msg,.field.check:has(input:user-invalid) .error-msg{display:block}
+.terms-short p{margin:6px 0 0}.terms h2{font-size:20px}.terms li{margin:6px 0}
 """
 
 JS = r"""// savingrabbit.com/cases: filters on the case list, click-to-load post embeds, the submit form. No dependencies.
@@ -1152,13 +1326,13 @@ if (copyBtn) {
   });
 }
 
-// ---- submit form: posts JSON to the contact endpoint (KV copy + email to a person)
+// ---- submit form: JSON to /api/submit (Pages Function -> submissions table). Turnstile token required.
 const sub = $("#submit-case");
 if (sub) {
-  const status = $("#sb-status"), btn = $("button[type=submit]", sub), story = sub.elements.story, url = sub.elements.post_url;
+  const status = $("#sb-status"), btn = $("button[type=submit]", sub), story = sub.elements.story, url = sub.elements.source_url;
   const sync = (el) => {
     if (!el.dataset.error) return;
-    const bad = el.matches(":user-invalid") || el.getAttribute("aria-invalid") === "true" && !el.validity.valid;
+    const bad = el.matches(":user-invalid") || (el.getAttribute("aria-invalid") === "true" && !el.validity.valid);
     el.setAttribute("aria-invalid", bad ? "true" : "false");
     const ids = (el.getAttribute("aria-describedby") || "").split(/\s+/).filter((i) => i && i !== el.dataset.error);
     if (bad) ids.push(el.dataset.error);
@@ -1166,6 +1340,7 @@ if (sub) {
   };
   for (const el of sub.querySelectorAll("input, textarea")) if (el.dataset.error) el.setAttribute("aria-invalid", "false");
   sub.addEventListener("blur", (e) => sync(e.target), true);
+  sub.addEventListener("change", (e) => sync(e.target), true);
   sub.addEventListener("input", (e) => {
     if (e.target === story || e.target === url) { story.setCustomValidity(""); story.closest(".field").classList.remove("invalid-story"); }
     if (e.target.hasAttribute("aria-invalid")) sync(e.target);
@@ -1184,21 +1359,23 @@ if (sub) {
       sub.querySelector(":invalid")?.focus();
       return;
     }
-    const d = Object.fromEntries(new FormData(sub));
-    const message = [`Case submission (${document.documentElement.lang})`, `Post: ${d.post_url || "-"}`, `Agent: ${d.agent || "-"}`,
-      `Author or own experience: ${d.is_author ? "yes" : "no"}`, `May credit by name: ${d.credit ? "yes" : "no"}`, "", d.story || "(no story)"].join("\n");
+    const d = new FormData(sub);
+    const body = { contact_email: d.get("contact_email"), source_url: d.get("source_url"), story: d.get("story"),
+      agent_name_raw: d.get("agent_name_raw"), display_name: d.get("display_name"), terms_version: d.get("terms_version"),
+      terms_accepted: d.get("terms_accepted") === "yes", turnstile: d.get("cf-turnstile-response") || "", website: d.get("website") };
     btn.disabled = true;
     status.textContent = sub.dataset.sending;
     try {
-      const r = await fetch(sub.action, { method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ name: d.name, email: d.email, interest: "Agent case submission", message, website: d.website }) });
-      if (!r.ok) throw new Error();
+      const r = await fetch(sub.action, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error((j.error && j.error.message) || "");
       sub.reset();
       status.textContent = sub.dataset.ok;
-    } catch {
-      status.textContent = sub.dataset.err;
+    } catch (err) {
+      status.textContent = (err.message ? err.message + " " : "") + sub.dataset.err;
     } finally {
       btn.disabled = false;
+      if (window.turnstile) window.turnstile.reset();
     }
   });
 }
@@ -1256,7 +1433,7 @@ Case library: {BASE}/cases/ · dataset: {BASE}/cases.json · Chinese: {BASE}/zh/
 
 # ---------------------------------------------------------------- build ---
 
-OWNED = ["cases", "cases.md", "cases.json", "zh/cases", "zh/cases.md"]
+OWNED = ["cases", "cases.md", "cases.json", "zh/cases", "zh/cases.md", "terms", "terms.md", "zh/terms", "zh/terms.md"]
 
 def version_of(data_cases, stats):
     blob = json.dumps({"cases": data_cases, "stats": stats}, sort_keys=True, ensure_ascii=False).encode()
@@ -1301,6 +1478,9 @@ def build(data, out, listed=False, fixture=False):
     version = version_of([case_json(c) for c in cases], [stats, outcomes])
     clear(out)
     S = Site(out, version, generated, listed, fixture)
+    terms = load_terms(fixture)
+    sitekey = os.environ.get(SITEKEY_ENV) or (TEST_SITEKEY if fixture else None)
+    S.terms = terms
     agents = agent_rows(cases, stats, outcomes)
     for lang in T:
         render_index(S, cases, lang)
@@ -1308,7 +1488,9 @@ def build(data, out, listed=False, fixture=False):
             render_case(S, c, cases, lang)
         render_agents(S, agents, lang)
         months = render_failures(S, stats, lang)
-        render_submit(S, lang)
+        form_open = render_submit(S, lang, terms, sitekey)
+        if terms:
+            render_terms(S, terms, lang)
     vblock = {"id": version, "fetchedAt": generated}
     rules = {"facts": "purchase.*, constraints.*, failureModes and moneyImpact appear only when observed in the post",
              "narrative": "need, agentQuestions and process may be inferred; each carries provenance",
@@ -1329,6 +1511,8 @@ def build(data, out, listed=False, fixture=False):
     for m in months:
         S.write(f"/cases/failures/{m}.json", {"schema": SCHEMAS["failures"], "version": vblock, "fixture": fixture, "minCell": K_MIN,
                                               "month": m, **stats_json([s for s in stats if s["month"] == m])})
+    if terms:
+        S.write("/terms/version.json", {"version": terms["version"], "placeholder": terms["placeholder"]})   # /api/submit checks against this
     S.write("/cases/cases.css", B.CSS + CSS_EXTRA)
     S.write("/cases/cases.js", JS)
     if listed and not fixture:
@@ -1347,7 +1531,7 @@ def build(data, out, listed=False, fixture=False):
             src = os.path.join(SITE, f)
             if os.path.exists(src):
                 shutil.copyfile(src, os.path.join(out, f))
-    return {"version": version, "cases": len(cases), "rejected": dict(rejected), "agents": len(agents), "statsRows": len(stats),
+    return {"version": version, "cases": len(cases), "rejected": dict(rejected), "form": form_open, "terms": terms["version"] if terms else None, "agents": len(agents), "statsRows": len(stats),
             "statsDropped": dropped, "months": months, "out": out}
 
 def main():
@@ -1361,6 +1545,7 @@ def main():
     r = build(data, out, listed=args.listed, fixture=fixture)
     print(f"cases version {r['version']}: {r['cases']} cases, {r['agents']} agents, {r['statsRows']} stat rows, months {', '.join(r['months']) or '—'} "
           f"-> {os.path.relpath(r['out'], HERE)}" + (" (fixture, noindex)" if fixture else "" if args.listed else " (noindex, not in sitemap)"), file=sys.stderr)
+    print(f"  submit form: {'open, terms ' + r['terms'] if r['form'] else 'closed (needs terms/ and $' + SITEKEY_ENV + ')'}", file=sys.stderr)
     if r["rejected"] or r["statsDropped"]:
         print(f"  rejected rows: {r['rejected']}; stat rows dropped: {r['statsDropped']}", file=sys.stderr)
     if args.listed and not fixture:

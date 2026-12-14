@@ -28,8 +28,9 @@ def test():
     data = fixture()
     out, r = build(data)
     # --- gate: the build re-applies the view's rules
-    assert r["cases"] == 14, r
-    assert r["rejected"] == {"NOT_PUBLIC_OUTCOME": 1, "OUTCOME_NOT_OBSERVED": 1, "BAD_POST_URL": 1, "BAD_SLUG": 1}, r["rejected"]
+    assert r["cases"] == 16, r
+    assert r["rejected"] == {"NOT_PUBLIC_OUTCOME": 1, "OUTCOME_NOT_OBSERVED": 1, "BAD_POST_URL": 2, "BAD_SLUG": 1}, r["rejected"]
+    assert r["form"] is True and r["terms"] == "preview-placeholder"
     assert r["statsDropped"] == 2 and r["months"] == ["2026-12", "2026-11", "2026-10"], r
     files = everything(out)
     blob = "\n".join(files.values())
@@ -70,7 +71,7 @@ def test():
     assert "62% of the 61 reported outcomes were successes" in xh and "not a measured success rate" in xh and "add up to less than the total" in xh
     assert "add up to less than the total" not in read(out, "/cases/agents/acme-agent/index.html")
     assert "Too few reported outcomes" in read(out, "/cases/agents/orbit-voice/index.html")
-    assert "1 success and 1 partial success." in read(out, "/cases/agents/orbit-voice/index.html")
+    assert "2 successes and 1 partial success." in read(out, "/cases/agents/orbit-voice/index.html")
     assert "成功 38 个" in read(out, "/zh/cases/agents/xiaoqi/index.html") and "62% 是成功" in read(out, "/zh/cases/agents/xiaoqi/index.html")
     bad = [{"agent_slug": "x", "month": None, "outcome": "success", "cases": 5, "period_cases": 9}]   # counts do not add up
     assert C.normalize_outcomes(bad) == ({}, 1)
@@ -84,13 +85,43 @@ def test():
     assert "platform.twitter.com" not in "".join(t for p, t in files.items() if p.endswith(".html"))
     assert 'data-platform="tiktok"' in read(out, f"/cases/{jacket['slug']}/index.html")
 
+    # --- first-party submissions: a form story has no post link; credit only by display name, else anonymous
+    dinner = next(x for x in data["cases"] if x["platform"] == "savingrabbit" and x["public_author"])
+    anon = next(x for x in data["cases"] if x["platform"] == "savingrabbit" and not x["public_author"])
+    dj = json.load(open(os.path.join(out, f"cases/{dinner['slug']}.json")))["case"]
+    assert dj["post"] == {"platform": "savingrabbit", "url": None, "postedAt": dinner["posted_at"], "source": "submission"}
+    dh = read(out, f"/cases/{dinner['slug']}/index.html")
+    assert "<h2>Source</h2>" in dh and "Shared by Sample Submitter" in dh and "Open on" not in dh and "isBasedOn" not in dh
+    assert "Submitted anonymously." in read(out, f"/cases/{anon['slug']}/index.html") and "匿名投稿。" in read(out, f"/zh/cases/{anon['slug']}/index.html")
+    assert "Submitted anonymously." in read(out, f"/cases/{anon['slug']}.md")
+    social_sub = copy.deepcopy(by_agent_task(data, "acme-agent", "travel"))
+    social_sub["source_type"] = "submission"                         # the poster submitted their own X post
+    assert C.normalize(social_sub)[0]["post"]["source"] == "submission"
+    for bad_row in ({**dinner, "post_url": "https://savingrabbit.com/x"}, {**dinner, "source_type": "social"}):
+        assert C.normalize(bad_row) == (None, "BAD_POST_URL")
+
+    # --- submit form (preview: placeholder terms + Turnstile test key) and the terms gate
+    sh = read(out, "/cases/submit/index.html")
+    form_html = sh[sh.index('<form id="submit-case"'):sh.index("</form>")]
+    names = set(re.findall(r'name="([a-z_]+)"', form_html))
+    assert names == {"contact_email", "story", "source_url", "agent_name_raw", "display_name", "terms_accepted", "terms_version", "website"}, names
+    assert re.search(r'<input type="checkbox" id="f-terms" name="terms_accepted" value="yes" required', sh) and 'href="/terms/"' in sh
+    assert 'name="terms_version" value="preview-placeholder"' in sh and json.load(open(os.path.join(out, "terms/version.json")))["version"] == "preview-placeholder"
+    assert f'data-sitekey="{C.TEST_SITEKEY}"' in sh and 'action="/api/submit"' in sh and "hello@blockrun.ai" in sh
+    assert "confirm you wrote" not in sh and "Placeholder for preview builds" in read(out, "/terms/index.html")
+    assert "hello@blockrun.ai" in read(out, "/zh/terms/index.html") and "hello@blockrun.ai" in read(out, "/cases/index.html")   # footer
+    # markdown for counsel's text: escaped, only safe links
+    mh = C.md_html("# T\n\n- **a** <script>x</script>\n- [ok](https://x.y) [bad](javascript:alert(1))\n\n1. one\n2. two\n\nmail hello@blockrun.ai")
+    assert "<script>" not in mh and "&lt;script&gt;" in mh and 'href="https://x.y"' in mh and "javascript:" not in mh
+    assert "<ol><li>one</li><li>two</li></ol>" in mh and 'href="mailto:hello@blockrun.ai"' in mh and "<h2>T</h2>" in mh
+
     # --- money formatting
     assert "$64.50" in read(out, "/cases/index.html") and "CNY 129 (about $17.90)" in read(out, "/cases/index.html")
     assert C.band_of(24.99) == "lt25" and C.band_of(25) == "25-100" and C.band_of(500) == "500plus" and C.band_of(None) == ""
 
     # --- every page: canonical, noindex while unlisted/fixture, twins exist; zh shares the JSON
     pages = [p for p in files if p.endswith("index.html")]
-    assert len(pages) == 2 * (14 + 1 + 1 + 5 + 1 + 3 + 1), len(pages)
+    assert len(pages) == 2 * (16 + 1 + 1 + 5 + 1 + 3 + 1 + 1), len(pages)     # cases, index, agents index, agents, failures, months, submit, terms
     for p in pages:
         h = files[p]
         rel = "/" + os.path.relpath(os.path.dirname(p), out) + "/"
@@ -99,13 +130,13 @@ def test():
         assert "Preview build from invented sample data" in h or "预览版本" in h, rel
         md, js = B.twins(rel)
         assert os.path.exists(os.path.join(out, md.lstrip("/"))), md
-        if not rel.endswith("/submit/"):
+        if not rel.endswith(("/submit/", "/terms/")):
             js = B.twins(rel[3:])[1] if rel.startswith("/zh/") else js
             assert os.path.exists(os.path.join(out, js.lstrip("/"))), js
         else:
             assert "application/json" not in h, rel
     ds = json.load(open(os.path.join(out, "cases.json")))
-    assert ds["schema"] == "savingrabbit.cases/v1" and ds["fixture"] is True and ds["listed"] is False and len(ds["cases"]) == 14
+    assert ds["schema"] == "savingrabbit.cases/v1" and ds["fixture"] is True and ds["listed"] is False and len(ds["cases"]) == 16
     fr = json.load(open(os.path.join(out, "cases/failures.json")))
     acme = next(a for a in fr["all"]["agents"] if a["slug"] == "acme-agent")
     assert acme["failureModes"]["blocked"] == 13 and "wrong_item" not in acme["failureModes"] and acme["agentMonthCases"] == 52
@@ -135,10 +166,13 @@ def test():
     assert not os.path.exists(os.path.join(out, "zh/cases", shoes["slug"])) and shoes["slug"] not in read(out, "/cases.json")
 
     # --- listed (real data): no noindex, a sitemap with en/zh pairs
-    out4, _ = build(data, listed=True, fixture_=False)
+    out4, r4 = build(data, listed=True, fixture_=False)
+    # real builds: no terms/ yet -> no /terms/ page, no version file, submit page closed with the email fallback
+    assert r4["form"] is False and r4["terms"] is None and not os.path.exists(os.path.join(out4, "terms"))
+    assert "<form" not in read(out4, "/cases/submit/index.html") and "hello@savingrabbit.com" in read(out4, "/cases/submit/index.html")
     assert "noindex" not in read(out4, "/cases/index.html") and "Preview build" not in read(out4, "/cases/index.html")
     sm = read(out4, "/cases/sitemap.xml")
-    assert f"<loc>{B.BASE}/zh/cases/{museum['slug']}/</loc>" in sm and sm.count("<url>") == 2 * (4 + 14 + 5 + 3)
+    assert f"<loc>{B.BASE}/zh/cases/{museum['slug']}/</loc>" in sm and sm.count("<url>") == 2 * (4 + 16 + 5 + 3)
 
     # --- fixtures can never land in site/
     try:
@@ -205,6 +239,7 @@ def test():
         C.build(data, out, fixture=True)           # undo the takedown scenario above
         shutil.copyfile(os.path.join(HERE, "site", "prices.json"), os.path.join(out, "prices.json"))
         subprocess.run(["node", os.path.join(HERE, "test_cases_api.mjs"), out], check=True)
+        subprocess.run(["node", os.path.join(HERE, "test_submit_api.mjs"), out], check=True, stderr=subprocess.DEVNULL)
     else:
         print("node not found: skipped test_cases_api.mjs")
     # --- every case JSON carries a brief in both languages; partial cases never call their approach "what worked"

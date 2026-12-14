@@ -5,6 +5,71 @@
  "_fixture": "Invented sample rows in the shape of public.site_cases and public.site_failure_stats (schema v0.1). Not real posts, people or agents. Never publish.",
  "rows": [
   {
+   "slug": "acme-agent-food-delivery-5e989214",
+   "id": "5e989214-0000-4000-8000-000000000014",
+   "agent_slug": "acme-agent",
+   "agent_name": "Acme Agent",
+   "agent_name_zh": "阿克米助手",
+   "agent_surface": "app",
+   "task_type": "food_delivery",
+   "category": "Dinner",
+   "source_lang": "en",
+   "user_need_zh": "点两人份素食晚餐，40 美元以内，晚上 7 点前送到。",
+   "user_need_en": "Order dinner for two, vegetarian, under $40, delivered by 7pm.",
+   "process_summary_zh": "先问能不能吃蛋，筛选 7 点前能送到的素食餐厅，选了最便宜的双人套餐。",
+   "process_summary_en": "Asked whether eggs were fine, filtered to vegetarian restaurants with delivery before 7pm, and picked the cheapest two-person set.",
+   "constraints": {
+    "budget": {
+     "amount": 40,
+     "currency": "USD",
+     "amount_usd": 40,
+     "fx_date": "2026-12-05"
+    },
+    "dietary": "vegetarian",
+    "deadline": "7pm"
+   },
+   "agent_questions": [
+    "Are eggs and dairy fine?"
+   ],
+   "purchase": {
+    "item": "Vegetarian set for two",
+    "merchant": "Example Kitchen",
+    "price": {
+     "amount": 36.5,
+     "currency": "USD",
+     "amount_usd": 36.5,
+     "fx_date": "2026-12-05"
+    }
+   },
+   "outcome": "success",
+   "failure_modes": [],
+   "money_impact": null,
+   "field_provenance": {
+    "outcome": "observed",
+    "user_need": "observed",
+    "agent_questions": "observed",
+    "process_summary": "observed",
+    "purchase.item": "observed",
+    "purchase.merchant": "observed",
+    "purchase.price": "observed",
+    "constraints.budget": "observed",
+    "constraints.dietary": "observed",
+    "constraints.deadline": "observed"
+   },
+   "platform": "savingrabbit",
+   "post_url": null,
+   "posted_at": "2026-12-05T20:00:00Z",
+   "public_author": {
+    "display_name": "Sample Submitter",
+    "handle": null,
+    "platform": "savingrabbit",
+    "profile_url": null
+   },
+   "consent_scope": null,
+   "approved_at": "2026-12-09T10:00:00Z",
+   "source_type": "submission"
+  },
+  {
    "slug": "acme-agent-shopping-5e989201",
    "id": "5e989201-0000-4000-8000-000000000001",
    "agent_slug": "acme-agent",
@@ -67,7 +132,8 @@
     "profile_url": "https://x.com/sample_runner"
    },
    "consent_scope": "full_story",
-   "approved_at": "2026-12-02T09:00:00Z"
+   "approved_at": "2026-12-02T09:00:00Z",
+   "source_type": "social"
   },
   {
    "slug": "acme-agent-shopping-5e98925a",
@@ -106,7 +172,8 @@
    "posted_at": "2026-11-01T00:00:00Z",
    "public_author": null,
    "consent_scope": null,
-   "approved_at": "2026-12-01T00:00:00Z"
+   "approved_at": "2026-12-01T00:00:00Z",
+   "source_type": "social"
   },
   {
    "slug": "acme-agent-shopping-5e98925b",
@@ -137,7 +204,8 @@
    "posted_at": "2026-11-01T00:00:00Z",
    "public_author": null,
    "consent_scope": null,
-   "approved_at": "2026-12-01T00:00:00Z"
+   "approved_at": "2026-12-01T00:00:00Z",
+   "source_type": "social"
   },
   {
    "slug": "acme-agent-shopping-5e98925c",
@@ -174,7 +242,8 @@
    "posted_at": "2026-11-01T00:00:00Z",
    "public_author": null,
    "consent_scope": null,
-   "approved_at": "2026-12-01T00:00:00Z"
+   "approved_at": "2026-12-01T00:00:00Z",
+   "source_type": "social"
   },
   {
    "slug": "acme-agent-subscription-5e98920c",
@@ -231,7 +300,8 @@
    "posted_at": "2026-11-14T15:00:00Z",
    "public_author": null,
    "consent_scope": null,
-   "approved_at": "2026-12-04T15:00:00Z"
+   "approved_at": "2026-12-04T15:00:00Z",
+   "source_type": "social"
   },
   {
    "slug": "acme-agent-travel-5e989207",
@@ -289,7 +359,8 @@
    "posted_at": "2026-11-30T09:00:00Z",
    "public_author": null,
    "consent_scope": null,
-   "approved_at": "2026-12-07T09:00:00Z"
+   "approved_at": "2026-12-07T09:00:00Z",
+   "source_type": "social"
   },
   {
    "slug": "agents",
@@ -326,7 +397,8 @@
    "posted_at": "2026-11-01T00:00:00Z",
    "public_author": null,
    "consent_scope": null,
-   "approved_at": "2026-12-01T00:00:00Z"
+   "approved_at": "2026-12-01T00:00:00Z",
+   "source_type": "social"
   },
   {
    "slug": "lumen-shopper-shopping-5e989204",
@@ -392,7 +464,8 @@
    "posted_at": "2026-11-20T01:00:00Z",
    "public_author": null,
    "consent_scope": null,
-   "approved_at": "2026-12-05T08:00:00Z"
+   "approved_at": "2026-12-05T08:00:00Z",
+   "source_type": "social"
   },
   {
    "slug": "lumen-shopper-shopping-5e98920a",
@@ -447,7 +520,8 @@
    "posted_at": "2026-11-27T18:00:00Z",
    "public_author": null,
    "consent_scope": null,
-   "approved_at": "2026-12-07T12:00:00Z"
+   "approved_at": "2026-12-07T12:00:00Z",
+   "source_type": "social"
   },
   {
    "slug": "orbit-voice-food-delivery-5e98920b",
@@ -504,7 +578,53 @@
    "posted_at": "2026-11-10T13:00:00Z",
    "public_author": null,
    "consent_scope": null,
-   "approved_at": "2026-12-03T13:00:00Z"
+   "approved_at": "2026-12-03T13:00:00Z",
+   "source_type": "social"
+  },
+  {
+   "slug": "orbit-voice-shopping-5e989215",
+   "id": "5e989215-0000-4000-8000-000000000015",
+   "agent_slug": "orbit-voice",
+   "agent_name": "Orbit Voice",
+   "agent_name_zh": "轨道语音",
+   "agent_surface": "app",
+   "task_type": "shopping",
+   "category": "Pet food",
+   "source_lang": "en",
+   "user_need_zh": "补货同款无谷猫粮，按每公斤单价选最便宜的规格。",
+   "user_need_en": "Reorder the same grain-free cat food, cheapest pack size per kilo.",
+   "process_summary_zh": "按每公斤单价比较三种规格，选了最大包装。",
+   "process_summary_en": "Compared three pack sizes by price per kilo and picked the largest.",
+   "constraints": {},
+   "agent_questions": [],
+   "purchase": {
+    "item": "Grain-free cat food, 6 kg",
+    "merchant": "Example Pets",
+    "price": {
+     "amount": 54,
+     "currency": "USD",
+     "amount_usd": 54,
+     "fx_date": "2026-12-06"
+    }
+   },
+   "outcome": "success",
+   "failure_modes": [],
+   "money_impact": null,
+   "field_provenance": {
+    "outcome": "observed",
+    "user_need": "observed",
+    "process_summary": "observed",
+    "purchase.item": "observed",
+    "purchase.merchant": "observed",
+    "purchase.price": "observed"
+   },
+   "platform": "savingrabbit",
+   "post_url": null,
+   "posted_at": "2026-12-06T09:00:00Z",
+   "public_author": null,
+   "consent_scope": null,
+   "approved_at": "2026-12-10T10:00:00Z",
+   "source_type": "submission"
   },
   {
    "slug": "orbit-voice-subscription-5e989206",
@@ -550,7 +670,8 @@
    "posted_at": "2026-11-08T16:30:00Z",
    "public_author": null,
    "consent_scope": null,
-   "approved_at": "2026-12-02T11:00:00Z"
+   "approved_at": "2026-12-02T11:00:00Z",
+   "source_type": "social"
   },
   {
    "slug": "parcel-pilot-shopping-5e989208",
@@ -599,7 +720,8 @@
    "posted_at": "2026-11-02T22:00:00Z",
    "public_author": null,
    "consent_scope": null,
-   "approved_at": "2026-12-04T09:00:00Z"
+   "approved_at": "2026-12-04T09:00:00Z",
+   "source_type": "social"
   },
   {
    "slug": "parcel-pilot-tickets-5e98920e",
@@ -645,7 +767,8 @@
    "posted_at": "2026-11-22T20:00:00Z",
    "public_author": null,
    "consent_scope": null,
-   "approved_at": "2026-12-06T20:00:00Z"
+   "approved_at": "2026-12-06T20:00:00Z",
+   "source_type": "social"
   },
   {
    "slug": "parcel-pilot-travel-5e989203",
@@ -704,7 +827,68 @@
    "posted_at": "2026-10-28T19:00:00Z",
    "public_author": null,
    "consent_scope": null,
-   "approved_at": "2026-12-01T10:00:00Z"
+   "approved_at": "2026-12-01T10:00:00Z",
+   "source_type": "social"
+  },
+  {
+   "slug": "parcel-pilot-travel-5e98925e",
+   "id": "5e98925e-0000-4000-8000-00000000005e",
+   "agent_slug": "parcel-pilot",
+   "agent_name": "Parcel Pilot",
+   "agent_name_zh": "包裹领航",
+   "agent_surface": "app",
+   "task_type": "travel",
+   "category": "Train tickets",
+   "source_lang": "en",
+   "user_need_zh": "订周五上午波士顿到纽约最便宜的可退火车票。",
+   "user_need_en": "Book the cheapest refundable train from Boston to New York on Friday morning.",
+   "process_summary_zh": "列出四个车次，指出最便宜的票不可退，用户确认后订了次便宜的可退票。",
+   "process_summary_en": "Listed four departures, flagged that the cheapest fare was non-refundable, and booked the next cheapest refundable one after the user said yes.",
+   "constraints": {
+    "budget": {
+     "amount": 90,
+     "currency": "USD",
+     "amount_usd": 90,
+     "fx_date": "2026-11-15"
+    },
+    "return_window": "Refundable",
+    "deadline": "Friday before 11:00"
+   },
+   "agent_questions": [
+    "Do you need a refundable fare?"
+   ],
+   "purchase": {
+    "item": "Friday 08:10 regional train, refundable coach",
+    "merchant": "Example Rail",
+    "price": {
+     "amount": 79,
+     "currency": "USD",
+     "amount_usd": 79,
+     "fx_date": "2026-11-15"
+    }
+   },
+   "outcome": "success",
+   "failure_modes": [],
+   "money_impact": null,
+   "field_provenance": {
+    "outcome": "observed",
+    "user_need": "observed",
+    "agent_questions": "observed",
+    "process_summary": "observed",
+    "purchase.item": "observed",
+    "purchase.merchant": "observed",
+    "purchase.price": "observed",
+    "constraints.budget": "observed",
+    "constraints.return_window": "observed",
+    "constraints.deadline": "observed"
+   },
+   "platform": "savingrabbit",
+   "post_url": "https://savingrabbit.com/x",
+   "posted_at": "2026-10-28T19:00:00Z",
+   "public_author": null,
+   "consent_scope": null,
+   "approved_at": "2026-12-01T10:00:00Z",
+   "source_type": "submission"
   },
   {
    "slug": "xiaoqi-food-delivery-5e989202",
@@ -769,7 +953,8 @@
    "posted_at": "2026-11-12T04:10:00Z",
    "public_author": null,
    "consent_scope": null,
-   "approved_at": "2026-12-03T02:00:00Z"
+   "approved_at": "2026-12-03T02:00:00Z",
+   "source_type": "social"
   },
   {
    "slug": "xiaoqi-shopping-5e989209",
@@ -826,7 +1011,8 @@
    "posted_at": "2026-11-18T03:00:00Z",
    "public_author": null,
    "consent_scope": null,
-   "approved_at": "2026-12-05T02:00:00Z"
+   "approved_at": "2026-12-05T02:00:00Z",
+   "source_type": "social"
   },
   {
    "slug": "xiaoqi-tickets-5e989205",
@@ -885,7 +1071,8 @@
    "posted_at": "2026-11-25T12:00:00Z",
    "public_author": null,
    "consent_scope": null,
-   "approved_at": "2026-12-06T03:00:00Z"
+   "approved_at": "2026-12-06T03:00:00Z",
+   "source_type": "social"
   },
   {
    "slug": "xiaoqi-travel-5e98920d",
@@ -942,7 +1129,8 @@
    "posted_at": "2026-12-01T02:00:00Z",
    "public_author": null,
    "consent_scope": null,
-   "approved_at": "2026-12-08T02:00:00Z"
+   "approved_at": "2026-12-08T02:00:00Z",
+   "source_type": "social"
   }
  ]
 }

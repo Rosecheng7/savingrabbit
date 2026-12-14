@@ -1,0 +1,98 @@
+// Self-check for POST /api/submit: closed by default, validation, terms version, Turnstile, rate limit, the Supabase insert.
+// Run: node test_submit_api.mjs <site-dir with terms/version.json>   (test_build_cases.py runs it against its fixture build)
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { submit, validate, socialUrl, RATE_MAX } from "./lib/submit_api.mjs";
+
+const SITE = process.argv[2];
+const VERSION = JSON.parse(fs.readFileSync(path.join(SITE, "terms/version.json"), "utf8")).version;
+const ASSETS = { async fetch(u) {
+  const p = path.join(SITE, new URL(u).pathname);
+  return fs.existsSync(p) ? new Response(fs.readFileSync(p), { headers: { "content-type": "application/json" } })
+    : new Response("<!doctype html>", { headers: { "content-type": "text/html" } });
+} };
+const kv = () => { const m = new Map(); return { get: async (k) => m.get(k) ?? null, put: async (k, v) => { m.set(k, v); }, m }; };
+const OPEN = { SUBMISSIONS_OPEN: "true", SUPABASE_URL: "https://proj.supabase.co/", SUPABASE_ANON_KEY: "anon-key", TURNSTILE_SECRET: "ts-secret", RATE_SALT: "salt" };
+const good = { contact_email: "me@example.com", story: "My agent bought the wrong size.", source_url: "", agent_name_raw: "Acme", display_name: "",
+  terms_version: VERSION, terms_accepted: true, turnstile: "tok", website: "" };
+
+const calls = [];
+let turnstilePass = true, supabaseStatus = 201;
+globalThis.fetch = async (url, init) => {
+  calls.push({ url: String(url), init });
+  if (String(url).includes("turnstile")) return new Response(JSON.stringify({ success: turnstilePass }), { status: 200 });
+  return new Response(null, { status: supabaseStatus });
+};
+const post = (body, env = OPEN, headers = {}) => submit({ env: { ASSETS, ...env }, request: new Request("https://savingrabbit.com/api/submit", {
+  method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "203.0.113.9", ...headers },
+  body: typeof body === "string" ? body : JSON.stringify(body) }) });
+const read = async (r) => ({ status: r.status, body: await r.json() });
+
+// closed unless explicitly opened and fully configured: nothing is fetched
+let r = await read(await post(good, { }));
+assert.equal(r.status, 503); assert.equal(r.body.error.code, "SUBMISSIONS_CLOSED");
+r = await read(await post(good, { ...OPEN, TURNSTILE_SECRET: "" }));
+assert.equal(r.status, 503);
+assert.equal(calls.length, 0);
+assert.equal((await submit({ env: OPEN, request: new Request("https://savingrabbit.com/api/submit") })).status, 405);
+
+// happy path: Turnstile checked, then one insert with only the anon-writable columns, return=minimal
+r = await read(await post(good));
+assert.equal(r.status, 201); assert.deepEqual([r.body.ok, r.body.authorCheck, r.body.credited], [true, false, false]);
+assert.equal(calls.length, 2);
+assert.match(calls[0].url, /challenges\.cloudflare\.com\/turnstile\/v0\/siteverify/);
+assert.equal(calls[0].init.body.get("remoteip"), "203.0.113.9");
+const ins = calls[1];
+assert.equal(ins.url, "https://proj.supabase.co/rest/v1/submissions");
+assert.equal(ins.init.headers.prefer, "return=minimal");
+assert.equal(ins.init.headers.apikey, "anon-key");
+assert.deepEqual(JSON.parse(ins.init.body), { contact_email: "me@example.com", source_url: null, story: "My agent bought the wrong size.",
+  agent_name_raw: "Acme", display_name: null, terms_version: VERSION });
+calls.length = 0;
+
+// a link to the submitter's own post, credited
+r = await read(await post({ ...good, story: "", source_url: "https://www.xiaohongshu.com/explore/abc", display_name: "Mia" }));
+assert.equal(r.status, 201); assert.equal(r.body.credited, true);
+assert.equal(JSON.parse(calls[1].init.body).story, null);
+calls.length = 0;
+
+// validation: typed errors, nothing sent
+const code = async (b, env) => (await read(await post(b, env))).body.error?.code;
+assert.equal(await code({ ...good, contact_email: "nope" }), "INVALID_FIELD");
+assert.equal(await code({ ...good, story: "", source_url: "" }), "INVALID_FIELD");
+assert.equal(await code({ ...good, story: "", source_url: "https://evil.example/x" }), "INVALID_FIELD");
+assert.equal(await code({ ...good, source_url: "http://x.com/a/status/1" }), "INVALID_FIELD");
+assert.equal(await code({ ...good, terms_accepted: "yes" }), "TERMS_NOT_ACCEPTED");
+assert.equal(await code({ ...good, terms_version: "2001-01-01" }), "TERMS_CHANGED");
+assert.equal(await code({ ...good, story: "x".repeat(20001) }), "TOO_LONG");
+assert.equal(await code("not json"), "INVALID_JSON");
+assert.equal(await code([1, 2]), "INVALID_JSON");
+assert.equal((await post(good, OPEN, { "content-type": "text/plain" })).status, 415);
+assert.equal(calls.length, 0);
+assert.ok(socialUrl("https://x.com/a/status/1") && socialUrl("https://vm.tiktok.com/x") && !socialUrl("https://x.com.evil.example/a"));
+assert.equal(validate({ ...good }, null).error[1], "TERMS_CHANGED");     // no terms published -> nothing accepted
+
+// honeypot: looks accepted, stores nothing
+r = await read(await post({ ...good, website: "http://spam" }));
+assert.equal(r.status, 201); assert.equal(calls.length, 0);
+
+// Turnstile failure: 403, no insert
+turnstilePass = false;
+assert.equal(await code(good), "CHALLENGE_FAILED");
+assert.equal(calls.filter((c) => c.url.includes("supabase")).length, 0);
+turnstilePass = true; calls.length = 0;
+
+// rate limit: RATE_MAX per hour per IP, IP stored only as a salted hash
+const rate = kv();
+for (let i = 0; i < RATE_MAX; i++) assert.equal((await post(good, { ...OPEN, SUBMIT_RATE: rate })).status, 201);
+assert.equal(await code(good, { ...OPEN, SUBMIT_RATE: rate }), "RATE_LIMITED");
+assert.ok([...rate.m.keys()].every((k) => !k.includes("203.0.113.9") && /^submit:[0-9a-f]{64}:\d+$/.test(k)));
+calls.length = 0;
+
+// store failure: 502 without echoing the row
+supabaseStatus = 401;
+r = await read(await post(good));
+assert.equal(r.status, 502); assert.ok(!JSON.stringify(r.body).includes("me@example.com"));
+
+console.log("ok: submit closed by default, validation, terms version, Turnstile, rate limit, insert shape");
