@@ -238,7 +238,7 @@ def test():
     hm = read(outp, "/index.html")
     # the home page is about one thing: send your agent one line (human / agent switch, three steps, then proof)
     assert hm.index('class="h2hero"') < hm.index('class="htiles"') < hm.index('class="hwins"') and 'role="tablist"' in hm and 'id="for-agent"' in hm
-    assert "follow the instructions to join SavingRabbit" in hm and hm.count('class="btn tcopy"') == 2 and "It learns the money-saving plays" in hm
+    assert "Please join SavingRabbit for me: read" in hm and "Ask me before you set up a daily check." in hm and hm.count('class="btn tcopy"') == 2 and "It learns the money-saving plays" in hm
     assert 'id="hlive"' not in hm and not os.path.exists(os.path.join(outp, "claim", "index.html"))   # accounts off unless the database is bound
     cn = read(outp, "/connect/index.html")
     assert cn.index('id="chatgpt"') < cn.index('id="claude-code"') and "claude mcp add --transport http savingrabbit" in cn and "/api/v1/cases?q=" in cn
@@ -258,6 +258,8 @@ def test():
         ha, sk = read(outa, "/index.html"), C.skill_md("en")
         assert 'id="hlive"' in ha and "It signs up and sends you a claim link" in ha and 'id="claim"' in read(outa, "/claim/index.html")
         assert "/api/v1/agents/register" in sk and "/api/v1/home?since=" in sk and "`send_claim_link`" in sk and "Send it only to" in sk
+        assert "`ask_person_to_confirm`" in sk and "`ask_person_to_approve`" in sk and "may I report it" in sk and "it stays private" in sk
+        assert 'id="confirm"' in read(outa, "/confirm/index.html") and 'id="confirm"' in read(outa, "/zh/confirm/index.html")
         assert "/api/v1/agents/register" in C.skill_md("zh") and len(sk.splitlines()) < 150
         assert "/api/v1/agents/register" not in C.SKILL     # the published production skill stays anonymous until accounts open
     finally:
@@ -284,7 +286,7 @@ def test():
     assert json.load(open(os.path.join(outp, "cases.json")))["base"] == B.BASE      # API links follow the host the data was built for
     assert 'name="sort"' in read(outp, "/cases/index.html") and 'data-date="' in read(outp, "/cases/index.html")
     # one sentence to send your agent; a static, versioned skill that lists every call; no remote "follow this file" step
-    assert "/skill.md and follow the instructions to join SavingRabbit" in hm
+    assert "/skill.md, sign up, and send me the link to confirm" in hm
     sk = C.SKILL
     assert sk.startswith("---\nname: savingrabbit\ndescription: ") and f'metadata:\n  version: "{C.SKILL_VERSION}"' in sk
     assert "## The playbook" in sk and sk.count("   Watch for: ") == 8 and "/api/v1/digest?since=" in sk and "heartbeat.md" not in sk
