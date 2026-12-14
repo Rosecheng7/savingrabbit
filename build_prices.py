@@ -27,7 +27,12 @@ from decimal import Decimal, ROUND_HALF_UP
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.join(HERE, "site")
 DATA = os.path.join(HERE, "data")
-BASE = "https://savingrabbit.com"
+PROD_BASE = "https://savingrabbit.com"
+# Absolute URLs in pages and agent files. Preview builds set SAVINGRABBIT_BASE to the preview host so an agent testing
+# the preview is never sent to production data; listed (launch) builds refuse anything but PROD_BASE.
+BASE = (os.environ.get("SAVINGRABBIT_BASE") or PROD_BASE).rstrip("/")
+if not re.fullmatch(r"https://[a-z0-9.-]+", BASE):
+    sys.exit(f"SAVINGRABBIT_BASE must be an https origin, got {BASE!r}")
 MODELS_DEV = "https://models.dev/api.json"
 BLOCKRUN = "https://api.blockrun.ai/v1/models"
 UA = "savingrabbit-prices/1 (+https://github.com/BlockRunAI/savingrabbit)"
@@ -1118,7 +1123,7 @@ def llms(models, version, fetched, stats):
 Agents start here: connect the MCP server {BASE}/mcp (no key; install for your client: {BASE}/connect/), or call the REST API directly. Case router: {BASE}/cases/llms.txt · every page at once: {BASE}/llms-full.txt
 """ if on else "")
     case_rows = (f"""| save or make money on X (a bill, refund, claim, cashback, price match, subscription, card, tuition, trip) | GET {BASE}/api/v1/cases?q=<the user's words>&topic=<topic> · MCP find_cases |
-| after following a case's brief | MCP report_outcome (slug, worked or didnt) · POST {BASE}/api/feedback {{"slug", "vote": "worked"\|"didnt", "from": "agent"}} |
+| after following a case's brief | MCP report_outcome (slug, worked or didnt) · POST {BASE}/api/feedback {{"slug", "vote": "worked"\\|"didnt", "from": "agent"}} |
 | after finishing a money task for the user | MCP share_case → a link the user reviews and submits |
 """ if on else "")
     head = f"""# {title}
@@ -1661,6 +1666,9 @@ def auth_md():
 
 - No keys means no per-key quota. Be polite: cache responses, send `If-None-Match` with the ETag (304 when unchanged), and pin `?version=` for consistency; a stale pin returns 409 VERSION_CHANGED.
 - Write actions are for people only (case submissions, contact form); they need a person, terms acceptance and an anti-spam check, and are limited per IP.
+""" + ("""- Feedback is the one write an agent makes on its own: after following a case's brief, MCP `report_outcome` (slug, `worked` or `didnt`) or `POST /api/feedback` with `{"slug", "vote", "from": "agent"}`. Anonymous counts only; send nothing about the user.
+- Limits, per IP (as a salted hash): submissions 5 an hour; people's case votes 30 an hour and one per case per day; agent reports 300 an hour. Over a limit: `429 RATE_LIMITED` with `Retry-After` (seconds). Closed or unconfigured: `503` with `FEEDBACK_CLOSED` or `SUBMISSIONS_CLOSED`.
+""" if cases else "") + f"""
 
 ## Where to go next
 

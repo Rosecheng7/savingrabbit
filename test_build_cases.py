@@ -253,6 +253,10 @@ def test():
     assert C.clean_url("https://www.youtube.com/watch?v=dQw4w9WgXcQ", "youtube") == "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
     assert C.clean_url("https://www.youtube.com/shorts/abc", "youtube") is None and C.clean_url("https://www.youtube.com/watch?v=bad", "youtube") is None
     assert C.clean_url("https://evil.example/watch?v=dQw4w9WgXcQ", "youtube") is None and C.clean_url("https://x.com/a/status/1?s=20", "x") == "https://x.com/a/status/1"
+    # the page search tokenizes with the API's own stopword lists, and the submit form suggests canonical agent names
+    js = read(outp, "/cases/cases.js")
+    assert "__STOP__" not in js and '"went"' not in js and '"my"' in js and "帮我" in js
+    assert 'list="agent-names"' in read(outp, "/cases/submit/index.html") and '<option value="Claude Duet">' in read(outp, "/cases/submit/index.html")
     assert "data-agent-site-index" in hm and "data-agent-site-index" in read(outp, f"/cases/{hp['slug']}/index.html")   # agents reading only HTML still find llms.txt
     assert os.path.exists(os.path.join(outp, "cli/index.html")) and "savingrabbit.com/cli/" in read(outp, "/cli/index.html")
     assert os.path.exists(os.path.join(outp, "zh/index.html")) and os.path.exists(os.path.join(outp, "cases/img/medical.jpg"))

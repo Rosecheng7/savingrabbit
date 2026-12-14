@@ -11,6 +11,9 @@ the MCP card and _routes.json all announce the cases exactly as a listed launch 
 """
 import argparse, os, shutil, sys
 
+# Machine-readable files on the preview point at the preview, not production (set before the builders import BASE).
+os.environ.setdefault("SAVINGRABBIT_BASE", "https://cases-preview.savingrabbit.pages.dev")
+
 import build_cases as C
 import build_prices as B
 

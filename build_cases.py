@@ -863,7 +863,8 @@ def case_card(c, lang):
     an = agent_name(c["agent"], lang)
     price = fmt_money(c["purchase"]["price"], lang)
     search = " ".join(x for x in [head, need, c["need"]["en"], c["need"]["zh"], c["title"]["en"], c["title"]["zh"], c["category"], c["purchase"]["item"],
-                                  c["purchase"]["merchant"], c["agent"]["name"], c["agent"]["nameZh"], t["topic"][c["topic"]]] if x).lower()
+                                  c["purchase"]["merchant"], c["agent"]["name"], c["agent"]["nameZh"], T["en"]["topic"][c["topic"]], T["zh"]["topic"][c["topic"]],
+                                  c["process"]["en"], c["process"]["zh"]] if x).lower()
     tags = ((f'<span class="tag {c["outcome"]}">{E(t["outcome"][c["outcome"]])}</span>' if c["outcome"] != "success" else "")
             + (f'<span class="tag sub">{E(t["community"])}</span>' if c["post"]["source"] == "submission" else "")
             + (f'<span class="tag rep">{E(t["reports"](c["reportCount"]))}</span>' if c["reportCount"] else ""))
@@ -886,6 +887,12 @@ def case_card(c, lang):
 
 def option(v, label):
     return f'<option value="{E(v)}">{E(label)}</option>'
+
+# Suggested names on the submit form (a datalist: free text is still accepted and the pipeline normalises it), so
+# "claude", "Claude AI" and "Claude Duet" stop arriving as separate spellings of one agent.
+AGENT_SUGGEST = ["ChatGPT Dots", "ChatGPT", "ChatGPT Agent", "Claude Duet", "Claude", "Claude Cowork", "Claude Code", "Meta Muse",
+                 "Grok Bot", "Grok", "Gemini Spark", "Gemini", "Microsoft Scout", "Perplexity Comet", "Alexa+", "Manus", "OpenClaw",
+                 "Hermes Agent", "豆包 Doubao", "千问 Qwen", "灵光 Lingguang", "Kimi", "Custom agent"]
 
 def share_cta(lang):
     t, p = T[lang], T[lang]["prefix"]
@@ -1077,6 +1084,16 @@ def render_case(S, c, cases, lang):
     S.page(path, lang, t["case_title"](an, short(title, 70)), t["case_desc"](an, money_line(c, lang), title),
            "\n".join([body]), ld, alts_for(f"/cases/{c['slug']}/"), script=True, og=f"{BASE}/cases/img/{c['topic']}.jpg")
     S.md(path, lang, case_md(c, lang))
+
+def _api_stopwords():
+    """STOP and STOP_ZH from lib/cases_api.mjs: the page search must tokenize exactly as the API does."""
+    src = open(os.path.join(HERE, "lib", "cases_api.mjs"), encoding="utf-8").read()
+    m = re.search(r'const STOP = new Set\(\(((?:"[^"]*"\s*\+?\s*)+)\)\.split\(" "\)\);', src)
+    words = "".join(re.findall(r'"([^"]*)"', m.group(1))).split()
+    zh = re.findall(r'"([^"]+)"', re.search(r"const STOP_ZH = new Set\(\[([^\]]*)\]\);", src).group(1))
+    return set(words), set(zh)
+
+API_STOP, API_STOP_ZH = _api_stopwords()
 
 def short(s, n):
     s = str(s or "")
@@ -1577,7 +1594,8 @@ def render_submit(S, lang, terms, sitekey):
                 t["sb_story_hint"], t["sb_e_story"])
             + f("f-url", t["sb_url"], '<input id="f-url" name="source_url" type="text" inputmode="url" maxlength="2000" autocorrect="off" autocapitalize="none" '
                 'spellcheck="false" aria-describedby="f-url-hint">', t["sb_url_hint"])
-            + f("f-agent", t["sb_agent"], '<input id="f-agent" name="agent_name_raw" maxlength="80">')
+            + f("f-agent", t["sb_agent"], '<input id="f-agent" name="agent_name_raw" maxlength="80" list="agent-names" autocomplete="off">'
+                + '<datalist id="agent-names">' + "".join(f'<option value="{E(n)}">' for n in AGENT_SUGGEST) + '</datalist>')
             + f("f-display", t["sb_display"], '<input id="f-display" name="display_name" maxlength="80" autocomplete="nickname" aria-describedby="f-display-hint">',
                 t["sb_display_hint"])
             + (f'<div class="box terms-short"><strong>{E(t["sb_short"])}</strong><p>{md_inline(summary)}</p></div>' if summary else "")
@@ -2011,6 +2029,21 @@ input[type=checkbox]:user-invalid~.error-msg,.field.check:has(input:user-invalid
 
 JS = r"""// savingrabbit.com/cases: filters on the case list, click-to-load post embeds, the submit form. No dependencies.
 const $ = (s, r = document) => r.querySelector(s);
+// The API's tokenizer (lib/cases_api.mjs terms): Latin words minus stopwords (plus a de-pluralised form), CJK bigrams.
+const STOP = new Set(__STOP__), STOP_ZH = new Set(__STOP_ZH__);
+const terms = (s) => {
+  const t = String(s || "").toLowerCase().normalize("NFKC"), out = new Set();
+  for (const w of t.match(/[a-z0-9]+/g) || []) {
+    if (w.length < 2 || STOP.has(w)) continue;
+    out.add(w);
+    if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) out.add(w.slice(0, -1));
+  }
+  for (const run of t.match(/[\u3400-\u9fff\uf900-\ufaff]+/g) || []) {
+    if (run.length === 1) out.add(run);
+    for (let i = 0; i + 1 < run.length; i++) if (!STOP_ZH.has(run.slice(i, i + 2))) out.add(run.slice(i, i + 2));
+  }
+  return out;
+};
 
 // ---- filters: progressive enhancement; without JS every case is listed
 const form = $("#filters");
@@ -2021,16 +2054,21 @@ if (form) {
   const keys = ["topic", "agent", "task", "cat", "band", "outcome"];
   const apply = (push) => {
     const d = new FormData(form);
-    const q = (d.get("q") || "").trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const qt = [...terms(d.get("q") || "")];
     const cons = d.getAll("cons");
     let n = 0;
     for (const c of cards) {
+      c._t = c._t || terms(c.dataset.text);
+      c._m = qt.filter((w) => c._t.has(w)).length;
       const ok = keys.every((k) => { const v = d.get(k); return !v || v === "*" || c.dataset[k] === v; })
         && cons.every((k) => c.dataset.cons.split(" ").includes(k))
-        && q.every((w) => c.dataset.text.includes(w));
+        && (!qt.length || c._m > 0);
       c.hidden = !ok;
       if (ok) n++;
     }
+    // same order rule as the API: more of the query's terms first, then the list's own order
+    const list = $("#cases");
+    (qt.length ? [...cards].sort((a, b) => b._m - a._m || cards.indexOf(a) - cards.indexOf(b)) : cards).forEach((c) => list.append(c));
     count.textContent = form.dataset.count.replace("{n}", n).replace("{total}", total);
     none.hidden = n > 0;
     if (push) {
@@ -2414,6 +2452,8 @@ def build(data, out, listed=False, fixture=False, agent_preview=False):
     if fixture and os.path.realpath(out) == os.path.realpath(SITE):
         sys.exit("refusing to write fixture cases into site/: use --out preview (the default)")
     into_site = os.path.realpath(out) == os.path.realpath(SITE)
+    if listed and BASE != B.PROD_BASE:
+        sys.exit(f"listed builds use {B.PROD_BASE}; unset SAVINGRABBIT_BASE (it is {BASE})")
     if listed and into_site and tracked_home():
         # The case homepage carries case summaries; the repo is public and takedowns must not survive in its history.
         t_ = " ".join(tracked_home())
@@ -2489,7 +2529,7 @@ def build(data, out, listed=False, fixture=False, agent_preview=False):
     S.write("/cases/llms.txt", cases_llms(cases, agents, version))
     S.write("/opensearch.xml", opensearch())
     S.write("/cases/cases.css", B.CSS + CSS_EXTRA)
-    S.write("/cases/cases.js", JS)
+    S.write("/cases/cases.js", JS.replace("__STOP__", json.dumps(sorted(API_STOP))).replace("__STOP_ZH__", json.dumps(sorted(API_STOP_ZH), ensure_ascii=False)))
     if into_site and not listed and not tracked_home() and os.path.exists(os.path.join(out, "zh", "index.html")):
         restore_cli_home(out)                             # de-listed after launch: no stale case content on the homepage
     if (fixture and agent_preview) or listed:

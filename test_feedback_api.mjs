@@ -60,6 +60,9 @@ const capEnv = envOpen();
 for (let i = 0; i < VOTE_MAX; i++) await record(capEnv, "9.9.9.9", `acme-shopping-1234abcd`, "worked");
 [st, b] = await record(capEnv, "9.9.9.9", "xiaoqi-food-delivery-5e989202", "worked");
 assert.equal(st, 429);
+const over = await feedback({ env: capEnv, request: new Request(`${SITE}/api/feedback`, { method: "POST",
+  headers: { "content-type": "application/json", origin: SITE, "cf-connecting-ip": "9.9.9.9" }, body: JSON.stringify({ slug: "acme-shopping-1234abcd", vote: "worked" }) }) });
+assert.equal(over.status, 429); assert.equal(over.headers.get("retry-after"), "3600");
 
 // agents: counted apart, no per-case limit (many users' agents share one vendor IP)
 [st, b] = await json(await post(env, { slug: "xiaoqi-food-delivery-5e989202", vote: "worked", from: "agent" }, { origin: "" }));
