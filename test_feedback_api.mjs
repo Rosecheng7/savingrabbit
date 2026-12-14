@@ -1,6 +1,6 @@
 // node test_feedback_api.mjs : /api/feedback and report_outcome against in-memory Durable Objects (no network).
 import assert from "node:assert/strict";
-import { feedback, record, VOTE_MAX } from "./lib/feedback_api.mjs";
+import { feedback, nsName, record, VOTE_MAX } from "./lib/feedback_api.mjs";
 import { CaseFeedback, SubmitLimiter } from "./workers/ratelimit/src/index.js";
 import { mcpDispatch, mcpHandle } from "./lib/prices_api.mjs";
 
@@ -105,4 +105,7 @@ assert.equal(r.structuredContent.error.code, "FEEDBACK_CLOSED");
 // other tools still go through the synchronous handler
 assert.ok((await mcpDispatch(d, { jsonrpc: "2.0", id: 3, method: "tools/list" }, {})).result.tools.length > 3);
 
+// a preview's votes never land on production's counters (one Durable Object namespace serves both)
+assert.equal(nsName("savingrabbit.com", "a-b-c"), "a-b-c"); assert.equal(nsName("www.savingrabbit.com", "a-b-c"), "a-b-c");
+assert.equal(nsName("cases-preview.savingrabbit.pages.dev", "a-b-c"), "cases-preview.savingrabbit.pages.dev|a-b-c");
 console.log("ok: feedback public positives only, private reasons, copies, export by token, agent reports apart, report_outcome over MCP");
