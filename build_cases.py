@@ -130,6 +130,7 @@ T = {
         "share_cta": "Saved or made money with an AI agent? Share what happened", "community": "Shared by a reader",
         "reports": lambda n: f"{n} reports",
         "seed_preview": "Preview: real cases from public posts, summarised by us and not yet through final review.",
+        "unverified": "Our summaries of public posts and videos, not verified with the people in them. Spot a mistake? Email hello@blockrun.ai.",
         "inferred": "inferred", "inferred_title": "Not stated in the post; reconstructed from context.",
         "idx_title": "How AI agents save and make people money: real cases | SavingRabbit",
         "idx_h1": "How people's AI agents saved or made them money",
@@ -296,6 +297,7 @@ T = {
         "share_cta": "用 AI agent 省过钱、赚过钱？分享你的经历", "community": "网友分享",
         "reports": lambda n: f"{n} 个来源",
         "seed_preview": "预览：来自公开帖子的真实案例，由我们整理摘要，尚未经过正式审核。",
+        "unverified": "来自公开帖子和视频的整理，未经当事人核实。发现错误请发邮件到 hello@blockrun.ai。",
         "inferred": "推断", "inferred_title": "原帖没有明说，是我们根据上下文推断的。",
         "idx_title": "AI agent 帮你省钱、赚钱的真实案例 | SavingRabbit",
         "idx_h1": "AI agent 帮人省钱、赚钱的真实案例",
@@ -571,6 +573,36 @@ def safe_https(url):
 def text(v):
     return v.strip() if isinstance(v, str) and v.strip() else None
 
+# ---- amounts written as text (the pipeline's amount_note: only what the post states) ----
+CUR = [(r"\$|usd\b|dollars?", "USD"), (r"¥|cny\b|rmb\b|元|块", "CNY"), (r"€|eur\b", "EUR"), (r"£|gbp\b", "GBP")]
+NUM = re.compile(r"(?:[$€£¥]\s*)?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?\s*(k\b)?", re.I)
+
+
+def amount_from_note(note):
+    """'$40/month ($480/year)' -> {amount: 40, currency: USD, period: per month}; None when nothing clear."""
+    note = (note or "").strip()
+    if not note:
+        return None
+    # ranges, per-unit rates, unsupported periods and percentages are not one amount: leave them out rather than guess
+    if re.search(r"\d\s*(?:to|–|-)\s*[$€£¥]?\s*\d|per (?:lead|unit|item|task|order|week|day)|/\s*(?:wk|week|day)\b|%|percent", note, re.I):
+        return None
+    m = NUM.search(note)
+    if not m:
+        return None
+    val = float(m.group(1).replace(",", "") + ("." + m.group(2) if m.group(2) else ""))
+    if m.group(3):
+        val *= 1000
+    head = note[: m.end() + 12].lower()
+    cur = next((c for pat, c in CUR if re.search(pat, head)), None)
+    if not cur or val <= 0:
+        return None
+    rest = re.sub(r"^\s*(?:usd|eur|gbp|cny|rmb|dollars?|euros?)\b", "", note[m.end(): m.end() + 32].lower())
+    period = ("per month" if re.match(r"\s*(?:/\s*mo(?:nth)?|per month|a month|monthly|每月|/月)", rest)
+              else "per year" if re.match(r"\s*(?:/\s*y(?:ea)?r|per year|a year|annually|yearly|每年|/年)", rest) else "one-time")
+    return {"amount": int(val) if val == int(val) else val, "currency": cur, "period": period}
+
+
+
 def normalize(row):
     """A site_cases row -> (case, None) or (None, reason). Re-applies every rule the view applies, and the display rules."""
     slug, agent = row.get("slug"), row.get("agent_slug")
@@ -578,8 +610,8 @@ def normalize(row):
         return None, "BAD_SLUG"
     if not isinstance(agent, str) or not SLUG.match(agent):
         return None, "BAD_AGENT"
-    if row.get("task_type") not in TASKS:
-        return None, "BAD_TASK"
+    if row.get("task_type") not in TASKS and row.get("task_type") not in (None, ""):
+        return None, "BAD_TASK"                       # empty means not classified: other
     if row.get("outcome") not in OUTCOMES:
         return None, "NOT_PUBLIC_OUTCOME"
     prov = row.get("field_provenance") if isinstance(row.get("field_provenance"), dict) else {}
@@ -597,6 +629,10 @@ def normalize(row):
         if not post_url:
             return None, "BAD_POST_URL"
     need = {"en": text(row.get("user_need_en")), "zh": text(row.get("user_need_zh"))}
+    need_from_title = False
+    if not (need["en"] or need["zh"]):
+        # curated rows carry one title and one summary: the title (our wording of what the post asks) is the need
+        need, need_from_title = {"en": text(row.get("title_en")), "zh": text(row.get("title_zh"))}, True
     if not (need["en"] or need["zh"]):
         return None, "NO_USER_NEED"
 
@@ -628,6 +664,12 @@ def normalize(row):
         modes = [m for m in (row.get("failure_modes") or []) if m in MODES]
     mi = row.get("money_impact") if isinstance(row.get("money_impact"), dict) else {}
     impact = {k: money(mi.get(k)) for k in GAINS + LOSSES if seen(f"money_impact.{k}") and money(mi.get(k))}
+    kinds = row.get("money_types")
+    kinds = [k for k in (kinds if isinstance(kinds, list) else str(kinds or "").split(";")) if k in GAINS + LOSSES]
+    if not impact and kinds and text(row.get("amount_note")):
+        a = amount_from_note(row["amount_note"])        # one clear amount the post states; ranges and rates are left out
+        if a and money(a):
+            impact = {kinds[0]: money(a)}
 
     author = None
     a = row.get("public_author")
@@ -641,9 +683,9 @@ def normalize(row):
     return {
         "slug": slug, "id": row.get("id"),
         "agent": {"slug": agent, "name": text(row.get("agent_name")) or agent, "nameZh": text(row.get("agent_name_zh"))},
-        "surface": text(row.get("agent_surface")), "taskType": row["task_type"], "category": text(row.get("category")),
+        "surface": text(row.get("agent_surface")), "taskType": row.get("task_type") or "other", "category": text(row.get("category")),
         "sourceLang": text(row.get("source_lang")),
-        "need": need, "needInferred": not seen("user_need"),
+        "need": need, "needInferred": not seen("user_need") and not need_from_title,
         "constraints": cons,
         "agentQuestions": qs, "questionsInferred": not seen("agent_questions"),
         "process": process, "processInferred": not seen("process_summary"),
@@ -755,7 +797,8 @@ class Site:
                                          (t["connect_nav"], "/connect/", False), (t["nav"][3], "/cases/submit/", True)))
         other = (f'<a href="{alts["en"]}">{t["en_link"]}</a>' if lang == "zh" else f'<a href="{alts[ZH]}">{t["zh_link"]}</a>') if alts else ""
         robots = "" if self.listed and not self.fixture else '<meta name="robots" content="noindex, nofollow">\n'
-        banner = f'<p class="box preview" role="note">{E(t["seed_preview"] if getattr(self, "seed", False) else t["preview"])}</p>\n' if self.fixture else ""
+        banner = (f'<p class="box preview" role="note">{E(t["seed_preview"] if getattr(self, "seed", False) else t["preview"])}</p>\n' if self.fixture
+                  else f'<p class="box preview" role="note">{E(t["unverified"])}</p>\n' if self.listed else "")
         html_ = f"""<!doctype html>
 <html lang="{t['html']}">
 <head>

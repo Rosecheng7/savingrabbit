@@ -11,37 +11,17 @@ parse is left out rather than guessed. Failures (negatives) only feed the failur
 """
 import argparse, datetime as dt, json, os, re, sys, uuid
 
+import build_cases as C
 import seed_cases as S
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXTRA_AGENTS = {"taobao-ai": ("Taobao AI", "淘宝 AI"), "instinct": ("Instinct", "Instinct")}
-CUR = [(r"\$|usd\b|dollars?", "USD"), (r"¥|cny\b|rmb\b|元|块", "CNY"), (r"€|eur\b", "EUR"), (r"£|gbp\b", "GBP")]
-NUM = re.compile(r"(?:[$€£¥]\s*)?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?\s*(k\b)?", re.I)
+amount_from_note = C.amount_from_note
 
 
 def amount(note):
-    """'$40/month ($480/year)' -> {amount: 40, currency: USD, period: per month}; None when nothing clear."""
-    note = (note or "").strip()
-    if not note:
-        return None
-    # ranges, per-unit rates, unsupported periods and percentages are not one amount: leave them out rather than guess
-    if re.search(r"\d\s*(?:to|–|-)\s*[$€£¥]?\s*\d|per (?:lead|unit|item|task|order|week|day)|/\s*(?:wk|week|day)\b|%|percent", note, re.I):
-        return None
-    m = NUM.search(note)
-    if not m:
-        return None
-    val = float(m.group(1).replace(",", "") + ("." + m.group(2) if m.group(2) else ""))
-    if m.group(3):
-        val *= 1000
-    head = note[: m.end() + 12].lower()
-    cur = next((c for pat, c in CUR if re.search(pat, head)), None)
-    if not cur or val <= 0:
-        return None
-    rest = re.sub(r"^\s*(?:usd|eur|gbp|cny|rmb|dollars?|euros?)\b", "", note[m.end(): m.end() + 32].lower())
-    period = ("per month" if re.match(r"\s*(?:/\s*mo(?:nth)?|per month|a month|monthly|每月|/月)", rest)
-              else "per year" if re.match(r"\s*(?:/\s*y(?:ea)?r|per year|a year|annually|yearly|每年|/年)", rest) else "one-time")
-    out = S.money({"amount": int(val) if val == int(val) else val, "currency": cur}, period)
-    return out
+    a = amount_from_note(note)
+    return S.money({"amount": a["amount"], "currency": a["currency"]}, a["period"]) if a else None
 
 
 def row(r, now):
