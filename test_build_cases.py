@@ -263,6 +263,10 @@ def test():
         assert "`ask_person_to_confirm`" in sk and "`ask_person_to_approve`" in sk and "may I report it" in sk and "it stays private" in sk
         assert 'id="confirm"' in read(outa, "/confirm/index.html") and 'id="confirm"' in read(outa, "/zh/confirm/index.html")
         assert "/api/v1/agents/register" in C.skill_md("zh") and len(sk.splitlines()) < 150
+        # MCP sign-in: the consent page in both languages; the skill tells app agents to sign in through their app, not register
+        az = read(outa, "/authorize/index.html")
+        assert 'id="authorize"' in az and 'id="az-email"' in az and 'id="az-yes"' in az and 'id="authorize"' in read(outa, "/zh/authorize/index.html")
+        assert "Call `account_home`" in sk and "account_report_outcome" in sk and "account_home" in C.skill_md("zh")
         assert "/api/v1/agents/register" not in C.SKILL     # the published production skill stays anonymous until accounts open
     finally:
         C.ACCOUNTS = False
@@ -441,6 +445,7 @@ def test():
         subprocess.run(["node", os.path.join(HERE, "test_status.mjs")], check=True, stderr=subprocess.DEVNULL)
         subprocess.run(["node", os.path.join(HERE, "test_agents_api.mjs")], check=True, stderr=subprocess.DEVNULL)
         subprocess.run(["node", os.path.join(HERE, "test_owners_api.mjs")], check=True, stderr=subprocess.DEVNULL)
+        subprocess.run(["node", os.path.join(HERE, "test_oauth_api.mjs")], check=True, stderr=subprocess.DEVNULL)
     else:
         print("node not found: skipped test_cases_api.mjs")
     # --- every case JSON carries a brief in both languages; partial cases never call their approach "what worked"

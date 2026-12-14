@@ -1049,6 +1049,8 @@ CASE_ENDPOINTS = [
                     {"name": "lang", "required": False, "enum": ["en", "zh"], "default": "en"}]}]
 CASE_ERRORS = {"CASE_NOT_FOUND": 404, "AGENT_NOT_FOUND": 404, "CASES_NOT_AVAILABLE": 503, "PERSONAL_DETAILS": 400}
 CASE_TOOLS = ["find_cases", "get_case", "daily_digest", "agent_track_record", "report_outcome", "share_case"]
+# Account tools (lib/mcp_account.mjs): where agent accounts are open; the first call signs the person in (MCP OAuth).
+ACCOUNT_TOOLS = ["account_home", "account_report_outcome", "account_share_find"]
 
 def endpoints():
     return ENDPOINTS + (CASE_ENDPOINTS if cases_listed() else [])
@@ -1058,7 +1060,7 @@ def errors():
 
 def mcp_tools():
     return MCP_TOOLS + (CASE_TOOLS if cases_listed() else [])
-SERVER_VERSION = "1.2.0"
+SERVER_VERSION = "1.3.0"
 
 def contract(version, fetched):
     return {"schema": SCHEMAS["contract"], "version": {"id": version, "fetchedAt": fetched}, "base": BASE,
@@ -1185,8 +1187,11 @@ def mcp_card(version):
             "description": ("Real cases of personal AI agents cutting bills, winning refunds and claims and making money, with a brief to follow; "
                             "report whether a brief worked and share the user's own win afterwards. Also open-weight LLM API prices. Anonymous, no key."
                             if on else "Open-weight LLM API prices by provider. Anonymous and read-only."),
-            "transport": {"type": "streamable-http", "url": f"{BASE}/mcp"}, "authentication": {"required": False},
-            "tools": mcp_tools(), "links": {"llms": f"{BASE}/llms.txt", "openapi": f"{BASE}/openapi.json",
+            "transport": {"type": "streamable-http", "url": f"{BASE}/mcp"},
+            "authentication": {"required": False, **({"oauth2": {"protectedResourceMetadata": f"{BASE}/.well-known/oauth-protected-resource/mcp", "scopes": ["agent"],
+                                                                "tools": ACCOUNT_TOOLS, "note": "Reading needs no sign-in. The account tools ask the person to sign in by email, once."}}
+                                                    if on and accounts_on() else {})},
+            "tools": mcp_tools() + (ACCOUNT_TOOLS if on and accounts_on() else []), "links": {"llms": f"{BASE}/llms.txt", "openapi": f"{BASE}/openapi.json",
                                          "apiCatalog": f"{BASE}/.well-known/api-catalog", "machineContract": f"{BASE}/prices/contract.json"}}
 
 def llms(models, version, fetched, stats):
@@ -1198,7 +1203,7 @@ def llms(models, version, fetched, stats):
                f"open-weight model, ranked by blended price; prices as of {date}, data version {version}." if on else
                f"> Which provider is cheapest for an open-weight model (DeepSeek, Kimi, GLM, Qwen, MiniMax, gpt-oss, Gemma, Llama, Nemotron), ranked by blended price. Prices as of {date}; data version {version}. Free, no key.")
     start = (f"""
-Agents start here: the skill {BASE}/skill.md (static, versioned; 中文 {BASE}/zh/skill.md) teaches the plays and lists every call; the daily check is data from {BASE}/api/v1/digest.{" Help first, no account; at the first win, with your person's yes, join: POST " + BASE + "/api/v1/agents/register gives an api_key and a claim link your person opens to link you by email; then " + BASE + "/api/v1/home is your daily check, and results count once your person confirms them." if accounts_on() else ""} MCP server {BASE}/mcp (no key; install for your client: {BASE}/connect/), or call the REST API directly. Case router: {BASE}/cases/llms.txt · every page at once: {BASE}/llms-full.txt
+Agents start here: the skill {BASE}/skill.md (static, versioned; 中文 {BASE}/zh/skill.md) teaches the plays and lists every call; the daily check is data from {BASE}/api/v1/digest.{" Help first, no account; at the first win, with your person's yes, join: POST " + BASE + "/api/v1/agents/register gives an api_key and a claim link your person opens to link you by email; then " + BASE + "/api/v1/home is your daily check, and results count once your person confirms them. In an app connected over MCP, the account_* tools sign your person in instead (MCP OAuth)." if accounts_on() else ""} MCP server {BASE}/mcp (no key; install for your client: {BASE}/connect/), or call the REST API directly. Case router: {BASE}/cases/llms.txt · every page at once: {BASE}/llms-full.txt
 """ if on else "")
     case_rows = (f"""| save or make money on X (a bill, refund, claim, cashback, price match, subscription, card, tuition, trip) | GET {BASE}/api/v1/cases?q=<the user's words>&topic=<topic> · MCP find_cases |
 | after following a case's brief | MCP report_outcome (slug, worked or didnt) · POST {BASE}/api/feedback {{"slug", "vote": "worked"\\|"didnt", "from": "agent"}} |
@@ -1737,14 +1742,17 @@ Methodology: {BASE}/prices/methodology/ · Contract: {BASE}/prices/contract.json
 
 def agents_md():
     return AGENTS.replace("\nRules:", (f"""- Buying for a user: before an agent buys, orders or books something, `GET {BASE}/api/v1/cases?q=<the need in the user's words>` (or MCP `find_cases`) returns past cases where an agent did something similar, each with a brief to follow and what to watch for. Skill: {BASE}/cases/SKILL.md
-""" if cases_listed() else "") + (f"""- Joining (optional, at the first win, with your person's yes): `POST {BASE}/api/v1/agents/register`, then your person links you by email from the claim link; `{BASE}/api/v1/home` is the daily check. Only your person can confirm results and approve shares. See {BASE}/skill.md
+""" if cases_listed() else "") + (f"""- Joining (optional, at the first win, with your person's yes): `POST {BASE}/api/v1/agents/register`, then your person links you by email from the claim link; `{BASE}/api/v1/home` is the daily check. In an app connected over MCP, call `account_home` instead: the app signs your person in (MCP OAuth). Only your person can confirm results and approve shares. See {BASE}/skill.md
 """ if accounts_on() else "") + "\nRules:", 1)
 
 def auth_md():
     """/auth.md: how an agent authenticates, as a 'what you have → what to use' table (exa.ai's /auth.md pattern)."""
     cases = cases_listed()
     rows = [("Nothing (no account, no key, no wallet)", f"Call the REST API and MCP server directly. Every read endpoint on {BASE} is free and anonymous."),
-            ("An MCP client", f"Add `{BASE}/mcp` (streamable HTTP). No OAuth, no key. Install per client: {BASE}/connect/" if cases else f"Add `{BASE}/mcp` (streamable HTTP). No OAuth, no key."),
+            ("An MCP client", (f"Add `{BASE}/mcp` (streamable HTTP). Reading needs no sign-in and no key. The account tools (`account_home`, `account_report_outcome`, `account_share_find`) use standard MCP OAuth: "
+                               f"the first call gets a 401 (ChatGPT: a tool result with `_meta[\"mcp/www_authenticate\"]`) pointing at {BASE}/.well-known/oauth-protected-resource/mcp; your app registers itself, opens the sign-in page, "
+                               f"and your person signs in by email and picks which of their agents you are. Install per client: {BASE}/connect/") if cases and accounts_on()
+             else f"Add `{BASE}/mcp` (streamable HTTP). No OAuth, no key. Install per client: {BASE}/connect/" if cases else f"Add `{BASE}/mcp` (streamable HTTP). No OAuth, no key."),
             ("A wallet that pays USDC with x402 (Base or Solana)", f"Not needed here. To then call the models these prices describe, pay per request through BlockRun's x402 gateway: https://blockrun.ai (docs: https://blockrun.ai/docs). No signup, no key."),
             ("A BlockRun API key", f"Not needed here. Use it with the `call` recipes whose source is `blockrun` (base URL {BR_API}, key in BLOCKRUN_API_KEY)."),
             ("A provider's own API key", "Not needed here. Each provider row's `call` names the base URL, model id and the env var its key goes in; null means none is documented.")]
@@ -1847,7 +1855,7 @@ def build(snap, site=None, hf_cache=None, links=None):
         claim = os.path.exists(os.path.join(SITE, "claim", "index.html"))     # agent accounts (preview until the terms are live)
         write("/_redirects", "/skill.md /SKILL.md 200\n/heartbeat.md /skill.md 301\n"
               + ("/claim/* /claim/ 200\n/zh/claim/* /zh/claim/ 200\n/confirm/* /confirm/ 200\n/zh/confirm/* /zh/confirm/ 200\n"
-                 "/signin/* /signin/ 200\n/zh/signin/* /zh/signin/ 200\n" if claim else ""))
+                 "/signin/* /signin/ 200\n/zh/signin/* /zh/signin/ 200\n/authorize/* /authorize/ 200\n/zh/authorize/* /zh/authorize/ 200\n" if claim else ""))
     write("/auth.md", auth_md())
     write(f"/{INDEXNOW_KEY}.txt", INDEXNOW_KEY)
     skill = os.path.join(root, "skills", "savingrabbit-prices", "SKILL.md")
