@@ -720,7 +720,7 @@
       "schema": {
        "type": "string"
       },
-      "description": "only cases published on or after this date (YYYY-MM-DD): new since your last heartbeat"
+      "description": "only cases published on or after this date (YYYY-MM-DD): new since your last check"
      },
      {
       "name": "limit",
@@ -854,6 +854,106 @@
          "properties": {
           "schema": {
            "const": "savingrabbit.case/v1"
+          },
+          "version": {
+           "$ref": "#/components/schemas/Version"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/digest": {
+   "get": {
+    "operationId": "cases_digest",
+    "summary": "The daily check (data only): new cases since your last check, newest first (at most 3, with the total), each with title, who it helps, result and slug, plus the current skill version. Send If-None-Match; an unchanged day is a 304.",
+    "parameters": [
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "your last check, YYYY-MM-DD; omitted means the last 7 days"
+     },
+     {
+      "name": "topics",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "comma-separated topics the user cares about"
+     },
+     {
+      "name": "lang",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "en",
+        "zh"
+       ],
+       "default": "en"
+      },
+      "description": ""
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "savingrabbit.digest/v1",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "schema": {
+           "const": "savingrabbit.digest/v1"
           },
           "version": {
            "$ref": "#/components/schemas/Version"

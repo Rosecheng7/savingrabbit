@@ -286,7 +286,7 @@
     {
      "name": "since",
      "required": false,
-     "description": "only cases published on or after this date (YYYY-MM-DD): new since your last heartbeat"
+     "description": "only cases published on or after this date (YYYY-MM-DD): new since your last check"
     },
     {
      "name": "limit",
@@ -326,6 +326,34 @@
     {
      "name": "version",
      "required": false
+    }
+   ]
+  },
+  {
+   "name": "cases_digest",
+   "method": "GET",
+   "path": "/api/v1/digest",
+   "schema": "savingrabbit.digest/v1",
+   "summary": "The daily check (data only): new cases since your last check, newest first (at most 3, with the total), each with title, who it helps, result and slug, plus the current skill version. Send If-None-Match; an unchanged day is a 304.",
+   "parameters": [
+    {
+     "name": "since",
+     "required": false,
+     "description": "your last check, YYYY-MM-DD; omitted means the last 7 days"
+    },
+    {
+     "name": "topics",
+     "required": false,
+     "description": "comma-separated topics the user cares about"
+    },
+    {
+     "name": "lang",
+     "required": false,
+     "enum": [
+      "en",
+      "zh"
+     ],
+     "default": "en"
     }
    ]
   },
@@ -461,6 +489,7 @@
    "compare_providers",
    "find_cases",
    "get_case",
+   "daily_digest",
    "agent_track_record",
    "report_outcome",
    "share_case"
@@ -479,7 +508,7 @@
   "methodology": "https://savingrabbit.com/prices/methodology.json",
   "changes": "https://savingrabbit.com/prices/changes.json",
   "changesAtom": "https://savingrabbit.com/prices/changes.atom",
-  "skill": "https://savingrabbit.com/SKILL.md",
+  "skill": "https://savingrabbit.com/prices/SKILL.md",
   "agents": "https://savingrabbit.com/AGENTS.md",
   "chinese": "https://savingrabbit.com/zh/prices/",
   "cases": "https://savingrabbit.com/cases.json",

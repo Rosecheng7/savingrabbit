@@ -21,6 +21,7 @@
   "compare_providers",
   "find_cases",
   "get_case",
+  "daily_digest",
   "agent_track_record",
   "report_outcome",
   "share_case"
