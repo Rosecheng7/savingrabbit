@@ -1034,9 +1034,15 @@ CASE_ENDPOINTS = [
      "parameters": [{"name": "slug", "required": True}, {"name": "lang", "required": False, "enum": ["en", "zh"], "default": "en"}, {"name": "version", "required": False}]},
     {"name": "cases_agents", "method": "GET", "path": "/api/v1/cases/agents", "schema": "savingrabbit.cases-agents/v1",
      "summary": "Each agent's reported outcomes (success share from 10 outcomes; posted outcomes, not a measured rate) and most reported failure modes.",
-     "parameters": [{"name": "agent", "required": False, "description": "slug or name; omit for all agents"}, {"name": "version", "required": False}]}]
-CASE_ERRORS = {"CASE_NOT_FOUND": 404, "AGENT_NOT_FOUND": 404, "CASES_NOT_AVAILABLE": 503}
-CASE_TOOLS = ["find_cases", "get_case", "agent_track_record"]
+     "parameters": [{"name": "agent", "required": False, "description": "slug or name; omit for all agents"}, {"name": "version", "required": False}]},
+    {"name": "case_share", "method": "GET", "path": "/api/v1/cases/share-link", "schema": "savingrabbit.case-share/v1",
+     "summary": "Draft the user's own story for them to submit: checks it for personal details (refuses, never edits) and returns a prefilled link to /cases/submit/. Nothing is stored; the person reviews, agrees to the terms and submits.",
+     "parameters": [{"name": "story", "required": False, "description": "what happened, personal details removed by you"},
+                    {"name": "source_url", "required": False, "description": "the user's own post on X, TikTok, YouTube, Xiaohongshu or Reddit"},
+                    {"name": "agent_name_raw", "required": False}, {"name": "display_name", "required": False},
+                    {"name": "lang", "required": False, "enum": ["en", "zh"], "default": "en"}]}]
+CASE_ERRORS = {"CASE_NOT_FOUND": 404, "AGENT_NOT_FOUND": 404, "CASES_NOT_AVAILABLE": 503, "PERSONAL_DETAILS": 400}
+CASE_TOOLS = ["find_cases", "get_case", "agent_track_record", "report_outcome", "share_case"]
 
 def endpoints():
     return ENDPOINTS + (CASE_ENDPOINTS if cases_listed() else [])
@@ -1046,7 +1052,7 @@ def errors():
 
 def mcp_tools():
     return MCP_TOOLS + (CASE_TOOLS if cases_listed() else [])
-SERVER_VERSION = "1.1.0"
+SERVER_VERSION = "1.2.0"
 
 def contract(version, fetched):
     return {"schema": SCHEMAS["contract"], "version": {"id": version, "fetchedAt": fetched}, "base": BASE,
@@ -1091,8 +1097,13 @@ def openapi(version):
                                   "responses": {"200": {"description": ep["schema"], "content": {"application/json": {"schema": {"type": "object", "properties": {"schema": {"const": ep["schema"]}, "version": {"$ref": "#/components/schemas/Version"}}}}}},
                                                 **{str(c): err for c in sorted({v for k, v in errors().items() if k != "METHOD_NOT_ALLOWED"})}}}}
              for ep in endpoints()}
-    return {"openapi": "3.1.0", "info": {"title": "SavingRabbit open-model price API", "version": f"{SERVER_VERSION}+{version}",
-                                         "description": "Free, anonymous, read-only. Prices are decimal strings in USD per 1M tokens."},
+    on = cases_listed()
+    return {"openapi": "3.1.0", "info": {"title": "SavingRabbit API: personal-agent cases and open-model prices" if on else "SavingRabbit open-model price API",
+                                         "version": f"{SERVER_VERSION}+{version}",
+                                         "description": ("Free and anonymous. Reads: real cases of personal AI agents saving or making people money, each with a brief, "
+                                                         "and open-weight LLM API prices (decimal strings, USD per 1M tokens). Writes: anonymous outcome counts "
+                                                         "(POST /api/feedback) and drafts the person reviews and submits themselves." if on else
+                                                         "Free, anonymous, read-only. Prices are decimal strings in USD per 1M tokens.")},
             "servers": [{"url": BASE}], "paths": paths,
             "components": {"schemas": {"Version": {"type": "object", "properties": {"id": {"type": "string"}, "fetchedAt": {"type": "string", "format": "date-time"}}},
                                        "Error": {"type": "object", "properties": {"schema": {"const": SCHEMAS["error"]}, "error": {"type": "object", "properties": {"code": {"enum": list(errors())}, "message": {"type": "string"}}}, "help": {"type": "string"}}}}}}
@@ -1105,8 +1116,11 @@ def api_catalog():
                         {"anchor": f"{BASE}/mcp", "service-desc": [{"href": f"{BASE}/.well-known/mcp.json", "type": "application/json"}]}]}
 
 def mcp_card(version):
-    return {"protocolVersion": "2025-11-25", "serverInfo": {"name": "savingrabbit-prices", "version": f"{SERVER_VERSION}+{version}"},
-            "description": "Open-weight LLM API prices by provider" + (", and past purchases by personal AI agents to reuse" if cases_listed() else "") + ". Anonymous and read-only.",
+    on = cases_listed()
+    return {"protocolVersion": "2025-11-25", "serverInfo": {"name": "savingrabbit", "title": "SavingRabbit", "version": f"{SERVER_VERSION}+{version}"},
+            "description": ("Real cases of personal AI agents cutting bills, winning refunds and claims and making money, with a brief to follow; "
+                            "report whether a brief worked and share the user's own win afterwards. Also open-weight LLM API prices. Anonymous, no key."
+                            if on else "Open-weight LLM API prices by provider. Anonymous and read-only."),
             "transport": {"type": "streamable-http", "url": f"{BASE}/mcp"}, "authentication": {"required": False},
             "tools": mcp_tools(), "links": {"llms": f"{BASE}/llms.txt", "openapi": f"{BASE}/openapi.json",
                                          "apiCatalog": f"{BASE}/.well-known/api-catalog", "machineContract": f"{BASE}/prices/contract.json"}}
@@ -1201,14 +1215,14 @@ URL templates (append `.md` for Markdown, `.json` for JSON; `/zh/` prefix for Ch
 - `/cases/agents/<agent>/` one agent's cases and track record · `/cases/versus/<agent-a>-vs-<agent-b>/` two agents compared · `/cases/stats/` totals
 - `/prices/<model-slug>/` every provider for one model · `/prices/free/` free tiers
 """ if cases_listed() else "")
-    tail_ = cases + f"""
+    tail_ = f"""
 ## SavingRabbit, the CLI
 
-SavingRabbit is also a free, open-source CLI (Apache 2.0) that joins AI coding spend (Claude Code, Cursor, Codex, Copilot) to merged pull requests: {BASE}/ · https://github.com/BlockRunAI/savingrabbit
+SavingRabbit is also a free, open-source CLI (Apache 2.0) that joins AI coding spend (Claude Code, Cursor, Codex, Copilot) to merged pull requests: {BASE}{"/cli/" if on else "/"} · https://github.com/BlockRunAI/savingrabbit
 
 SavingRabbit is run by BlockRun (https://blockrun.ai). BlockRun's listing is ranked like any other provider. To call many of these models with one key: {BR_API} (docs: {BR_API_DOC}).
 """
-    return head + rest + "\n".join(rows) + "\n" + tail_
+    return head + cases + rest + "\n".join(rows) + "\n" + tail_      # cases before the 78-row model table
 
 def sitemap(models, fetched, changed):
     """lastmod is when the page's data last changed (from the change tracker), not the build time."""
@@ -1274,7 +1288,7 @@ Sitemap: {BASE}/sitemap.xml
 ROUTES = {"version": 1, "include": ["/", "/index.md", "/llms.txt", "/robots.txt", "/sitemap.xml", "/openapi.json", "/SKILL.md", "/AGENTS.md",
                                      "/prices", "/prices.md", "/prices.json", "/prices/*", "/cases", "/cases.md", "/cases.json", "/cases/*",
                                      "/zh/*", "/terms", "/terms/*", "/connect", "/connect.md", "/connect/*", "/cli", "/cli.md", "/cli/*", "/auth.md",
-                                     "/api/v1/*", "/api/submit", "/api/feedback", "/mcp", "/.well-known/*"],
+                                     "/api/v1/*", "/api/submit", "/api/feedback", "/s/*", "/mcp", "/.well-known/*"],
           "exclude": ["/api/contact"]}
 
 # ------------------------------------------------------- Hugging Face prep ---
