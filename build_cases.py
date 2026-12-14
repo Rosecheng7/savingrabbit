@@ -258,7 +258,7 @@ T = {
         "b_got": "What it bought", "b_watch": "Watch for", "b_from": lambda m: f"from {m}", "b_for": lambda p: f"for {p}",
         "foot": ("SavingRabbit is run by <a href=\"https://blockrun.ai\">BlockRun</a>. Cases are our summaries of public posts, which we link, and of stories people sent us. "
                  "To correct or remove a case, or to report a post submitted by someone else, email <a href=\"mailto:hello@blockrun.ai\">hello@blockrun.ai</a>."),
-        "foot_twins": "This page as", "for_agents": "For agents", "zh_link": "中文", "en_link": "English",
+        "connect_nav": "Connect your agent", "connect_personal": "Personal agents", "connect_coding": "Coding agents and other MCP clients", "prices_nav": "Model prices", "foot_twins": "This page as", "for_agents": "For agents", "zh_link": "中文", "en_link": "English",
         "data_version": "Data version", "preview": "Preview build from invented sample data. Not real posts, people or agents.",
     },
     "zh": {
@@ -419,7 +419,7 @@ T = {
         "b_got": "最后买了", "b_watch": "注意", "b_from": lambda m: f"商家：{m}", "b_for": lambda p: f"价格：{p}",
         "foot": ("SavingRabbit 由 <a href=\"https://blockrun.ai\">BlockRun</a> 运营。案例是我们对公开帖子（附原帖链接）和用户投稿的摘要。"
                  "如需更正或删除案例，或者投诉有人冒用了你的帖子，请发邮件到 <a href=\"mailto:hello@blockrun.ai\">hello@blockrun.ai</a>。"),
-        "foot_twins": "本页的", "for_agents": "给 agent", "zh_link": "中文", "en_link": "English",
+        "connect_nav": "接入你的 agent", "connect_personal": "个人 agent", "connect_coding": "编程 agent 和其他 MCP 客户端", "prices_nav": "模型价格", "foot_twins": "本页的", "for_agents": "给 agent", "zh_link": "中文", "en_link": "English",
         "data_version": "数据版本", "preview": "预览版本，使用虚构的样例数据，不是真实的帖子、用户或 agent。",
     },
 }
@@ -744,8 +744,9 @@ class Site:
             js = twins(path[len(t["prefix"]):])[1]
         ld = B.ld_scripts(jsonld)
         p = t["prefix"]
-        nav = "".join(f'<a{" class=hide-sm" if i in (1, 2) else ""} href="{p}{u}">{E(n)}</a>'
-                      for i, (n, u) in enumerate(zip(t["nav"], ("/cases/", "/cases/agents/", "/cases/failures/", "/cases/submit/"))))
+        nav = "".join(f'<a{" class=hide-sm" if hide else ""}{" class=nav-cta" if u == "/connect/" else ""} href="{p}{u}">{E(n)}</a>'
+                      for n, u, hide in ((t["nav"][0], "/cases/", False), (t["nav"][1], "/cases/agents/", True),
+                                         (t["connect_nav"], "/connect/", False), (t["nav"][3], "/cases/submit/", True)))
         other = (f'<a href="{alts["en"]}">{t["en_link"]}</a>' if lang == "zh" else f'<a href="{alts[ZH]}">{t["zh_link"]}</a>') if alts else ""
         robots = "" if self.listed and not self.fixture else '<meta name="robots" content="noindex, nofollow">\n'
         banner = f'<p class="box preview" role="note">{E(t["seed_preview"] if getattr(self, "seed", False) else t["preview"])}</p>\n' if self.fixture else ""
@@ -778,7 +779,7 @@ class Site:
 </main>
 <footer><div class="wrap">
 <p>{t['foot']}</p>
-<p>{f'<a href="{p}/terms/">{t["terms_nav"]}</a> · ' if getattr(self, "terms", None) else ""}<a href="{p}/connect/">{t["agents_nav"]}</a> · {t['foot_twins']} <a href="{md}">Markdown</a>{f' · <a href="{js}">JSON</a>' if json_twin else ""} · {t['for_agents']}: <a href="/cases.json">cases.json</a> · {t['data_version']} <span class="mono">{self.version}</span>{' · ' + other if other else ''}</p>
+<p>{f'<a href="{p}/terms/">{t["terms_nav"]}</a> · ' if getattr(self, "terms", None) else ""}<a href="{p}/connect/">{t["agents_nav"]}</a> · <a href="{p}/cases/failures/">{t["nav"][2]}</a> · <a href="{p}/cases/stats/">{t["home_stats"]}</a> · <a href="/prices/">{t["prices_nav"]}</a> · {t['foot_twins']} <a href="{md}">Markdown</a>{f' · <a href="{js}">JSON</a>' if json_twin else ""} · {t['for_agents']}: <a href="/cases.json">cases.json</a> · {t['data_version']} <span class="mono">{self.version}</span>{' · ' + other if other else ''}</p>
 </div></footer>
 {'<script src="/cases/cases.js" type="module"></script>' if script else ''}
 </body>
@@ -1837,9 +1838,12 @@ def render_connect(S, lang):
         rows = "".join((f'<p class="dim">{E(lbl(label, lang))}</p><p><a class="btn" href="{E(snip)}" data-mcp-link>{E(t["connect_add"](name))}</a></p>' if kind == "link"
                         else f'<p class="dim">{E(lbl(label, lang))}</p><pre class="snippet" data-mcp-snippet>{E(snippet(snip, lang))}</pre>') for label, snip, kind in how)
         logo = {"chatgpt": "chatgpt", "claude": "claude", "meta-muse": "meta-muse", "claude-code": "claude-code", "gemini": "gemini"}.get(cid)
-        blocks.append(f'<section id="{cid}" class="client"><h2>{badge({"slug": logo, "name": name}, lang) if logo else ""}{E(name)}</h2>{rows}</section>')
+        blocks.append((cid, f'<section id="{cid}" class="client"><h2>{badge({"slug": logo, "name": name}, lang) if logo else ""}{E(name)}</h2>{rows}</section>'))
+    personal = {"chatgpt", "claude", "meta-muse", "any-agent"}
     body = (crumbs(lang, [(t["connect_h1"], None)]) + f'<h1>{E(t["connect_h1"])}</h1><p class="lead">{E(t["connect_lead"])}</p>'
-            + f'<div class="box">{md_inline(t["connect_tools"])}</div>' + "".join(blocks)
+            + f'<h2 class="grp">{E(t["connect_personal"])}</h2><div class="clients">' + "".join(b for cid, b in blocks if cid in personal) + '</div>'
+            + f'<h2 class="grp">{E(t["connect_coding"])}</h2><div class="clients">' + "".join(b for cid, b in blocks if cid not in personal) + '</div>'
+            + f'<p class="dim small note">{md_inline(t["connect_tools"])}</p>'
             + f'<section><h2>{E(t["connect_rest"])}</h2><pre class="snippet" data-mcp-snippet>curl -s "{BASE}/api/v1/cases?q=internet%20bill%20too%20high&amp;limit=3"</pre>'
               f'<p>{md_inline(t["connect_skill"])}</p></section>')
     S.page(path, lang, t["connect_title"], t["connect_lead"], body,
@@ -1981,7 +1985,19 @@ ol.xlist.bars .bar{display:block}main.wrap .vs-card h2{margin:0}
 .hsearch{display:flex;gap:8px;max-width:560px;margin:14px 0}.hsearch input{flex:1}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chip{display:inline-flex;align-items:center;border:1px solid var(--line-2);border-radius:999px;padding:4px 12px 4px 6px;color:var(--ink);background:var(--surface);font-size:14px}
 .chip:hover{text-decoration:none;border-color:var(--accent)}.chip .n{color:var(--dim);font-family:var(--mono);font-size:12px;margin-left:6px}
-@media (max-width:900px){.xhome{grid-template-columns:1fr;grid-template-areas:"hero" "side" "feed"}.x-side{position:static}}
+@media (max-width:900px){.xhome{grid-template-columns:minmax(0,1fr);grid-template-areas:"hero" "side" "feed"}.x-side{position:static;min-width:0}.xhome>*,.xframe>*,.xcase>*{min-width:0}
+  .xframe,.xcase{grid-template-columns:minmax(0,1fr)}.x-side .xbox{min-width:0;overflow:hidden}
+  .x-side .xbox{border-radius:12px}.x-side .xbox ol,.x-side .xbox ul{display:flex;gap:6px;overflow-x:auto;padding:0 12px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .x-side .xbox li{flex:none}.x-side .xbox li a{padding:5px 10px;border:1px solid var(--line-2);border-radius:999px;background:var(--paper);font-size:13px;gap:6px;white-space:nowrap}
+  .x-side .xbox li a::before{display:none}.x-side .xbox .sub{display:none}.x-side .xbox h2{font-size:15px;padding:8px 12px 6px}.x-side .xbox .more{padding:0 12px 8px;font-size:13px}
+  .x-side .board .nm{display:inline;flex:none}.x-side .related ul{display:block;padding:0}.x-side .related li a{border:0;border-radius:0;background:none;white-space:normal;padding:6px 12px}}
+@media (max-width:640px){.x-hero .hero{grid-template-columns:1fr}.x-hero .hero img{display:none}.x-hero h1{font-size:24px}
+  .x-hero .hsearch{flex-wrap:nowrap}.x-hero .hsearch input{min-width:0}.strip{border-radius:14px}}
+.nav-cta{font-weight:700;color:var(--accent)!important;white-space:nowrap}header.top nav a{white-space:nowrap}
+@media (max-width:420px){header.top nav{gap:12px;margin-left:12px}header.top nav a{font-size:14px}.by{display:none}.brand{font-size:16px}}
+.clients{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;margin:8px 0 6px}.client{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:10px 14px}
+main.wrap .client h2{font-size:16px;font-weight:800;margin:0 0 4px;display:flex;align-items:center}.client .dim{font-size:13px;margin:4px 0}.client pre.snippet{font-size:12px;margin:4px 0;background:var(--paper);max-width:none;word-break:normal;overflow-wrap:anywhere}
+.client .btn{min-height:34px;padding:6px 14px;font-size:14px;border-radius:999px}main.wrap h2.grp{font-size:18px;margin:18px 0 4px}
 @media (max-width:760px){.hero{grid-template-columns:1fr}.hero img{width:120px;height:120px;order:-1}}
 .embed{margin:12px 0}.embed .dim{margin:6px 0 0}
 .lead-form{display:grid;gap:16px;max-width:640px;margin:24px 0}.field.check{gap:8px}.field.check label{font-weight:400}

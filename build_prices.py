@@ -469,7 +469,7 @@ def ctx(n):
     return f"{n:,}" if isinstance(n, int) else "—"
 # Template strings per language. Model and provider names are never translated.
 L = {
-    "en": {"html": "en", "prefix": "", "crumb": "Model prices", "nav": ("Model prices", "Methodology", "For agents"),
+    "en": {"html": "en", "prefix": "", "crumb": "Model prices", "nav": ("Model prices", "Methodology", "For agents"), "cases_nav": "AI agent cases",
            "cheapest": "cheapest", "cn": "China region", "free": "free", "call_br": "Call via BlockRun", "call_free": "Call free, no key",
            "presets": PRESET_LABEL, "nokey": "no key", "key": "key",
            "th": ["#", "Provider", "Input", "Output", "Cache read", "Chat", "Coding", "Long output", "Context", "Call (OpenAI-compatible)", "Source", "Fetched"],
@@ -508,7 +508,7 @@ L = {
                        '<a href="/prices/free/">Free open-model APIs</a> · <a href="/prices/changes.atom">Price changes (Atom)</a>.'),
            "idx_th": ["Model", "Family", "Cheapest provider", "Input", "Output", "Cache read", "Providers"],
            "join": ", ", "sep": "; "},
-    "zh": {"html": ZH, "prefix": "/zh", "crumb": "模型价格", "nav": ("模型价格", "方法说明（英文）", "给 agent"),
+    "zh": {"html": ZH, "prefix": "/zh", "crumb": "模型价格", "nav": ("模型价格", "方法说明（英文）", "给 agent"), "cases_nav": "AI agent 案例",
            "cheapest": "最低价", "cn": "中国区", "free": "免费", "call_br": "通过 BlockRun 调用", "call_free": "免费调用，无需 key",
            "presets": {"chat": "聊天", "coding": "编程", "long_output": "长输出"}, "nokey": "无需 key", "key": "key",
            "th": ["#", "服务商", "输入", "输出", "缓存读取", "聊天", "编程", "长输出", "上下文", "调用方式（OpenAI 兼容）", "来源", "抓取日期"],
@@ -640,7 +640,7 @@ def page(path, title, desc, body, jsonld, version, fetched, lang="en", alts=None
 </head>
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="/"><img src="/logo.svg" alt="" width="28" height="28">SavingRabbit</a>
-<nav><a href="{root}">{t['nav'][0]}</a><a class="hide-sm" href="/prices/methodology/">{t['nav'][1]}</a><a class="hide-sm" href="/llms.txt">{t['nav'][2]}</a></nav></div></header>
+<nav>{('<a href="' + t['prefix'] + '/cases/">' + t['cases_nav'] + '</a>') if cases_listed() else ''}<a href="{root}">{t['nav'][0]}</a><a class="hide-sm" href="/prices/methodology/">{t['nav'][1]}</a><a class="hide-sm" href="/llms.txt">{t['nav'][2]}</a></nav></div></header>
 <main class="wrap">
 {body}
 </main>
