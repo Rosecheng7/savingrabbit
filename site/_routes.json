@@ -30,6 +30,7 @@
   "/api/v1/*",
   "/api/submit",
   "/api/feedback",
+  "/s/*",
   "/mcp",
   "/.well-known/*"
  ],

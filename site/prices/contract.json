@@ -341,6 +341,42 @@
      "required": false
     }
    ]
+  },
+  {
+   "name": "case_share",
+   "method": "GET",
+   "path": "/api/v1/cases/share-link",
+   "schema": "savingrabbit.case-share/v1",
+   "summary": "Draft the user's own story for them to submit: checks it for personal details (refuses, never edits) and returns a prefilled link to /cases/submit/. Nothing is stored; the person reviews, agrees to the terms and submits.",
+   "parameters": [
+    {
+     "name": "story",
+     "required": false,
+     "description": "what happened, personal details removed by you"
+    },
+    {
+     "name": "source_url",
+     "required": false,
+     "description": "the user's own post on X, TikTok, YouTube, Xiaohongshu or Reddit"
+    },
+    {
+     "name": "agent_name_raw",
+     "required": false
+    },
+    {
+     "name": "display_name",
+     "required": false
+    },
+    {
+     "name": "lang",
+     "required": false,
+     "enum": [
+      "en",
+      "zh"
+     ],
+     "default": "en"
+    }
+   ]
   }
  ],
  "presets": {
@@ -400,7 +436,8 @@
    "VERSION_CHANGED": 409,
    "CASE_NOT_FOUND": 404,
    "AGENT_NOT_FOUND": 404,
-   "CASES_NOT_AVAILABLE": 503
+   "CASES_NOT_AVAILABLE": 503,
+   "PERSONAL_DETAILS": 400
   }
  },
  "statuses": {
@@ -419,7 +456,9 @@
    "compare_providers",
    "find_cases",
    "get_case",
-   "agent_track_record"
+   "agent_track_record",
+   "report_outcome",
+   "share_case"
   ],
   "serverCard": "https://savingrabbit.com/.well-known/mcp.json"
  },
