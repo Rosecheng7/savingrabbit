@@ -30,7 +30,7 @@ def test():
     # --- gate: the build re-applies the view's rules
     assert r["cases"] == 14, r
     assert r["rejected"] == {"NOT_PUBLIC_OUTCOME": 1, "OUTCOME_NOT_OBSERVED": 1, "BAD_POST_URL": 1, "BAD_SLUG": 1}, r["rejected"]
-    assert r["statsDropped"] == 1 and r["months"] == ["2026-12", "2026-11", "2026-10"], r
+    assert r["statsDropped"] == 2 and r["months"] == ["2026-12", "2026-11", "2026-10"], r
     files = everything(out)
     blob = "\n".join(files.values())
     for bad in ("evil.example", "Buy a laptop.", "Buy a desk lamp.", "/cases/agents/index.html\"", "author_hash", "xsec_token", "xsec_source",
@@ -55,6 +55,25 @@ def test():
     jacket = by_agent_task(data, "lumen-shopper", "shopping")
     jj = json.load(open(os.path.join(out, f"cases/{jacket['slug']}.json")))["case"]
     assert jj["failureModes"] == ["overspend"] and jj["moneyImpact"]["overspend"]["amount"] == 6
+    no_mi = copy.deepcopy(data)                                      # money_impact.<key> is per key; a whole-object key counts for nothing
+    r_mi = by_agent_task(no_mi, "lumen-shopper", "shopping")
+    r_mi["field_provenance"]["money_impact"] = r_mi["field_provenance"].pop("money_impact.overspend")
+    assert C.normalize(r_mi)[0]["moneyImpact"] == {}
+
+    # --- reported outcomes: exact counts, share only from MIN_SHARE_N, honest about dropped months
+    ag = {a["slug"]: a for a in json.load(open(os.path.join(out, "cases/agents.json")))["agents"]}
+    xo = ag["xiaoqi"]["reportedOutcomes"]
+    assert (xo["success"], xo["partial"], xo["failure"], xo["total"], xo["successShare"]) == (38, 9, 14, 61, 0.62), xo
+    assert "2026-12" not in xo["byMonth"] and list(xo["byMonth"]) == ["2026-10", "2026-11"]
+    assert ag["orbit-voice"]["reportedOutcomes"]["successShare"] is None and ag["orbit-voice"]["reportedOutcomes"]["total"] == 7
+    xh = read(out, "/cases/agents/xiaoqi/index.html")
+    assert "62% of the 61 reported outcomes were successes" in xh and "not a measured success rate" in xh and "add up to less than the total" in xh
+    assert "add up to less than the total" not in read(out, "/cases/agents/acme-agent/index.html")
+    assert "Too few reported outcomes" in read(out, "/cases/agents/orbit-voice/index.html")
+    assert "1 success and 1 partial success." in read(out, "/cases/agents/orbit-voice/index.html")
+    assert "成功 38 个" in read(out, "/zh/cases/agents/xiaoqi/index.html") and "62% 是成功" in read(out, "/zh/cases/agents/xiaoqi/index.html")
+    bad = [{"agent_slug": "x", "month": None, "outcome": "success", "cases": 5, "period_cases": 9}]   # counts do not add up
+    assert C.normalize_outcomes(bad) == ({}, 1)
 
     # --- authors: only with consent (the view nulls public_author otherwise)
     shoes = by_agent_task(data, "acme-agent", "shopping")

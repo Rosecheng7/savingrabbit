@@ -265,7 +265,7 @@ npx wrangler pages deploy site --project-name savingrabbit --branch prices-previ
 
 ## Agent purchase cases (savingrabbit.com/cases)
 
-A case library of personal AI agents spending money for people (shopping, food delivery, travel, tickets, subscriptions). `build_cases.py` (standard library only) reads the JSON snapshots the social-data pipeline exports (`gs://blockrun-social-site/v1/latest/{cases,failure_stats}.json`, private) and writes `/cases/` (filters and search), one page per case, per-agent pages, an aggregate failure report and a submit form, in English and Chinese, each with `.md` and `.json` twins.
+A case library of personal AI agents spending money for people (shopping, food delivery, travel, tickets, subscriptions). `build_cases.py` (standard library only) reads the JSON snapshots the social-data pipeline exports (`gs://blockrun-social-site/v1/latest/{cases,failure_stats,outcome_stats}.json`, private) and writes `/cases/` (filters and search), one page per case, per-agent pages, an aggregate failure report and a submit form, in English and Chinese, each with `.md` and `.json` twins.
 
 ```sh
 python3 build_cases.py --fixtures data/cases_fixture   # invented sample data -> preview/ (never site/)
@@ -274,7 +274,7 @@ python3 build_cases.py                                  # fetch with your gcloud
 python3 build_cases.py --offline                        # rebuild site/ from data/cases/
 ```
 
-Rules the build enforces, on top of the pipeline's views: only `success` and `partial` cases get a page; failures are counted, never listed, and counts under 3 are dropped. Facts (price, merchant, constraints, failure modes) appear only when the post shows them; inferred narrative is marked. Post text and media are never copied, and X and TikTok embeds load only on click. Authors are named only with their consent. The generated pages and `data/cases/` are gitignored and rebuilt from scratch each time, so a case taken down upstream is gone from the site and was never in this public repo.
+Rules the build enforces, on top of the pipeline's views: only `success` and `partial` cases get a page; failures are counted, never listed, and failure-mode counts under 3 are dropped. Agent pages show a reported success share only from 10 reported outcomes, labelled as what people posted about, not a measured rate. Facts (price, merchant, constraints, failure modes) appear only when the post shows them; inferred narrative is marked. Post text and media are never copied, and X and TikTok embeds load only on click. Authors are named only with their consent. The generated pages and `data/cases/` are gitignored and rebuilt from scratch each time, so a case taken down upstream is gone from the site and was never in this public repo.
 
 Pages carry `noindex` until the build runs with `--listed`. Launch checklist: `python3 build_cases.py --listed`, then `python3 build_prices.py --offline` (regenerates `_routes.json`, `robots.txt` and `llms.txt` with the cases), then deploy `site/`.
 

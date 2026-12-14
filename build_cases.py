@@ -6,6 +6,7 @@ Reads the JSON snapshots the social-data pipeline exports from its two site view
 
   gs://blockrun-social-site/v1/latest/cases.json          site_cases: approved, non-promotional success/partial cases
   gs://blockrun-social-site/v1/latest/failure_stats.json  site_failure_stats: agent x failure_mode x month, cells < 3 folded or dropped
+  gs://blockrun-social-site/v1/latest/outcome_stats.json  site_outcome_stats: exact outcome counts per agent, by month and all-time
 
 Each file is {"schema_version": "1", "snapshot_id", "generated_at", "rows": [...]}; unknown keys are ignored.
 and writes static pages, each with a .md and .json twin, into site/:
@@ -50,7 +51,7 @@ SITE = os.path.join(HERE, "site")
 PREVIEW = os.path.join(HERE, "preview")
 SNAP_DIR = os.path.join(HERE, "data", "cases")            # gitignored: a takedown must not live on in git history
 GCS = "https://storage.googleapis.com/blockrun-social-site/v1/latest/"
-FILES = ("cases.json", "failure_stats.json")
+FILES = ("cases.json", "failure_stats.json", "outcome_stats.json")
 SCHEMA_VERSION = "1"
 TOKEN_ENV = "SAVINGRABBIT_GCS_TOKEN"
 
@@ -63,6 +64,7 @@ MODES = ["wrong_item", "overspend", "price_hallucination", "unauthorized_action"
 STAT_MODES = MODES + ["other"]             # 'other' = cells under 3 folded together by the view
 BANDS = [("lt25", 0, 25), ("25-100", 25, 100), ("100-500", 100, 500), ("500plus", 500, None)]
 K_MIN = 3                                  # the view drops cells under this; we re-check
+MIN_SHARE_N = 10                           # a reported success share is shown only from this many reported outcomes
 PLATFORMS = {"x": ("X", ("x.com", "twitter.com")), "tiktok": ("TikTok", ("tiktok.com",)),
              "xhs": ("小红书 Xiaohongshu", ("xiaohongshu.com", "xhslink.com")), "reddit": ("Reddit", ("reddit.com",))}
 EMBED = {"x", "tiktok"}                    # official embeds, loaded on click; xhs and reddit get a link
@@ -116,11 +118,19 @@ T = {
         "not_shown": "Not shown in the post.",
         "ag_idx_title": "Personal AI agents compared on real purchases | SavingRabbit cases",
         "ag_idx_h1": "Agents", "ag_idx_lead": "Every agent with at least one published case or counted failure, with the failure modes reported for it.",
-        "ag_th": ["Agent", "Published cases", "Success", "Partial", "Most reported failure"],
+        "ag_th": ["Agent", "Published cases", "Reported outcomes", "Reported success share", "Most reported failure"],
+        "ag_idx_note": f"Reported success share is the share of successes among outcomes people posted about, not a measured success rate; it is shown from {MIN_SHARE_N} reported outcomes.",
         "ag_title": lambda a: f"{a} purchase cases and failure modes | SavingRabbit",
         "ag_h1": lambda a: f"{a}: what it bought for people",
         "ag_desc": lambda a, n: f"{n} published cases of {a} buying things for people, and the failure modes reported for it in public posts.",
-        "ag_lead": lambda a, n, s, p: f"{n} published cases for {a}: {s} successes and {p} partial successes.",
+        "ag_lead": lambda a, n, s, p: f"{pl(n, 'published case', 'published cases')} for {a}: {pl(s, 'success', 'successes')} and {pl(p, 'partial success', 'partial successes')}.",
+        "ag_out_h": "Reported outcomes",
+        "ag_out": lambda s, p, f, n: f"In public posts about this agent: {pl(s, 'success', 'successes')}, {pl(p, 'partial success', 'partial successes')} and {pl(f, 'failure', 'failures')} ({n} in all).",
+        "ag_share": lambda pct, n: f"{pct}% of the {n} reported outcomes were successes. These are outcomes people chose to post about, not a measured success rate.",
+        "ag_month_note": "Months with fewer than 3 reported outcomes are not listed, so the months add up to less than the total.",
+        "ag_share_low": lambda n: f"Too few reported outcomes to show a share yet ({n}; we show one from {MIN_SHARE_N}).",
+        "ag_out_none": "No outcomes reported for this agent yet (we count from 3 posts).",
+        "ag_month_th": ["Month", "Success", "Partial", "Failure", "All"],
         "ag_modes": "Failure modes reported", "ag_modes_none": "No failure mode has been reported 3 or more times in a month for this agent yet.",
         "ag_cases": "Published cases",
         "mode_th": ["Failure mode", "Reports"],
@@ -194,11 +204,19 @@ T = {
         "not_shown": "原帖没有展示。",
         "ag_idx_title": "个人 AI agent 真实购物表现对比 | SavingRabbit 案例库",
         "ag_idx_h1": "Agent 列表", "ag_idx_lead": "所有至少有一个公开案例或失败统计的 agent，以及它们被报告的失败模式。",
-        "ag_th": ["Agent", "公开案例", "成功", "部分成功", "最常见的失败"],
+        "ag_th": ["Agent", "公开案例", "被报告的结果", "报告成功占比", "最常见的失败"],
+        "ag_idx_note": f"报告成功占比是用户主动发帖的结果中成功所占的比例，不是实测成功率；满 {MIN_SHARE_N} 个结果才显示。",
         "ag_title": lambda a: f"{a} 代买案例与失败模式 | SavingRabbit",
         "ag_h1": lambda a: f"{a} 帮人买了什么",
         "ag_desc": lambda a, n: f"{a} 帮人买东西的 {n} 个公开案例，以及公开帖子里报告的失败模式。",
         "ag_lead": lambda a, n, s, p: f"{a} 共有 {n} 个公开案例：成功 {s} 个，部分成功 {p} 个。",
+        "ag_out_h": "被报告的结果",
+        "ag_out": lambda s, p, f, n: f"公开帖子里关于这个 agent 的结果：成功 {s} 个，部分成功 {p} 个，失败 {f} 个（共 {n} 个）。",
+        "ag_share": lambda pct, n: f"{n} 个被报告的结果中，{pct}% 是成功。这些是用户主动发帖的结果，不是实测成功率。",
+        "ag_month_note": "不足 3 个结果的月份不单独列出，所以各月合计会少于总数。",
+        "ag_share_low": lambda n: f"被报告的结果还太少，暂不显示比例（目前 {n} 个，满 {MIN_SHARE_N} 个才显示）。",
+        "ag_out_none": "这个 agent 还没有被报告的结果（满 3 条帖子才统计）。",
+        "ag_month_th": ["月份", "成功", "部分成功", "失败", "合计"],
         "ag_modes": "被报告的失败模式", "ag_modes_none": "这个 agent 还没有哪种失败模式在单月内被报告 3 次以上。",
         "ag_cases": "公开案例",
         "mode_th": ["失败模式", "次数"],
@@ -278,9 +296,9 @@ def read_dir(d):
     return envs
 
 def as_data(envs):
-    c, s = envs["cases.json"], envs["failure_stats.json"]
-    return {"cases": c["rows"], "failure_stats": s["rows"], "fetchedAt": c.get("generated_at"),
-            "snapshot": {"cases": c.get("snapshot_id"), "failureStats": s.get("snapshot_id")}}
+    c, s, o = envs["cases.json"], envs["failure_stats.json"], envs["outcome_stats.json"]
+    return {"cases": c["rows"], "failure_stats": s["rows"], "outcome_stats": o["rows"], "fetchedAt": c.get("generated_at"),
+            "snapshot": {"cases": c.get("snapshot_id"), "failureStats": s.get("snapshot_id"), "outcomeStats": o.get("snapshot_id")}}
 
 def load(args):
     """-> (data, out_dir, is_fixture). Live reads keep the export's bytes in data/cases/, so --offline and diffs see exactly what was fetched."""
@@ -401,8 +419,8 @@ def normalize(row):
     modes = []
     if row["outcome"] == "partial" and seen("failure_modes"):
         modes = [m for m in (row.get("failure_modes") or []) if m in MODES]
-    mi = row.get("money_impact") if isinstance(row.get("money_impact"), dict) and seen("money_impact") else {}
-    impact = {k: money(mi.get(k)) for k in ("overspend", "unauthorized_charge", "refunded") if money(mi.get(k))}
+    mi = row.get("money_impact") if isinstance(row.get("money_impact"), dict) else {}
+    impact = {k: money(mi.get(k)) for k in ("overspend", "unauthorized_charge", "refunded") if seen(f"money_impact.{k}") and money(mi.get(k))}
 
     author = None
     a = row.get("public_author")
@@ -439,6 +457,36 @@ def normalize_stats(rows):
                     "month": month, "mode": mode, "cases": n, "agentMonthCases": tot if isinstance(tot, int) else None})
     return out, dropped
 
+def normalize_outcomes(rows):
+    """site_outcome_stats rows -> ({agent_slug: {"agent", "all": counts|None, "months": {YYYY-MM: counts}}}, dropped).
+    Counts are exact per outcome; a whole agent-period under K_MIN is dropped (the view already does this)."""
+    groups, dropped = defaultdict(dict), 0
+    for r in rows or []:
+        slug, oc, n, tot = r.get("agent_slug"), r.get("outcome"), r.get("cases"), r.get("period_cases")
+        month = None if r.get("month") is None else str(r["month"])[:7]
+        if (not isinstance(slug, str) or not SLUG.match(slug) or oc not in ("success", "partial", "failure") or not isinstance(n, int) or n < 0
+                or not isinstance(tot, int) or tot < K_MIN or (month is not None and not re.fullmatch(r"\d{4}-\d{2}", month))):
+            dropped += 1
+            continue
+        g = groups[slug].setdefault(month, {"agent": {"slug": slug, "name": text(r.get("agent_name")) or slug, "nameZh": text(r.get("agent_name_zh"))},
+                                             "success": 0, "partial": 0, "failure": 0, "total": tot})
+        g[oc] = n
+    out = {}
+    for slug, periods in groups.items():
+        ok = {m: g for m, g in periods.items() if g["success"] + g["partial"] + g["failure"] == g["total"]}
+        dropped += len(periods) - len(ok)       # counts that do not add up to their period total are not shown
+        if not ok:
+            continue
+        first = next(iter(ok.values()))
+        strip = lambda g: {k: g[k] for k in ("success", "partial", "failure", "total")}
+        out[slug] = {"agent": first["agent"], "all": strip(ok[None]) if None in ok else None,
+                     "months": {m: strip(g) for m, g in sorted((m, g) for m, g in ok.items() if m is not None)}}
+    return out, dropped
+
+def share(o):
+    """Reported success share in whole percent, or None below MIN_SHARE_N."""
+    return round(100 * o["success"] / o["total"]) if o and o["total"] >= MIN_SHARE_N else None
+
 # ---------------------------------------------------------------- rendering ---
 
 def pick(d, lang):
@@ -455,6 +503,9 @@ def src_lattr(c, lang):
     """Fact text (item, merchant, category, constraint values) is in the post's language."""
     sl = c["sourceLang"]
     return "" if not sl or sl == lang or (lang == "zh" and sl.startswith("zh")) else f' lang="{E(sl)}"'
+
+def pl(n, one, many):
+    return f"{n} {one if n == 1 else many}"
 
 def agent_name(a, lang):
     return (a.get("nameZh") or a["name"]) if lang == "zh" else a["name"]
@@ -732,12 +783,14 @@ def case_json(c):
 
 # ------------------------------------------------------------ agents & stats ---
 
-def agent_rows(cases, stats):
+def agent_rows(cases, stats, outcomes):
     agents = {}
     for c in cases:
         agents.setdefault(c["agent"]["slug"], dict(c["agent"]))
     for s in stats:
         agents.setdefault(s["agent"]["slug"], dict(s["agent"]))
+    for slug, o in outcomes.items():
+        agents.setdefault(slug, dict(o["agent"]))
     out = []
     for slug, a in agents.items():
         mine = [c for c in cases if c["agent"]["slug"] == slug]
@@ -745,8 +798,10 @@ def agent_rows(cases, stats):
         for s in stats:
             if s["agent"]["slug"] == slug:
                 modes[s["mode"]] += s["cases"]
+        o = outcomes.get(slug) or {"all": None, "months": {}}
         out.append({**a, "cases": mine, "success": sum(c["outcome"] == "success" for c in mine),
-                    "partial": sum(c["outcome"] == "partial" for c in mine), "modes": modes})
+                    "partial": sum(c["outcome"] == "partial" for c in mine), "modes": modes,
+                    "reported": o["all"], "reportedMonths": o["months"]})
     return sorted(out, key=lambda a: (-len(a["cases"]), a["name"].lower()))
 
 def mode_table(t, modes):
@@ -764,15 +819,18 @@ def render_agents(S, agents, lang):
     t, p = T[lang], T[lang]["prefix"]
     path = f"{p}/cases/agents/"
     th = t["ag_th"]
+    pct = lambda a: f"{share(a['reported'])}%" if share(a["reported"]) is not None else "—"
+    rep_n = lambda a: a["reported"]["total"] if a["reported"] else "—"
     rows = "".join(f'<tr><td><a href="{p}/cases/agents/{a["slug"]}/">{E(agent_name(a, lang))}</a></td><td>{len(a["cases"])}</td>'
-                   f'<td>{a["success"]}</td><td>{a["partial"]}</td><td class="l">{E(top_mode(t, a["modes"]))}</td></tr>' for a in agents)
+                   f'<td>{rep_n(a)}</td><td>{pct(a)}</td><td class="l">{E(top_mode(t, a["modes"]))}</td></tr>' for a in agents)
     body = (crumbs(lang, [(t["nav"][0], "/cases/"), (t["nav"][1], None)]) + f'<h1>{E(t["ag_idx_h1"])}</h1><p class="lead">{E(t["ag_idx_lead"])}</p>'
-            + f'<div class="tbl"><table><thead><tr>{"".join(f"<th>{E(h)}</th>" for h in th[:4])}<th class="l">{E(th[4])}</th></tr></thead><tbody>{rows}</tbody></table></div>')
+            + f'<div class="tbl"><table><thead><tr>{"".join(f"<th>{E(h)}</th>" for h in th[:4])}<th class="l">{E(th[4])}</th></tr></thead><tbody>{rows}</tbody></table></div>'
+            + f'<p class="dim">{E(t["ag_idx_note"])}</p>')
     S.page(path, lang, t["ag_idx_title"], t["ag_idx_lead"], body, [breadcrumb_ld(lang, [(t["nav"][0], "/cases/"), (t["nav"][1], "/cases/agents/")])],
            alts_for("/cases/agents/"))
     S.md(path, lang, "\n".join([f"# {t['ag_idx_h1']}", "", t["ag_idx_lead"], "", "| " + " | ".join(th) + " | Page |", "|---|---|---|---|---|---|"]
-                               + [f"| {md_cell(agent_name(a, lang))} | {len(a['cases'])} | {a['success']} | {a['partial']} | {top_mode(t, a['modes'])} | "
-                                  f"{BASE}{p}/cases/agents/{a['slug']}.md |" for a in agents]))
+                               + [f"| {md_cell(agent_name(a, lang))} | {len(a['cases'])} | {rep_n(a)} | {pct(a)} | {top_mode(t, a['modes'])} | "
+                                  f"{BASE}{p}/cases/agents/{a['slug']}.md |" for a in agents] + ["", t["ag_idx_note"]]))
     for a in agents:
         render_agent(S, a, lang)
 
@@ -782,20 +840,47 @@ def render_agent(S, a, lang):
     an = agent_name(a, lang)
     n = len(a["cases"])
     trail = [(t["nav"][0], "/cases/"), (t["nav"][1], "/cases/agents/"), (an, None)]
+    out_html, out_md = reported_block(t, a)
     body = (crumbs(lang, trail) + f'<h1>{E(t["ag_h1"](an))}</h1><p class="lead">{E(t["ag_lead"](an, n, a["success"], a["partial"]))}</p>'
+            + f'<h2>{E(t["ag_out_h"])}</h2>{out_html}'
             + f'<h2>{E(t["ag_modes"])}</h2>' + (mode_table(t, a["modes"]) + f'<p class="dim">{E(t["fr_box"])}</p>' if a["modes"] else f'<p class="dim">{E(t["ag_modes_none"])}</p>')
             + (f'<h2>{E(t["ag_cases"])}</h2><ol class="cases">' + "".join(case_card(c, lang) for c in a["cases"]) + "</ol>" if a["cases"] else ""))
     S.page(path, lang, t["ag_title"](an), t["ag_desc"](an, n), body,
            [breadcrumb_ld(lang, [(x, u or f"/cases/agents/{a['slug']}/") for x, u in trail])], alts_for(f"/cases/agents/{a['slug']}/"))
-    lines = [f"# {t['ag_h1'](an)}", "", t["ag_lead"](an, n, a["success"], a["partial"]), "", f"## {t['ag_modes']}", ""]
+    lines = [f"# {t['ag_h1'](an)}", "", t["ag_lead"](an, n, a["success"], a["partial"]), "", f"## {t['ag_out_h']}", "", out_md, "", f"## {t['ag_modes']}", ""]
     lines += ([f"- {t['mode'][m]} (`{m}`): {k}" for m, k in sorted(a["modes"].items(), key=lambda kv: -kv[1])] + ["", t["fr_box"]]) if a["modes"] else [t["ag_modes_none"]]
     if a["cases"]:
         lines += ["", f"## {t['ag_cases']}", ""] + [f"- {pick(c['need'], lang)[0]} ({t['outcome'][c['outcome']]}): {BASE}{p}/cases/{c['slug']}.md" for c in a["cases"]]
     S.md(path, lang, "\n".join(lines))
 
+def reported_block(t, a):
+    """-> (html, markdown) for the reported-outcomes section of an agent page."""
+    o = a["reported"]
+    if not o:
+        return f'<p class="dim">{E(t["ag_out_none"])}</p>', t["ag_out_none"]
+    months = list(a["reportedMonths"])
+    pct = share(o)
+    lines = [t["ag_out"](o["success"], o["partial"], o["failure"], o["total"]), t["ag_share"](pct, o["total"]) if pct is not None else t["ag_share_low"](o["total"])]
+    partial_months = months and sum(g["total"] for g in a["reportedMonths"].values()) != o["total"]
+    note = t["ag_month_note"] if partial_months else ""
+    th = t["ag_month_th"]
+    table = ""
+    if months:
+        table = (f'<div class="tbl"><table><thead><tr>{"".join(f"<th>{E(h)}</th>" for h in th)}</tr></thead><tbody>'
+                 + "".join(f'<tr><td>{m}</td><td>{g["success"]}</td><td>{g["partial"]}</td><td>{g["failure"]}</td><td>{g["total"]}</td></tr>'
+                           for m, g in reversed(a["reportedMonths"].items())) + "</tbody></table></div>"
+                 + (f'<p class="dim">{E(note)}</p>' if note else ""))
+    md_table = ("\n\n| " + " | ".join(th) + " |\n|---|---|---|---|---|\n" + "\n".join(
+        f"| {m} | {g['success']} | {g['partial']} | {g['failure']} | {g['total']} |" for m, g in reversed(a["reportedMonths"].items()))
+        + (f"\n\n{note}" if note else "")) if months else ""
+    return (f'<p>{E(lines[0])}</p><p{"" if pct is not None else " class=dim"}>{E(lines[1])}</p>{table}', " ".join(lines) + md_table)
+
 def agent_json(a):
+    o = a["reported"]
     return {"slug": a["slug"], "name": a["name"], "nameZh": a["nameZh"], "url": f"{BASE}/cases/agents/{a['slug']}/",
             "publishedCases": len(a["cases"]), "success": a["success"], "partial": a["partial"],
+            "reportedOutcomes": ({**o, "successShare": share(o) / 100 if share(o) is not None else None, "minForShare": MIN_SHARE_N,
+                                  "note": "Outcomes people chose to post about, not a measured success rate.", "byMonth": a["reportedMonths"]} if o else None),
             "failureModes": dict(sorted(a["modes"].items(), key=lambda kv: -kv[1])), "cases": [c["slug"] for c in a["cases"]]}
 
 def matrix(stats):
@@ -1086,11 +1171,13 @@ def build(data, out, listed=False, fixture=False):
         sys.exit("duplicate case slugs: " + ", ".join(s for s, n in slugs.items() if n > 1))
     cases.sort(key=lambda c: (str(c["approvedAt"] or ""), c["slug"]), reverse=True)
     stats, dropped = normalize_stats(data.get("failure_stats"))
+    outcomes, o_dropped = normalize_outcomes(data.get("outcome_stats"))
+    dropped += o_dropped
     generated = data.get("fetchedAt") or "1970-01-01T00:00:00Z"
-    version = version_of([case_json(c) for c in cases], stats)
+    version = version_of([case_json(c) for c in cases], [stats, outcomes])
     clear(out)
     S = Site(out, version, generated, listed, fixture)
-    agents = agent_rows(cases, stats)
+    agents = agent_rows(cases, stats, outcomes)
     for lang in T:
         render_index(S, cases, lang)
         for c in cases:
