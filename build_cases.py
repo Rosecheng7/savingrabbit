@@ -173,7 +173,7 @@ T = {
         "ag_cases": "Published cases",
         "mode_th": ["Failure mode", "Reports"],
         "fr_title": "AI agent purchase failures by agent and failure mode | SavingRabbit",
-        "fr_h1": "How personal agents fail when they spend money",
+        "fr_h1": "How personal agents fail when they spend money", "fr_empty": "No failure has been reported often enough to count yet: a mode shows here once it appears in 3 or more cases for one agent in one month.",
         "fr_desc": "Counts of reported failure modes (wrong item, overspend, price hallucination, acting without approval and more) by agent and month, from public posts.",
         "fr_lead": lambda a, b: f"Reported failure modes by agent, from public posts dated {a} to {b}.",
         "fr_box": ("Counts are cases that mention a failure mode, from approved, non-promotional posts. In each agent-month, a mode with fewer than 3 cases is folded "
@@ -202,6 +202,8 @@ T = {
         "sb_delete": f"To delete your submission, or to report someone submitting your post as theirs, email {DEL}.",
         "sb_err": "Couldn't send. You can also email hello@savingrabbit.com.", "sb_req": "Fields marked * are required.",
         "sb_e_email": "Add an email we can reach you at.", "sb_e_story": "Tell us what happened, or add a link to your post.",
+        "sb_agent_h": "Let your agent fill it in", "sb_agent_p": "If your agent is connected to SavingRabbit, ask it to share what it did: it drafts this form for you (share_case), and you check it and press send.",
+        "sb_full_h": "Most useful to send",
         "sb_full": ("Full conversations are the most useful thing you can send: they let other people's agents reuse what worked. "
                     "For now, paste the relevant part into the box; a file upload is coming."),
         "sb_closed": "Submissions open once our terms are published. Until then, email your story to hello@savingrabbit.com.",
@@ -229,7 +231,7 @@ T = {
         "st_h1": "What personal AI agents saved and made, in numbers",
         "st_lead": lambda n, back, nb, earned, ne, d: f"{n} published cases. {nb} saved, refunded or recovered a stated {back} in total; {ne} earned {earned}. Recurring savings count once. Data as of {d}.",
         "st_topic": "Money by topic", "st_agent": "Published cases by agent", "st_top": "Biggest results",
-        "st_th_topic": ["Topic", "Cases", "With an amount", "Total (USD)"], "st_th_agent": ["Agent", "Published cases", "Total (USD)", "Reported success"],
+        "st_sit": "Cases by situation", "st_th_topic": ["Topic", "Cases", "With an amount", "Total (USD)"], "st_th_agent": ["Agent", "Published cases", "Total (USD)", "Reported success"],
         "st_method": ("How we count: only amounts the source states, converted to USD at the date shown on each case; one amount per case (the first of saved, earned, "
                       "refunded, recovered, avoided); a monthly or yearly saving counts once. Reported success is the share of successes among outcomes people "
                       "posted about, not a measured rate."),
@@ -245,8 +247,10 @@ T = {
         "reuse": "Give this to your agent",
         "md_similar": lambda sim, share: f"Similar cases: `GET {sim}` (add `&q=<the user's words>`), or MCP `find_cases`. When you finish a money task for a user, offer `share_case` / `{share}` so they can share it.", "reuse_lead": "A brief you can paste into your own agent: the goal, the limits to set, what to ask, what worked and what to watch for.",
         "copy": "Copy brief", "copied": "Copied", "selected": "Selected: press Ctrl+C or ⌘C",
-        "b_head": lambda a, o, url: f"Reference case from savingrabbit.com: what {a} did for someone ({o.lower()}). Use it as a pattern; check current prices, terms and stock before acting. {url}",
-        "b_goal": "Goal", "b_cons": "Limits to confirm with the user", "b_ask": "Questions the agent asked", "b_how": "Approach that worked", "b_did": "What the agent did", "colon": ": ", "semi": "; ", "comma": " ",
+        "b_head": lambda a, tp, o: f"SavingRabbit case brief · {a} · {tp} · {o}",
+        "b_goal": "The person wanted", "b_cons": "Confirm these limits with your user first", "b_ask": "Ask your user", "b_how": "Approach that worked", "b_did": "What the agent did (it did not fully work)",
+        "b_result": "Result they reported", "b_result_v": lambda m: f"{m}. One person's result, not a promise.",
+        "b_rules_h": "Before you act", "b_rules": "check today's prices, terms and stock, and get your user's OK before you pay, sign or send anything for them.", "colon": ": ", "semi": "; ", "comma": " ",
         "b_got": "What it bought", "b_watch": "Watch for", "b_from": lambda m: f"from {m}", "b_for": lambda p: f"for {p}",
         "foot": ("SavingRabbit is run by <a href=\"https://blockrun.ai\">BlockRun</a>. Cases are our summaries of public posts, which we link, and of stories people sent us. "
                  "To correct or remove a case, or to report a post submitted by someone else, email <a href=\"mailto:hello@blockrun.ai\">hello@blockrun.ai</a>."),
@@ -332,7 +336,7 @@ T = {
         "ag_cases": "公开案例",
         "mode_th": ["失败模式", "次数"],
         "fr_title": "AI agent 代买失败统计：按 agent 和失败模式 | SavingRabbit",
-        "fr_h1": "个人 agent 花钱时会怎么出错",
+        "fr_h1": "个人 agent 花钱时会怎么出错", "fr_empty": "目前还没有哪种失败被报告到足够多次：同一个 agent 在同一个月里有 3 个以上案例提到同一种失败，才会在这里显示。",
         "fr_desc": "按 agent 和月份统计的失败模式（买错、超预算、价格说错、未经确认下单等），来自公开帖子。",
         "fr_lead": lambda a, b: f"按 agent 统计的失败模式，来自 {a} 至 {b} 的公开帖子。",
         "fr_box": ("数字是提到某种失败模式的案例数，只统计审核通过、非软广的帖子。每个 agent 每月不足 3 个案例的失败模式并入「其他」，"
@@ -360,6 +364,8 @@ T = {
         "sb_delete": f"申请删除自己的投稿，或者投诉有人冒用了你的帖子，请发邮件到 {DEL}。",
         "sb_err": "提交失败。也可以发邮件到 hello@savingrabbit.com。", "sb_req": "标 * 的为必填项。",
         "sb_e_email": "请填写可以联系到你的邮箱。", "sb_e_story": "请讲讲经过，或者填写你的帖子链接。",
+        "sb_agent_h": "让你的 agent 帮你填", "sb_agent_p": "如果你的 agent 已经接入 SavingRabbit，让它分享刚才做的事：它会替你填好这张表（share_case），你检查一下再点发送。",
+        "sb_full_h": "最有价值的内容",
         "sb_full": "完整的 agent 对话最有价值：别人的 agent 可以直接复用成功的做法。目前请把相关部分粘贴到文本框里，文件上传功能稍后上线。",
         "sb_closed": "条款正式发布后开放投稿。在那之前，可以把你的经历发邮件到 hello@savingrabbit.com。",
         "terms_title": "条款 | SavingRabbit", "terms_desc": "向 savingrabbit.com 投稿时你同意的条款。",
@@ -386,7 +392,7 @@ T = {
         "st_h1": "个人 AI agent 省钱赚钱数据",
         "st_lead": lambda n, back, nb, earned, ne, d: f"共 {n} 个公开案例。其中 {nb} 个合计省下、退回或追回 {back}，{ne} 个赚到 {earned}（按月或按年的省钱只计一次）。数据截至 {d}。",
         "st_topic": "各分类金额", "st_agent": "各 agent 的公开案例", "st_top": "金额最大的案例",
-        "st_th_topic": ["分类", "案例数", "写明金额", "合计（美元）"], "st_th_agent": ["Agent", "公开案例", "合计（美元）", "报告成功占比"],
+        "st_sit": "各情况的案例数", "st_th_topic": ["分类", "案例数", "写明金额", "合计（美元）"], "st_th_agent": ["Agent", "公开案例", "合计（美元）", "报告成功占比"],
         "st_method": ("统计口径：只计来源写明的金额，按每个案例显示的日期换算成美元；每个案例只计一个金额（依次取省了、赚了、退回、追回、避免损失）；"
                       "按月或按年的省钱只计一次。报告成功占比是用户主动发帖的结果中成功所占的比例，不是实测成功率。"),
         "table": "表格", "usd": "美元",
@@ -401,8 +407,10 @@ T = {
         "reuse": "交给你的 agent",
         "md_similar": lambda sim, share: f"类似案例：`GET {sim}`（加上 `&q=<用户的原话>`），或 MCP `find_cases`。帮用户完成一次省钱或赚钱的任务后，可以用 `share_case` / `{share}` 请用户分享经历。", "reuse_lead": "可以直接粘贴给你自己的 agent：目标、要设的限制、要问的问题、有效的做法和需要注意的坑。",
         "copy": "复制方案", "copied": "已复制", "selected": "已选中：按 Ctrl+C 或 ⌘C 复制",
-        "b_head": lambda a, o, url: f"参考案例（来自 savingrabbit.com）：{a} 帮人做过的一件事（{o}）。请当作参考做法使用，动手前确认当前价格、条款和库存。{url}",
-        "b_goal": "目标", "b_cons": "需要和用户确认的限制", "b_ask": "agent 问过的问题", "b_how": "有效的做法", "b_did": "agent 的做法", "colon": "：", "semi": "；", "comma": "，",
+        "b_head": lambda a, tp, o: f"SavingRabbit 案例方案 · {a} · {tp} · {o}",
+        "b_goal": "当事人想要", "b_cons": "先和你的用户确认这些限制", "b_ask": "先问你的用户", "b_how": "有效的做法", "b_did": "agent 的做法（没有完全成功）",
+        "b_result": "当事人报告的结果", "b_result_v": lambda m: f"{m}。这是一个人的结果，不是承诺。",
+        "b_rules_h": "动手之前", "b_rules": "确认今天的价格、条款和库存；替用户付钱、签字或发送任何东西之前，先得到用户同意。", "colon": "：", "semi": "；", "comma": "，",
         "b_got": "最后买了", "b_watch": "注意", "b_from": lambda m: f"商家：{m}", "b_for": lambda p: f"价格：{p}",
         "foot": ("SavingRabbit 由 <a href=\"https://blockrun.ai\">BlockRun</a> 运营。案例是我们对公开帖子（附原帖链接）和用户投稿的摘要。"
                  "如需更正或删除案例，或者投诉有人冒用了你的帖子，请发邮件到 <a href=\"mailto:hello@blockrun.ai\">hello@blockrun.ai</a>。"),
@@ -1033,7 +1041,7 @@ def render_case(S, c, cases, lang):
     sec.append(f'<section class="reuse"><div class="rhead"><h2 id="reuse-h">{E(t["reuse"])}</h2>'
                f'<button type="button" class="btn primary" id="copy-brief" hidden data-copied="{E(t["copied"])}" data-selected="{E(t["selected"])}">{E(t["copy"])}</button></div>'
                f'<p class="dim small">{E(t["reuse_lead"])}</p>'
-               f'<details><summary>{E(t["show_brief"])}</summary><pre id="brief" tabindex="0" aria-labelledby="reuse-h">{E(brief(c, lang))}</pre></details></section>')
+               f'{brief_html(c, lang)}<pre id="brief" hidden>{E(brief(c, lang))}</pre></section>')
     def side_list(h, xs):
         rows = "".join(f'<li><a href="{p}/cases/{x["slug"]}/">{badge(x["agent"], lang)}<span class="tx"><span class="nm"{lattr(heading(x, lang)[1], lang)}>{E(heading(x, lang)[0])}</span>'
                        f'<span class="dim">{E(agent_name(x["agent"], lang))} · {E(t["topic"][x["topic"]])}</span></span></a></li>' for x in xs)
@@ -1094,14 +1102,22 @@ def case_md(c, lang):
         L_ += ["", t["anon"]]
     return "\n".join(L_)
 
-def brief(c, lang):
-    """Plain-text brief an agent can follow: the reusable part of a case, inferred parts marked, facts only when observed."""
+def sentences(text, lang):
+    """Split a narrative into sentences for bullet points; never rewrites the words."""
+    text = (text or "").strip()
+    if not text:
+        return []
+    parts = re.split(r"(?<=[。！？])|(?<=[.!?])\s+(?=[A-Z0-9\"'“(])", text)
+    return [x.strip() for x in parts if x and x.strip()]
+
+def brief_parts(c, lang):
+    """-> (header, [(label, [lines])]): the reusable part of a case, inferred parts marked, facts only when observed."""
     t, p = T[lang], T[lang]["prefix"]
-    col, semi = t["colon"], t["semi"]
+    col = t["colon"]
     need, _ = pick(c["need"], lang)
     proc, _ = pick(c["process"], lang)
-    i = lambda flag: f" ({t['inferred']})" if flag and lang == "en" else (f"（{t['inferred']}）" if flag else "")
-    cons = semi.join(f"{t['cons'].get(k, k.replace('_', ' '))}{col}{fmt_money(v['money'], lang) if 'money' in v else v['value']}" for k, v in c["constraints"].items())
+    i = lambda flag: (f" ({t['inferred']})" if lang == "en" else f"（{t['inferred']}）") if flag else ""
+    cons = [f"{t['cons'].get(k, k.replace('_', ' '))}{col}{fmt_money(v['money'], lang) if 'money' in v else v['value']}" for k, v in c["constraints"].items()]
     pu = c["purchase"]
     got = t["comma"].join(x for x in [pu["item"], t["b_from"](pu["merchant"]) if pu["merchant"] else None,
                                       t["b_for"](fmt_money(pu["price"], lang)) if pu["price"] else None] if x)
@@ -1110,22 +1126,42 @@ def brief(c, lang):
     if wk:
         watch.append(wk + i(c["worthKnowingInferred"]))
     money = money_line(c, lang)
-    how = t["b_how"] if c["outcome"] == "success" else t["b_did"]
-    lines = [t["b_head"](agent_name(c["agent"], lang), t["outcome"][c["outcome"]], f"{BASE}{p}/cases/{c['slug']}/"), "",
-             f"{t['b_goal']}{i(c['needInferred'])}{col}{need}"]
+    an = agent_name(c["agent"], lang)
+    header = [t["b_head"](an, t["topic"][c["topic"]], t["outcome"][c["outcome"]]), f"{BASE}{p}/cases/{c['slug']}/"]
+    secs = [(t["b_goal"] + i(c["needInferred"]), [need])]
     if cons:
-        lines.append(f"{t['b_cons']}{col}{cons}")
+        secs.append((t["b_cons"], cons))
     if c["agentQuestions"]:
-        lines.append(f"{t['b_ask']}{i(c['questionsInferred'])}{col}" + " / ".join(c["agentQuestions"]))
+        secs.append((t["b_ask"] + i(c["questionsInferred"]), list(c["agentQuestions"])))
     if proc:
-        lines.append(f"{how}{i(c['processInferred'])}{col}{proc}")
+        secs.append(((t["b_how"] if c["outcome"] == "success" else t["b_did"]) + i(c["processInferred"]), sentences(proc, lang)))
     if got:
-        lines.append(f"{t['b_got']}{col}{got}")
+        secs.append((t["b_got"], [got]))
     if money:
-        lines.append(f"{t['money_back']}{col}{money}")
+        secs.append((t["b_result"], [t["b_result_v"](money)]))
     if watch:
-        lines.append(f"{t['b_watch']}{col}" + semi.join(watch))
+        secs.append((t["b_watch"], watch))
+    secs.append((t["b_rules_h"], [t["b_rules"]]))
+    return header, secs
+
+def brief(c, lang):
+    """Plain-text brief an agent can follow (what the copy button copies, the .md and the API carry)."""
+    header, secs = brief_parts(c, lang)
+    col = T[lang]["colon"]
+    lines = header + [""]
+    for label, items in secs:
+        if len(items) == 1:
+            lines.append(f"{label}{col}{items[0]}")
+        else:
+            lines.append(f"{label}{col.rstrip()}")
+            lines += [f"- {x}" for x in items]
     return "\n".join(lines)
+
+def brief_html(c, lang):
+    header, secs = brief_parts(c, lang)
+    rows = "".join(f'<div class="bsec"><h3>{E(label)}</h3>' + (f'<p>{E(items[0])}</p>' if len(items) == 1 else '<ul>' + "".join(f'<li>{E(x)}</li>' for x in items) + '</ul>') + '</div>'
+                   for label, items in secs)
+    return f'<div class="bcard"><p class="bhead">{E(header[0])}</p>{rows}</div>'
 
 def case_json(c):
     return {"slug": c["slug"], "url": f"{BASE}/cases/{c['slug']}/", "agent": c["agent"], "surface": c["surface"], "taskType": c["taskType"],
@@ -1362,8 +1398,10 @@ def render_failures(S, stats, lang):
     months = sorted({s["month"] for s in stats}, reverse=True)
     span = (months[-1], months[0]) if months else ("—", "—")
     trail = [(t["nav"][0], "/cases/"), (t["nav"][2], None)]
-    body = (crumbs(lang, trail) + f'<h1>{E(t["fr_h1"])}</h1><p class="lead">{E(t["fr_lead"](*span))}</p><div class="box">{E(t["fr_box"])}</div>'
-            + f'<h2>{E(t["fr_total"])}</h2>' + stats_table(t, lang, stats, monthly=False)
+    body = (crumbs(lang, trail) + f'<h1>{E(t["fr_h1"])}</h1>'
+            + (f'<p class="lead">{E(t["fr_lead"](*span))}</p>' if months else f'<p class="lead">{E(t["fr_empty"])}</p>')
+            + f'<p class="dim small note">{E(t["fr_box"])}</p>'
+            + (f'<h2>{E(t["fr_total"])}</h2>' + stats_table(t, lang, stats, monthly=False) if stats else "")
             + (f'<h2>{E(t["fr_months"])}</h2><ul>' + "".join(f'<li><a href="{p}/cases/failures/{m}/">{m}</a></li>' for m in months) + "</ul>" if months else ""))
     S.page(path, lang, t["fr_title"], t["fr_desc"], body, [breadcrumb_ld(lang, [(t["nav"][0], "/cases/"), (t["nav"][2], "/cases/failures/")])],
            alts_for("/cases/failures/"))
@@ -1500,7 +1538,10 @@ def render_submit(S, lang, terms, sitekey):
         + (f'<span id="{id_}-hint" class="dim">{E(hint)}</span>' if hint else "")
         + (f'<span id="{id_}-err" class="error-msg"><span role="img" aria-label="{E(t["error"])}">✕</span> {E(err)}</span>' if err else "") + "</div>")
     trail = [(t["nav"][0], "/cases/"), (t["nav"][3], None)]
-    intro = crumbs(lang, trail) + f'<h1 id="sb-h">{E(t["sb_h1"])}</h1><p class="lead">{E(t["sb_lead"])}</p><p>{E(t["sb_full"])}</p>'
+    head_ = f'<h1 id="sb-h">{E(t["sb_h1"])}</h1><p class="lead">{E(t["sb_lead"])}</p>'
+    side_ = (f'<section class="xbox pad"><h2>{E(t["sb_agent_h"])}</h2><p>{E(t["sb_agent_p"])}</p><p><a href="{p}/connect/">{E(t["strip_more"])} →</a></p></section>'
+             f'<section class="xbox pad"><h2>{E(t["sb_full_h"])}</h2><p>{E(t["sb_full"])}</p></section>')
+    intro = crumbs(lang, trail) + head_ + f'<p>{E(t["sb_full"])}</p>'
     if not (terms and sitekey):
         body = intro + f'<p class="box">{md_inline(t["sb_closed"])}</p>'
         S.page(path, lang, t["sb_title"], t["sb_desc"], body, [breadcrumb_ld(lang, [(t["nav"][0], "/cases/"), (t["nav"][3], "/cases/submit/")])],
@@ -1531,7 +1572,7 @@ def render_submit(S, lang, terms, sitekey):
             '<div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>'
             f'<div class="field"><button class="btn primary" type="submit">{E(t["sb_send"])}</button><p id="sb-status" role="status" class="dim"></p></div></form>'
             '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>')
-    body = intro + form
+    body = crumbs(lang, trail) + xframe(head_ + form, side_)
     S.page(path, lang, t["sb_title"], t["sb_desc"], body, [breadcrumb_ld(lang, [(t["nav"][0], "/cases/"), (t["nav"][3], "/cases/submit/")])],
            alts_for("/cases/submit/"), script=True, json_twin=False)
     S.md(path, lang, f"# {t['sb_h1']}\n\n{t['sb_lead']}\n\n{t['sb_full']}\n\nForm: {BASE}{path} · Terms: {BASE}{p}/terms/ · Email: hello@savingrabbit.com",
@@ -1609,13 +1650,24 @@ def render_stats(S, cases, agents, lang):
     a_rows = [[f'<a href="{p}/cases/agents/{a["slug"]}/">{E(agent_name(a, lang))}</a>', len(a["cases"]), usd(a_total(a)), a_share(a)] for a in ags if a["cases"]]
     back, nb, earned, ne = money_split(cases)
     lead = t["st_lead"](len(cases), usd(back), nb, usd(earned), ne, S.generated[:10])
-    body = (crumbs(lang, [(t["nav"][0], "/cases/"), (t["st_h1"], None)]) + f'<h1>{E(t["st_h1"])}</h1><p class="lead">{E(lead)}</p>'
+    most = max((len(a["cases"]) for a in ags), default=1) or 1
+    a_list = "".join(f'<li><a href="{p}/cases/agents/{a["slug"]}/">{badge(a, lang)}<span class="nm">{E(agent_name(a, lang))}'
+                     + (f'<span class="sub">{E(t["ag_rep_n"](a_share(a)))}</span>' if a_share(a) != "—" else "")
+                     + f'</span><span class="bar" style="--w:{round(100 * len(a["cases"]) / most)}%" aria-hidden="true"></span><span class="n">{len(a["cases"])}</span></a></li>'
+                     for a in ags if a["cases"])
+    tmost = max((r["cases"] for r in ts), default=1) or 1
+    t_list = "".join(f'<li><a href="{p}/cases/topics/{r["topic"]}/"><span class="ticon" aria-hidden="true">{TOPIC_ICON[r["topic"]]}</span><span class="nm">{E(t["topic"][r["topic"]])}</span>'
+                     f'<span class="bar" style="--w:{round(100 * r["cases"] / tmost)}%" aria-hidden="true"></span><span class="n">{r["cases"]}</span></a></li>'
+                     for r in sorted(ts, key=lambda r: (-r["cases"], TOPICS.index(r["topic"]))))
+    main = (f'<h1>{E(t["st_h1"])}</h1><p class="lead">{E(lead)}</p>'
+            + f'<h2>{E(t["st_agent"])}</h2><ol class="xlist board bars">{a_list}</ol>'
+            + f'<details class="tbl-more"><summary>{E(t["table"])}</summary>{html_table(t["st_th_agent"], a_rows)}</details>'
+            + f'<h2>{E(t["st_sit"])}</h2><ol class="xlist bars">{t_list}</ol>'
             + f'<h2>{E(t["st_topic"])}</h2>' + svg_bars([(t["topic"][r["topic"]], r["totalUsd"], f'{t["topic"][r["topic"]]}: {usd(r["totalUsd"])}') for r in ts], t["st_topic"])
-            + f'<details><summary>{E(t["table"])}</summary>{html_table(t["st_th_topic"], t_rows)}</details>'
-            + f'<h2>{E(t["st_agent"])}</h2>' + svg_bars([(agent_name(a, lang), len(a["cases"]), f'{agent_name(a, lang)}: {len(a["cases"])}') for a in ags if a["cases"]], t["st_agent"], fmt=str)
-            + f'<details><summary>{E(t["table"])}</summary>{html_table(t["st_th_agent"], a_rows)}</details>'
+            + f'<details class="tbl-more"><summary>{E(t["table"])}</summary>{html_table(t["st_th_topic"], t_rows)}</details>'
             + f'<h2>{E(t["st_top"])}</h2><ol class="cases">{"".join(case_card(c, lang) for c, _ in top)}</ol>'
-            + f'<p class="dim">{E(t["st_method"])}</p>')
+            + f'<p class="dim small note">{E(t["st_method"])}</p>')
+    body = crumbs(lang, [(t["nav"][0], "/cases/"), (t["st_h1"], None)]) + f'<div class="x-main">{main}</div>'
     S.page(path, lang, t["st_title"], lead, body,
            [breadcrumb_ld(lang, [(t["nav"][0], "/cases/"), (t["st_h1"], "/cases/stats/")]),
             {"@context": "https://schema.org", "@type": "Dataset", "name": t["st_h1"], "description": lead, "url": f"{BASE}{path}", "dateModified": S.generated,
@@ -1664,11 +1716,20 @@ def render_versus(S, agents, lang):
                 [t["vs_rows"][2], usd(ca["total"]), usd(cb["total"])], [t["vs_rows"][3], best(ca["best"]), best(cb["best"])],
                 [t["vs_rows"][4], tops(ca), tops(cb)], [t["vs_rows"][5], ca["share"], cb["share"]], [t["vs_rows"][6], E(ca["fail"]), E(cb["fail"])]]
         both = [k for k in ca["topics"] if k in cb["topics"]]
-        head = ["", f'<a href="{p}/cases/agents/{a["slug"]}/">{E(an)}</a>', f'<a href="{p}/cases/agents/{b["slug"]}/">{E(bn)}</a>']
         trail = [(t["nav"][0], "/cases/"), (t["vs_h1"](an, bn), None)]
-        body = (crumbs(lang, trail) + f'<h1>{E(t["vs_h1"](an, bn))}</h1><p class="lead">{E(t["vs_lead"](an, bn))}</p>' + html_table(head, rows)
-                + (f'<h2>{E(t["vs_both"])}</h2><ul>' + "".join(f'<li><a href="{p}/cases/topics/{k}/">{E(t["topic"][k])}</a></li>' for k in both) + "</ul>" if both else "")
-                + f'<p class="dim">{E(t["st_method"])}</p>')
+        def card(x, c):
+            big = badge(x, lang).replace('width="22" height="22"', 'width="48" height="48"')
+            chips = "".join(f'<a href="{p}/cases/topics/{k}/">{TOPIC_ICON[k]} {E(t["topic"][k])}</a>' for k in c["topics"])
+            facts = dl([(t["vs_rows"][0], str(c["cases"])), (t["vs_rows"][5], E(c["share"])), (t["vs_rows"][6], E(c["fail"]))])
+            latest = "".join(case_card(y, lang) for y in x["cases"][:3])
+            return (f'<section class="vs-card"><a class="vs-name" href="{p}/cases/agents/{x["slug"]}/">{big}<span>{E(agent_name(x, lang))}</span></a>{facts}'
+                    f'<nav class="topics">{chips}</nav><ol class="cases">{latest}</ol></section>')
+        main = (f'<h1>{E(t["vs_h1"](an, bn))}</h1><p class="lead">{E(t["vs_lead"](an, bn))}</p>'
+                + (f'<p class="vs-both">{E(t["vs_both"])}: ' + " · ".join(f'<a href="{p}/cases/topics/{k}/">{TOPIC_ICON[k]} {E(t["topic"][k])}</a>' for k in both) + '</p>' if both else "")
+                + f'<div class="vs-grid">{card(a, ca)}{card(b, cb)}</div>'
+                + f'<details class="tbl-more"><summary>{E(t["table"])}</summary>{html_table(["", E(an), E(bn)], rows)}</details>'
+                + f'<p class="dim small">{E(t["st_method"])}</p>')
+        body = crumbs(lang, trail) + main
         S.page(path, lang, t["vs_title"](an, bn), t["vs_lead"](an, bn), body, [breadcrumb_ld(lang, [(x, u or f"/cases/versus/{slug}/") for x, u in trail])],
                alts_for(f"/cases/versus/{slug}/"))
         S.md(path, lang, "\n".join([f"# {t['vs_h1'](an, bn)}", "", t["vs_lead"](an, bn), "", md_table(["", an, bn], rows), "", t["st_method"]]))
@@ -1864,7 +1925,23 @@ ol.xlist li a{display:flex;align-items:center;gap:10px;padding:8px 16px;color:va
 ol.xlist li a::before{content:counter(r);width:16px;color:var(--dim);font-size:13px;flex:none}ol.xlist .nm{flex:1;min-width:0;font-weight:700}ol.xlist .n{color:var(--dim);font-size:14px;white-space:nowrap}
 .xbox.pad{padding:4px 0 10px}.xbox.pad>p,.xbox.pad>.tbl,.xbox.pad>div{margin:4px 16px;font-size:14px}.xbox.pad .tbl table{font-size:13px}.xbox.pad th,.xbox.pad td{padding:4px 6px}
 .x-main nav.topics{gap:6px;margin:8px 0 10px}.x-main nav.topics a{padding:4px 10px;font-size:13px}.note{margin:10px 0}.tbl-more{margin:10px 0;font-size:14px}.tbl-more summary{cursor:pointer;color:var(--accent)}
+.bcard{border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:10px 14px;margin:8px 0 0}.bcard .bhead{font-size:13px;color:var(--dim);margin:0 0 4px}
+.bcard .bsec{padding:6px 0;border-top:1px dashed var(--line)}.bcard .bsec:first-of-type{border-top:0}.bcard h3{font-size:13px;font-weight:700;color:var(--dim);margin:0 0 2px}
+.bcard p,.bcard ul{margin:0;font-size:14px}.bcard ul{padding-left:18px}.bcard li{margin:2px 0}
+#submit-case{max-width:620px}#submit-case .field{margin:0 0 10px}#submit-case label{font-size:14px}#submit-case input:not([type=checkbox]){min-height:40px;padding:8px 12px}
+#submit-case textarea{min-height:150px}#submit-case .dim{font-size:13px}#submit-case .terms-short{font-size:13px;padding:10px 12px;margin:10px 0}#submit-case .terms-short p{margin:4px 0 0}
+#submit-case button[type=submit]{width:auto;padding:10px 28px;border-radius:999px}
+ol.xlist.bars li a{display:grid;grid-template-columns:16px 24px minmax(120px,200px) minmax(0,1fr) 36px;gap:0 10px}ol.xlist.bars li a::before{grid-column:1}
+ol.xlist.bars .bar{height:14px;width:var(--w);background:var(--accent);border-radius:0 4px 4px 0;opacity:.85}ol.xlist.bars .n{text-align:right}ol.xlist.bars .ticon{font-size:16px;text-align:center}
+ol.xlist.bars .badge{margin:0}
+.vs-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;margin:10px 0}@media (max-width:820px){.vs-grid{grid-template-columns:1fr}}
+.vs-card{border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--surface);min-width:0}.vs-card ol.cases{margin:10px 0 0;background:var(--paper)}
+.vs-name{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;color:var(--ink)}.vs-name .badge,.vs-name .badge.logo{width:48px;height:48px;margin:0}.vs-name .badge:not(.logo){font-size:16px}
+.vs-card dl.kv{display:flex;flex-wrap:wrap;gap:2px 6px;margin:8px 0;font-size:14px;grid-template-columns:none}.vs-card dl.kv dt{color:var(--dim)}.vs-card dl.kv dd{margin:0 12px 0 0}
+.vs-card nav.topics{gap:6px;margin:6px 0}.vs-card nav.topics a{padding:3px 9px;font-size:12px}.vs-both{font-size:14px;margin:4px 0 8px}
 main.wrap .xbox h2{font-size:17px;font-weight:800;margin:0;padding:10px 16px 4px}
+main.wrap .xpost section h2{font-size:13px;font-weight:700;color:var(--dim);margin:0 0 4px}main.wrap .xpost .reuse .rhead h2{margin:0}
+ol.xlist.bars .bar{display:block}main.wrap .vs-card h2{margin:0}
 .x-main #filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 8px;margin:6px 0}.x-main #filters .field{margin:0}.x-main #filters .q{grid-column:1/-1}
 .x-main #filters label,.x-main #filters legend{font-size:12px;color:var(--dim)}.x-main #filters #f-q-hint{display:none}.x-main #filters select,.x-main #filters input[type=search]{min-height:36px;padding:6px 10px;font-size:14px}
 .x-main #filters input[type=search]{border-radius:999px;padding:8px 14px}.x-main #filters .actions{align-self:end}.x-main #filters .actions .btn{min-height:36px;padding:6px 12px;font-size:13px}

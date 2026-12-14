@@ -125,11 +125,11 @@ def test():
     assert os.path.exists(os.path.join(out, "cases/topics/travel.json")) and not os.path.exists(os.path.join(out, "cases/topics/medical"))
     idx = read(out, "/cases/index.html")
     assert '<nav class="topics"' in idx and 'href="/cases/topics/travel/"' in idx and 'href="/cases/submit/"' in idx and 'data-topic="price_match"' in idx
-    assert "Money: Saved $56" in json.load(open(os.path.join(out, f"cases/{hp['slug']}.json")))["case"]["brief"]["en"]
+    assert "Result they reported: Saved $56. One person" in json.load(open(os.path.join(out, f"cases/{hp['slug']}.json")))["case"]["brief"]["en"]
     wk_row = copy.deepcopy(hp); wk_row["field_provenance"].pop("worth_knowing")
     wk_case = C.normalize(wk_row)[0]
     assert wk_case["worthKnowingInferred"] and C.case_json(wk_case)["worthKnowing"]["provenance"] == "inferred"
-    assert "(inferred)" in C.brief(wk_case, "en").splitlines()[-1] and "（推断）" in C.brief(wk_case, "zh").splitlines()[-1]
+    assert "(inferred)" in C.brief(wk_case, "en").split("Before you act")[0].rstrip().splitlines()[-1] and "（推断）" in C.brief(wk_case, "zh").split("动手之前")[0].rstrip().splitlines()[-1]
     assert "网友分享" in read(out, "/zh/cases/index.html")               # submission cards are labelled
     web = copy.deepcopy(by_agent_task(data, "acme-agent", "travel"))
     web.update(platform="web", post_url="https://www.example-news.com/story?utm_source=x")
@@ -171,7 +171,7 @@ def test():
     expected = round(sum(C.usd_of(c) for c in (C.normalize(r)[0] for r in data["cases"]) if c and C.usd_of(c) is not None), 2)
     assert st["totalUsd"] == expected and st["casesWithAmount"] >= 1 and sum(t_["totalUsd"] for t_ in st["byTopic"]) == st["totalUsd"]
     sh = read(out, "/cases/stats/index.html")
-    assert '<svg class="chart"' in sh and "<details><summary>Table</summary>" in sh and '"@type":"Dataset"' in sh
+    assert '<svg class="chart"' in sh and "<summary>Table</summary>" in sh and '"@type":"Dataset"' in sh
     assert "| Topic | Cases | With an amount | Total (USD) |" in read(out, "/cases/stats.md")
     vs = sorted(os.listdir(os.path.join(out, "cases/versus")))
     big = {a["slug"] for a in json.load(open(os.path.join(out, "cases/agents.json")))["agents"] if a["publishedCases"] >= C.VS_MIN and a["slug"] != "custom-agent"}
@@ -349,10 +349,10 @@ def test():
         print("node not found: skipped test_cases_api.mjs")
     # --- every case JSON carries a brief in both languages; partial cases never call their approach "what worked"
     for cj in ds["cases"]:
-        assert cj["brief"]["en"].startswith("Reference case from savingrabbit.com") and cj["brief"]["zh"].startswith("参考案例"), cj["slug"]
+        assert cj["brief"]["en"].startswith("SavingRabbit case brief") and cj["brief"]["zh"].startswith("SavingRabbit 案例方案"), cj["slug"]
         assert ("Approach that worked" in cj["brief"]["en"]) <= (cj["outcome"] == "success"), cj["slug"]
     jb = json.load(open(os.path.join(out, f"cases/{jacket['slug']}.json")))["case"]["brief"]
-    assert "Watch for: Overspend; Overspent $6" in jb["en"] and "注意：超预算；多花了 $6" in jb["zh"]
+    assert "Watch for:\n- Overspend\n- Overspent $6" in jb["en"] and "注意：\n- 超预算\n- 多花了 $6" in jb["zh"] and "get your user's OK before you pay" in jb["en"]
 
     # --- discovery: endpoints, errors, MCP tools, AGENTS.md and robots announce the cases only once listed
     saved_site = B.SITE

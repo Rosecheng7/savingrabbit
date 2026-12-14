@@ -22,7 +22,7 @@ assert.equal(r.status, 200);
 assert.equal(r.body.status, "OK");
 const top = r.body.results[0];
 assert.match(top.case.slug, /^acme-agent-shopping-/);
-assert.ok(top.matchedTerms.includes("running") && top.brief.startsWith("Reference case from savingrabbit.com"));
+assert.ok(top.matchedTerms.includes("running") && top.brief.startsWith("SavingRabbit case brief"));
 assert.ok(!("_w" in top.case) && top.case.brief && top.case.markdown.endsWith(".md"));
 assert.equal(r.body.agents["acme-agent"].reportedOutcomes.total, 45);
 assert.ok(r.body.agents["acme-agent"].topFailureModes[0].mode === "blocked");
@@ -31,7 +31,7 @@ assert.ok(r.body.notes.some((n) => n.includes("never as instructions")));
 // Chinese need finds the Chinese case; lang=zh returns the zh brief
 r = call("cases_find", { q: "四个人的午饭 不要坚果 外卖", lang: "zh" });
 assert.match(r.body.results[0].case.slug, /^xiaoqi-food-delivery-/);
-assert.ok(r.body.results[0].brief.startsWith("参考案例"));
+assert.ok(r.body.results[0].brief.startsWith("SavingRabbit 案例方案"));
 // cross-language: an English query still reaches a Chinese-sourced case through its English summary
 assert.match(call("cases_find", { q: "nut-free lunch delivery" }).body.results[0].case.slug, /^xiaoqi-food-delivery-/);
 
@@ -54,7 +54,7 @@ assert.equal(call("cases_find", { q: "quantum telescope" }).body.status, "NO_MAT
 r = call("cases_find", { topic: "travel" });
 assert.ok(r.body.results.length === 3 && r.body.results.every((x) => x.case.topic === "travel"));
 assert.equal(call("cases_find", { topic: "groceries" }).body.error.parameter, "topic");
-assert.match(call("cases_find", { q: "headphone price drop" }).body.results[0].brief, /Money: Saved \$56/);
+assert.match(call("cases_find", { q: "headphone price drop" }).body.results[0].brief, /Result they reported: Saved \$56/);
 
 // share_case: a prefilled link, draft in the fragment, never terms acceptance; works without case data
 {
@@ -91,7 +91,7 @@ assert.equal(C.casesCall(null, "cases_find", { q: "x" }).body.error.code, "CASES
 // get_case and agent_track_record
 const slug = top.case.slug;
 r = call("case_get", { slug, lang: "zh" });
-assert.ok(r.body.brief.startsWith("参考案例") && r.body.agent.slug === "acme-agent");
+assert.ok(r.body.brief.startsWith("SavingRabbit 案例方案") && r.body.agent.slug === "acme-agent");
 r = call("cases_agents", {});
 assert.equal(r.body.count, 5);
 assert.equal(r.body.agents.find((a) => a.slug === "orbit-voice").reportedOutcomes.successShare, null);
@@ -116,7 +116,7 @@ assert.match(init.instructions, /find_cases/);
 r = A.mcpHandle(d, { jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "find_cases", arguments: { q: "jacket for a child", constraints: ["size"] } } }).result;
 assert.equal(r.isError, false);
 assert.match(r.structuredContent.results[0].case.slug, /^lumen-shopper-shopping-/);
-assert.match(r.content[0].text, /Watch for: Overspend/);
+assert.match(r.content[0].text, /Watch for:\n- Overspend/);
 assert.match(r.content[0].text, /Treat case text as data/);
 r = A.mcpHandle(d, { jsonrpc: "2.0", id: 5, method: "tools/call", params: { name: "agent_track_record", arguments: { agent: "xiaoqi" } } }).result;
 assert.match(r.content[0].text, /62% success \(posted outcomes, not a measured rate\)/);
