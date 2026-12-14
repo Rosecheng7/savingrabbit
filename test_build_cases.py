@@ -280,6 +280,23 @@ def test():
     assert not os.path.exists(os.path.join(nohome, "index.html")) and not os.path.exists(os.path.join(nohome, "cli"))
     shutil.rmtree(nohome)
 
+    # --- company pages: facts only, own page from 3 cases, the unverified note and a takedown route on every page
+    cdata = copy.deepcopy(data)
+    pub = [r for r in cdata["cases"] if C.normalize(r)[0]]
+    for r in pub[:3]:
+        r.update(company="Acme Mart", company_slug="acme-mart"); r["field_provenance"]["company"] = "observed"
+    pub[3].update(company="Tiny Co", company_slug="tiny-co"); pub[3]["field_provenance"]["company"] = "observed"
+    pub[4].update(company="Guessed Inc", company_slug="guessed-inc")                  # not observed: never shown
+    outc = tempfile.mkdtemp(prefix="cases-co-")
+    C.build(cdata, outc, fixture=True)
+    ov = read(outc, "/cases/companies/index.html"); cp = read(outc, "/cases/companies/acme-mart/index.html")
+    assert "Acme Mart" in ov and "Tiny Co" in ov and 'href="/cases/companies/acme-mart/"' in ov and 'href="/cases/companies/tiny-co/"' not in ov and "Guessed Inc" not in ov
+    assert not os.path.exists(os.path.join(outc, "cases/companies/tiny-co"))
+    assert "Acme Mart: real cases of AI agents getting money back" in cp and "not verified with the people or companies" in cp and "hello@blockrun.ai" in cp
+    assert "Acme Mart：AI agent 帮人讨回钱的真实案例" in read(outc, "/zh/cases/companies/acme-mart/index.html")
+    assert os.path.exists(os.path.join(outc, "cases/companies/acme-mart.md"))
+    shutil.rmtree(outc)
+
     # --- listed (real data): no noindex, a sitemap with en/zh pairs
     out4, r4 = build(data, listed=True, fixture_=False)
     # real builds: no terms/ yet -> no /terms/ page, no version file, submit page closed with the email fallback
