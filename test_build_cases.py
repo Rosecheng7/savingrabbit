@@ -163,7 +163,7 @@ def test():
     assert json.loads(up.unquote(vs.split("?", 1)[1])) == {"name": "savingrabbit", "type": "http", "url": "https://savingrabbit.com/mcp"}
     assert os.path.exists(os.path.join(out, "connect.md")) and os.path.exists(os.path.join(out, "zh/connect/index.html"))
     md0 = read(out, f"/cases/{hp['slug']}.md")
-    assert md0.index("## Reuse this case") < md0.index("## What they asked for") and "share_case" in md0
+    assert md0.index("## Give this to your agent") < md0.index("## What they asked for") and "share_case" in md0
     assert 'id="draft-note"' in read(out, "/cases/submit/index.html") and 'rel="search"' in read(out, "/cases/index.html")
 
     # --- quotable numbers: stats page, agent comparisons, which-agent tables and FAQ data on topic pages

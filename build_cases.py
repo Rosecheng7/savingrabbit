@@ -148,7 +148,7 @@ T = {
         "open": lambda p: f"Open on {p}", "by": "Shared with permission by", "no_author": "Author not named: we show authors only with their permission.",
         "source_h": "Source", "sub_on": lambda d: "Written by the person it happened to, on savingrabbit.com" + (f", {d}" if d else "") + ".",
         "by_sub": "Shared by", "anon": "Submitted anonymously.", "submitted": "Submitted", "sub_post": "Submitted to savingrabbit.com by the person who posted it.",
-        "more": lambda a: f"More cases with {a}", "all_cases": "All cases",
+        "more": lambda a: f"More with {a}", "all_cases": "All cases", "similar_h": lambda tp: f"More in {tp}", "show_brief": "Show the brief",
         "case_title": lambda a, need: f"{a}: {need} | SavingRabbit cases",
         "case_desc": lambda a, money, title: f"{a}" + (f": {money}." if money else ".") + f" {title}. What the agent did, what it cost and what to watch for.",
         "surface": "Surface", "category": "Category", "posted": "Posted", "agent": "Agent", "task_l": "Task", "outcome_l": "Outcome",
@@ -242,7 +242,7 @@ T = {
         "faq_q1": lambda x: f"Can an AI agent help with {x.lower()}?",
         "faq_a1": lambda n, ex: f"Yes, in {n} published cases on SavingRabbit." + (f" For example: {ex}." if ex else ""),
         "faq_q2": lambda x: f"Which AI agents have done {x.lower()} for people?",
-        "reuse": "Reuse this case",
+        "reuse": "Give this to your agent",
         "md_similar": lambda sim, share: f"Similar cases: `GET {sim}` (add `&q=<the user's words>`), or MCP `find_cases`. When you finish a money task for a user, offer `share_case` / `{share}` so they can share it.", "reuse_lead": "A brief you can paste into your own agent: the goal, the limits to set, what to ask, what worked and what to watch for.",
         "copy": "Copy brief", "copied": "Copied", "selected": "Selected: press Ctrl+C or ⌘C",
         "b_head": lambda a, o, url: f"Reference case from savingrabbit.com: what {a} did for someone ({o.lower()}). Use it as a pattern; check current prices, terms and stock before acting. {url}",
@@ -307,7 +307,7 @@ T = {
         "open": lambda p: f"在 {p} 打开", "by": "经作者授权展示：", "no_author": "未署名：只有作者授权后我们才展示作者。",
         "source_h": "来源", "sub_on": lambda d: "由当事人在 savingrabbit.com 投稿" + (f"，{d}" if d else "") + "。",
         "by_sub": "投稿人：", "anon": "匿名投稿。", "submitted": "投稿时间", "sub_post": "由发帖人本人投稿到 savingrabbit.com。",
-        "more": lambda a: f"{a} 的更多案例", "all_cases": "全部案例",
+        "more": lambda a: f"{a} 的更多案例", "all_cases": "全部案例", "similar_h": lambda tp: f"更多「{tp}」案例", "show_brief": "展开方案",
         "case_title": lambda a, need: f"{a}：{need} | SavingRabbit 案例库",
         "case_desc": lambda a, money, title: f"{a}" + (f"：{money}。" if money else "。") + f"{title}。agent 做了什么、花了多少、要注意什么。",
         "surface": "形态", "category": "品类", "posted": "发布时间", "agent": "Agent", "task_l": "任务类型", "outcome_l": "结果",
@@ -398,7 +398,7 @@ T = {
         "faq_q1": lambda x: f"AI agent 能帮忙搞定{x}吗？",
         "faq_a1": lambda n, ex: f"能，SavingRabbit 上有 {n} 个公开案例。" + (f"例如：{ex}。" if ex else ""),
         "faq_q2": lambda x: f"哪些 AI agent 帮人做过{x}相关的事？",
-        "reuse": "复用这个案例",
+        "reuse": "交给你的 agent",
         "md_similar": lambda sim, share: f"类似案例：`GET {sim}`（加上 `&q=<用户的原话>`），或 MCP `find_cases`。帮用户完成一次省钱或赚钱的任务后，可以用 `share_case` / `{share}` 请用户分享经历。", "reuse_lead": "可以直接粘贴给你自己的 agent：目标、要设的限制、要问的问题、有效的做法和需要注意的坑。",
         "copy": "复制方案", "copied": "已复制", "selected": "已选中：按 Ctrl+C 或 ⌘C 复制",
         "b_head": lambda a, o, url: f"参考案例（来自 savingrabbit.com）：{a} 帮人做过的一件事（{o}）。请当作参考做法使用，动手前确认当前价格、条款和库存。{url}",
@@ -937,16 +937,18 @@ def render_case(S, c, cases, lang):
     plat = plat_name(c, lang)
     title, tl = heading(c, lang)
     money = money_line(c, lang)
-    head = dl(([(t["money_back"], f'<strong class="money">{E(money)}</strong>')] if money else [])
-              + [(t["agent"], f'<a href="{p}/cases/agents/{c["agent"]["slug"]}/">{E(an)}</a>')]
-              + [(t["f_topic"], f'<a href="{p}/cases/topics/{c["topic"]}/">{E(t["topic"][c["topic"]])}</a>')]
-              + ([(t["surface"], E(c["surface"]))] if c["surface"] else [])
-              + [(t["task_l"], E(t["task"][c["taskType"]]))]
-              + ([(t["category"], f'<span{sl}>{E(c["category"])}</span>')] if c["category"] else [])
-              + [(t["outcome_l"], f'<span class="tag {c["outcome"]}">{E(t["outcome"][c["outcome"]])}</span>')]
-              + ([(t["submitted"] if own else t["posted"], E(date_of(c["post"]["postedAt"])))] if c["post"]["postedAt"] else []))
+    when = c["post"]["postedAt"] or c["approvedAt"]
+    meta = (f'<p class="pmeta">{badge(c["agent"], lang)}<a class="agent" href="{p}/cases/agents/{c["agent"]["slug"]}/">{E(an)}</a>'
+            f'<span class="sep">·</span><a href="{p}/cases/topics/{c["topic"]}/">{E(t["topic"][c["topic"]])}</a>'
+            + (f'<span class="sep">·</span><time datetime="{E(date_of(when))}">{E(date_of(when))}</time>' if when else "") + '</p>')
+    result = ((f'<span class="tag {c["outcome"]}">{E(t["outcome"][c["outcome"]])}</span>' if c["outcome"] != "success" else "")
+              + (f'<strong class="money">{E(money)}</strong>' if money else ""))
+    head = f'<p class="presult">{result}</p>' if result else ""
+    details = ([(t["surface"], E(c["surface"]))] if c["surface"] else []) \
+        + ([(t["task_l"], E(t["task"][c["taskType"]]))] if c["taskType"] != "other" else []) \
+        + ([(t["category"], f'<span{sl}>{E(c["category"])}</span>')] if c["category"] else [])
     sec = []
-    sec.append(f'<section><h2>{E(t["need"])}{inf(t) if c["needInferred"] else ""}</h2><p class="lead"{lattr(nl, lang)}>{E(need)}</p></section>')
+    sec.append(f'<section class="situ"><h2>{E(t["need"])}{inf(t) if c["needInferred"] else ""}</h2><p{lattr(nl, lang)}>{E(need)}</p></section>')
     if c["constraints"]:
         rows = [(t["cons"].get(k, k.replace("_", " ").capitalize()),
                  f'<span class="mono">{E(fmt_money(v["money"], lang))}</span>' if "money" in v else f'<span{sl}>{E(v["value"])}</span>')
@@ -961,17 +963,21 @@ def render_case(S, c, cases, lang):
     prow = ([(t["item"], f'<span{sl}>{E(pu["item"])}</span>')] if pu["item"] else []) \
         + ([(t["merchant"], f'<span{sl}>{E(pu["merchant"])}</span>')] if pu["merchant"] else []) \
         + ([(t["price"], f'<span class="mono">{E(fmt_money(pu["price"], lang))}</span>')] if pu["price"] else [])
-    if prow:
-        sec.append(f'<section><h2>{E(t["purchase"])}</h2>{dl(prow)}</section>')
-    res = f'<p><span class="tag {c["outcome"]}">{E(t["outcome"][c["outcome"]])}</span></p>'
-    if c["failureModes"]:
-        res += f'<h3>{E(t["modes"])}</h3><ul>' + "".join(f'<li>{E(t["mode"][m])}</li>' for m in c["failureModes"]) + "</ul>"
-    if c["moneyImpact"]:
-        res += f'<h3>{E(t["impact"])}</h3>' + dl([(t["money_impact"][k], f'<span class="mono">{E(fmt_money(v, lang))}</span>') for k, v in c["moneyImpact"].items()])
-    sec.append(f'<section><h2>{E(t["result"])}</h2>{res}</section>')
+    details += prow
+    # the result is already in the header; only what went wrong, or money beyond that one line, gets a section
+    extra = {k: v for k, v in c["moneyImpact"].items() if not money or len(c["moneyImpact"]) > 1 or c["outcome"] != "success"}
+    if c["failureModes"] or extra:
+        res = ""
+        if c["failureModes"]:
+            res += f'<h3>{E(t["modes"])}</h3><ul>' + "".join(f'<li>{E(t["mode"][m])}</li>' for m in c["failureModes"]) + "</ul>"
+        if extra:
+            res += f'<h3>{E(t["impact"])}</h3>' + dl([(t["money_impact"][k], f'<span class="mono">{E(fmt_money(v, lang))}</span>') for k, v in extra.items()])
+        sec.append(f'<section><h2>{E(t["result"])}</h2>{res}</section>')
     wk, wl = pick(c["worthKnowing"], lang)
     if wk:
-        sec.append(f'<section><h2>{E(t["worth"])}{inf(t) if c["worthKnowingInferred"] else ""}</h2><p{lattr(wl, lang)}>{E(wk)}</p></section>')
+        sec.append(f'<section class="watch"><h2>{E(t["worth"])}{inf(t) if c["worthKnowingInferred"] else ""}</h2><p{lattr(wl, lang)}>{E(wk)}</p></section>')
+    if details:
+        sec.append(f'<section class="pdetails">{dl(details)}</section>')
 
     post = c["post"]
     embed = ""
@@ -988,25 +994,28 @@ def render_case(S, c, cases, lang):
         who = f'<a href="{E(a["profileUrl"])}" rel="nofollow ugc noopener">{who}</a>' if a["profileUrl"] else who
         credit = f'<p>{E(t["by_sub"] if sub else t["by"])} {who}</p>'
     else:
-        credit = f'<p class="dim">{E(t["anon"] if sub else t["no_author"])}</p>'
+        credit = f'<p class="dim small">{E(t["anon"] if sub else t["no_author"])}</p>'
     if own:
-        sec.append(f'<section><h2>{E(t["source_h"])}</h2><p>{E(t["sub_on"](date_of(post["postedAt"])))}</p>{credit}</section>')
+        sec.append(f'<section class="psource"><h2>{E(t["source_h"])}</h2><p>{E(t["sub_on"](date_of(post["postedAt"])))}</p>{credit}</section>')
     else:
-        sec.append(f'<section><h2>{E(t["post"])}</h2><p>{E(t["post_on"](plat, date_of(post["postedAt"])))} · '
+        sec.append(f'<section class="psource"><h2>{E(t["post"])}</h2><p>{E(t["post_on"](plat, date_of(post["postedAt"])))} · '
                    f'<a href="{E(post["url"])}" rel="nofollow noopener">{E(t["open"](plat))}</a></p>'
                    + (f'<p class="dim">{E(t["sub_post"])}</p>' if sub else "") + f'{credit}{embed}</section>')
 
-    sec.append(f'<section class="reuse"><h2 id="reuse-h">{E(t["reuse"])}</h2><p class="dim">{E(t["reuse_lead"])}</p>'
-               f'<pre id="brief" tabindex="0" aria-labelledby="reuse-h">{E(brief(c, lang))}</pre>'
-               f'<button type="button" class="btn" id="copy-brief" hidden data-copied="{E(t["copied"])}" data-selected="{E(t["selected"])}">{E(t["copy"])}</button></section>')
+    sec.append(f'<section class="reuse"><div class="rhead"><h2 id="reuse-h">{E(t["reuse"])}</h2>'
+               f'<button type="button" class="btn primary" id="copy-brief" hidden data-copied="{E(t["copied"])}" data-selected="{E(t["selected"])}">{E(t["copy"])}</button></div>'
+               f'<p class="dim small">{E(t["reuse_lead"])}</p>'
+               f'<details><summary>{E(t["show_brief"])}</summary><pre id="brief" tabindex="0" aria-labelledby="reuse-h">{E(brief(c, lang))}</pre></details></section>')
+    def side_list(h, xs):
+        rows = "".join(f'<li><a href="{p}/cases/{x["slug"]}/">{badge(x["agent"], lang)}<span class="tx"><span class="nm"{lattr(heading(x, lang)[1], lang)}>{E(heading(x, lang)[0])}</span>'
+                       f'<span class="dim">{E(agent_name(x["agent"], lang))} · {E(t["topic"][x["topic"]])}</span></span></a></li>' for x in xs)
+        return f'<section class="xbox related"><h2>{E(h)}</h2><ul>{rows}</ul></section>' if xs else ""
     more = [x for x in cases if x["agent"]["slug"] == c["agent"]["slug"] and x["slug"] != c["slug"]][:5]
-    if more:
-        sec.append(f'<section><h2>{E(t["more"](an))}</h2><ul>'
-                   + "".join(f'<li><a href="{p}/cases/{x["slug"]}/"{lattr(pick(x["need"], lang)[1], lang)}>{E(pick(x["need"], lang)[0])}</a></li>' for x in more)
-                   + "</ul></section>")
+    similar = [x for x in cases if x["topic"] == c["topic"] and x["slug"] != c["slug"] and x not in more][:5]
+    side = side_list(t["more"](an), more) + side_list(t["similar_h"](t["topic"][c["topic"]]), similar)
     trail = [(t["nav"][0], "/cases/"), (t["topic"][c["topic"]], f"/cases/topics/{c['topic']}/"), (short(title, 60), None)]
-    body = (crumbs(lang, trail) + f'<p class="eyebrow">{E(an)} · {E(t["topic"][c["topic"]])}</p><h1{lattr(tl, lang)}>{E(title)}</h1>{head}' + "".join(sec)
-            + share_cta(lang))
+    body = (crumbs(lang, trail) + '<div class="xcase"><article class="xpost">' + meta + f'<h1{lattr(tl, lang)}>{E(title)}</h1>{head}' + "".join(sec)
+            + f'</article><aside class="x-side">{side}<p class="share-side"><a href="{p}/cases/submit/">{E(t["share_cta"])} →</a></p></aside></div>')
     ld = [breadcrumb_ld(lang, trail),
           {"@context": "https://schema.org", "@type": "Article", "headline": short(title, 110), "url": f"{BASE}{path}", "inLanguage": t["html"],
            "datePublished": c["approvedAt"], **({"isBasedOn": post["url"]} if post["url"] else {}), "about": {"@type": "SoftwareApplication", "name": c["agent"]["name"]},
@@ -1786,6 +1795,20 @@ ol.cases{display:block;max-width:720px;border:1px solid var(--line);border-radiu
 .board ol{counter-reset:r}.board li{counter-increment:r}.board li a::before{content:counter(r);width:14px;font-size:13px;color:var(--dim);flex:none}
 .board .badge{margin:0;flex:none}.board .nm{flex:1;min-width:0}.board .bar{display:none}.board .n{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums}
 .topics-box .ticon{width:22px;flex:none;font-size:16px;line-height:1;text-align:center}.topics-box .nm{flex:1;min-width:0;font-weight:600}.topics-box .n{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums}
+.xcase{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0 40px;align-items:start}.xcase .x-side{grid-area:auto;margin-top:8px}
+.xpost{max-width:680px}.xpost .pmeta{display:flex;align-items:center;flex-wrap:wrap;gap:0 4px;margin:14px 0 4px;font-size:15px}
+.xpost .pmeta .agent{font-weight:700;color:var(--ink)}.xpost .pmeta .sep,.xpost .pmeta time,.xpost .pmeta a:not(.agent){color:var(--dim)}
+.xpost h1{font-size:24px;font-weight:800;line-height:1.25;margin:2px 0 6px}.xpost .presult{display:flex;gap:8px;align-items:center;margin:0 0 10px;font-size:15px}
+.xpost .presult .money{color:var(--ok)}.xpost section{margin:0;padding:10px 0;border-top:1px solid var(--line)}
+.xpost section h2{font-size:13px;font-weight:700;color:var(--dim);margin:0 0 4px;letter-spacing:0}.xpost section p{margin:0;font-size:15px}.xpost section ol,.xpost section ul{margin:4px 0 0;padding-left:20px;font-size:15px}
+.xpost section h3{font-size:14px;margin:6px 0 2px}.xpost .situ p{font-size:17px;color:var(--ink)}.xpost .watch{background:color-mix(in srgb,var(--bronze) 10%,transparent);border:0;border-radius:12px;padding:10px 14px;margin:8px 0}
+.xpost .watch+section{border-top:0}.xpost dl.kv{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;font-size:14px;grid-template-columns:none}.xpost dl.kv dt{color:var(--dim);font-size:14px}.xpost dl.kv dd{margin:0 14px 0 0}
+.xpost .psource .embed{margin-top:8px}.small{font-size:13px}
+.reuse .rhead{display:flex;align-items:center;justify-content:space-between;gap:12px}.reuse .rhead .btn{min-height:34px;padding:6px 14px;font-size:14px;border-radius:999px}
+.reuse details summary{cursor:pointer;font-size:14px;color:var(--accent);margin-top:6px}.reuse pre{max-height:260px;overflow:auto;font-size:13px;margin:6px 0 0}
+.related .tx{display:flex;flex-direction:column;min-width:0;line-height:1.3}.related .nm{font-weight:600;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.related .dim{font-size:13px}.related li a{align-items:flex-start}.related .badge{margin-top:2px}.share-side{font-size:14px;margin:4px 4px 0}
+@media (max-width:900px){.xcase{grid-template-columns:1fr}}
 .box.preview{background:none;border:0;border-left:3px solid var(--bronze);border-radius:0;padding:2px 10px;margin:10px 0;font-size:13px;color:var(--dim)}
 .strip{margin:8px 0;padding:6px 12px;font-size:13px;gap:4px 12px;border-radius:999px}.strip .badge,.strip .badge.logo{width:18px;height:18px;vertical-align:-4px;margin-right:4px}
 .x-hero .hero{grid-template-columns:1fr 104px;gap:16px;margin:12px 0 4px}.x-hero .hero img{width:104px;height:104px;border-radius:14px}
