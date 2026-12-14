@@ -108,5 +108,5 @@ curl -s "https://savingrabbit.com/api/v1/cases?q=internet%20bill%20too%20high&li
 Claude 和 Codex 的 skill：https://savingrabbit.com/cases/SKILL.md · 给 agent 的全部入口：https://savingrabbit.com/llms.txt
 
 ---
-Web page: https://savingrabbit.com/zh/connect/ · Data version: 1e7a488ac2ed
+Web page: https://savingrabbit.com/zh/connect/ · Data version: 008d753d8dca
 Cases are SavingRabbit's summaries of public posts; each links to the original. Run by BlockRun (https://blockrun.ai).
