@@ -71,10 +71,10 @@ const ins = calls[1];
 assert.equal(ins.url, "https://submissions-api.example.run.app/v1/submissions");
 assert.equal(ins.init.headers.authorization, "Bearer api-secret");
 assert.equal(ins.init.headers["content-type"], "application/json");
-assert.deepEqual(Object.keys(JSON.parse(ins.init.body)).sort(), ["agent_name_raw", "client", "contact_email", "display_name", "source_url", "story", "terms_accepted", "terms_version", "via", "wants_reply"]);
+assert.deepEqual(Object.keys(JSON.parse(ins.init.body)).sort(), ["agent_name_raw", "client", "contact_email", "display_name", "publish_after_days", "source_url", "story", "terms_accepted", "terms_version", "via", "wants_reply"]);
 assert.equal(JSON.parse(ins.init.body).terms_accepted, true);
 assert.deepEqual(JSON.parse(ins.init.body), { contact_email: "me@example.com", source_url: null, story: "My agent bought the wrong size.",
-  agent_name_raw: "Acme", display_name: null, terms_version: VERSION, terms_accepted: true, wants_reply: false, via: null, client: null });
+  agent_name_raw: "Acme", display_name: null, terms_version: VERSION, terms_accepted: true, wants_reply: false, via: null, client: null, publish_after_days: null });
 calls.length = 0;
 
 // email: optional for an anonymous story; required with a linked post, a name to credit, or a reply wanted (pipeline 5ac4af9)
@@ -90,7 +90,11 @@ assert.equal(calls.length, 0);
 r = await read(await post({ ...good, via: "agent", client: "claude" }));
 assert.equal(r.status, 201); assert.deepEqual([JSON.parse(calls[1].init.body).via, JSON.parse(calls[1].init.body).client], ["agent", "claude"]);
 calls.length = 0;
-for (const [bad, field] of [[{ via: "bot" }, "via"], [{ via: "agent", client: "Claude AI" }, "client"], [{ wants_reply: "yes" }, "wants_reply"]]) {
+r = await read(await post({ ...good, publish_after_days: 30 }));
+assert.equal(r.status, 201); assert.equal(JSON.parse(calls[1].init.body).publish_after_days, 30);
+calls.length = 0;
+for (const [bad, field] of [[{ via: "bot" }, "via"], [{ via: "agent", client: "Claude AI" }, "client"], [{ wants_reply: "yes" }, "wants_reply"],
+                            [{ publish_after_days: true }, "publish_after_days"], [{ publish_after_days: "30" }, "publish_after_days"], [{ publish_after_days: 91 }, "publish_after_days"], [{ publish_after_days: 1.5 }, "publish_after_days"]]) {
   r = await read(await post({ ...good, ...bad }));
   assert.equal(r.status, 400); assert.equal(r.body.error.field, field);
 }
