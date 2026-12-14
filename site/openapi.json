@@ -1100,6 +1100,556 @@
      }
     }
    }
+  },
+  "/api/v1/status": {
+   "get": {
+    "operationId": "status",
+    "summary": "What is open now: submissionsOpen, draftsEnabled, feedbackEnabled, termsVersion, dataVersion.",
+    "responses": {
+     "200": {
+      "description": "Status"
+     }
+    }
+   }
+  },
+  "/api/v1/drafts": {
+   "post": {
+    "operationId": "draft_create",
+    "summary": "Store the user's checked story for 7 days and get a short /s/<code> link that opens the form filled in. The person reviews and submits. Never send an email; remove personal details first.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+         "story": {
+          "type": "string",
+          "maxLength": 20000
+         },
+         "source_url": {
+          "type": "string"
+         },
+         "agent_name_raw": {
+          "type": "string",
+          "maxLength": 80
+         },
+         "display_name": {
+          "type": "string",
+          "maxLength": 80
+         },
+         "lang": {
+          "enum": [
+           "en",
+           "zh"
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "url, code, expiresInDays, draft, notes"
+     },
+     "400": {
+      "description": "INVALID_PARAMETER or PERSONAL_DETAILS (never edited: remove them and retry)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "ok": {
+           "const": false
+          },
+          "error": {
+           "type": "object",
+           "properties": {
+            "code": {
+             "type": "string"
+            },
+            "message": {
+             "type": "string"
+            },
+            "field": {
+             "type": "string"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "RATE_LIMITED (Retry-After)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "ok": {
+           "const": false
+          },
+          "error": {
+           "type": "object",
+           "properties": {
+            "code": {
+             "type": "string"
+            },
+            "message": {
+             "type": "string"
+            },
+            "field": {
+             "type": "string"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "DRAFTS_CLOSED or TRY_LATER: use share_case's long link",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "ok": {
+           "const": false
+          },
+          "error": {
+           "type": "object",
+           "properties": {
+            "code": {
+             "type": "string"
+            },
+            "message": {
+             "type": "string"
+            },
+            "field": {
+             "type": "string"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/feedback": {
+   "get": {
+    "operationId": "feedback_get",
+    "summary": "A case's public signals: worked, copied, agentWorked (distinct networks).",
+    "parameters": [
+     {
+      "name": "slug",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Counts"
+     },
+     "404": {
+      "description": "Typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "ok": {
+           "const": false
+          },
+          "error": {
+           "type": "object",
+           "properties": {
+            "code": {
+             "type": "string"
+            },
+            "message": {
+             "type": "string"
+            },
+            "field": {
+             "type": "string"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "ok": {
+           "const": false
+          },
+          "error": {
+           "type": "object",
+           "properties": {
+            "code": {
+             "type": "string"
+            },
+            "message": {
+             "type": "string"
+            },
+            "field": {
+             "type": "string"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "feedback_post",
+    "summary": "After following a case's brief: from=agent, vote worked (saved_usd optional) or didnt (reason). Anonymous; one per network per case per day.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "slug",
+         "vote"
+        ],
+        "properties": {
+         "slug": {
+          "type": "string"
+         },
+         "vote": {
+          "enum": [
+           "worked",
+           "didnt",
+           "copied"
+          ]
+         },
+         "from": {
+          "enum": [
+           "person",
+           "agent"
+          ]
+         },
+         "reason": {
+          "enum": [
+           "didnt_work",
+           "outdated",
+           "amount_wrong",
+           "looks_fake",
+           "other"
+          ]
+         },
+         "saved_usd": {
+          "type": "number",
+          "exclusiveMinimum": 0
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Public counts; counted false for a repeat"
+     },
+     "400": {
+      "description": "Typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "ok": {
+           "const": false
+          },
+          "error": {
+           "type": "object",
+           "properties": {
+            "code": {
+             "type": "string"
+            },
+            "message": {
+             "type": "string"
+            },
+            "field": {
+             "type": "string"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "CROSS_SITE",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "ok": {
+           "const": false
+          },
+          "error": {
+           "type": "object",
+           "properties": {
+            "code": {
+             "type": "string"
+            },
+            "message": {
+             "type": "string"
+            },
+            "field": {
+             "type": "string"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "ok": {
+           "const": false
+          },
+          "error": {
+           "type": "object",
+           "properties": {
+            "code": {
+             "type": "string"
+            },
+            "message": {
+             "type": "string"
+            },
+            "field": {
+             "type": "string"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "RATE_LIMITED (Retry-After)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "ok": {
+           "const": false
+          },
+          "error": {
+           "type": "object",
+           "properties": {
+            "code": {
+             "type": "string"
+            },
+            "message": {
+             "type": "string"
+            },
+            "field": {
+             "type": "string"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "FEEDBACK_CLOSED or TRY_LATER",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "ok": {
+           "const": false
+          },
+          "error": {
+           "type": "object",
+           "properties": {
+            "code": {
+             "type": "string"
+            },
+            "message": {
+             "type": "string"
+            },
+            "field": {
+             "type": "string"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/submit": {
+   "post": {
+    "operationId": "submit",
+    "summary": "The submit form's own endpoint: a person, the terms box and an anti-spam check. Agents do not call it; they hand the person a draft link.",
+    "responses": {
+     "201": {
+      "description": "ok, deletionCode (shown to the person once)"
+     },
+     "400": {
+      "description": "Typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "ok": {
+           "const": false
+          },
+          "error": {
+           "type": "object",
+           "properties": {
+            "code": {
+             "type": "string"
+            },
+            "message": {
+             "type": "string"
+            },
+            "field": {
+             "type": "string"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "TERMS_CHANGED",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "ok": {
+           "const": false
+          },
+          "error": {
+           "type": "object",
+           "properties": {
+            "code": {
+             "type": "string"
+            },
+            "message": {
+             "type": "string"
+            },
+            "field": {
+             "type": "string"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "ok": {
+           "const": false
+          },
+          "error": {
+           "type": "object",
+           "properties": {
+            "code": {
+             "type": "string"
+            },
+            "message": {
+             "type": "string"
+            },
+            "field": {
+             "type": "string"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "SUBMISSIONS_CLOSED or TRY_LATER",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "ok": {
+           "const": false
+          },
+          "error": {
+           "type": "object",
+           "properties": {
+            "code": {
+             "type": "string"
+            },
+            "message": {
+             "type": "string"
+            },
+            "field": {
+             "type": "string"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {
