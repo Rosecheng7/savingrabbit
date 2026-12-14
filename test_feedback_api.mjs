@@ -84,10 +84,13 @@ const over = await feedback({ env: capEnv, request: new Request(`${SITE}/api/fee
   headers: { "content-type": "application/json", origin: SITE, "cf-connecting-ip": "9.9.9.9" }, body: JSON.stringify({ slug: "acme-shopping-1234abcd", vote: "worked" }) }) });
 assert.equal(over.status, 429); assert.equal(over.headers.get("retry-after"), "3600");
 
-// agents: counted apart, no per-case limit (many users' agents share one vendor IP)
+// agents: counted apart; one report per network per case per day, and the public number is distinct networks
 [st, b] = await json(await post(env, { slug: "xiaoqi-food-delivery-5e989202", vote: "worked", from: "agent" }, { origin: "" }));
+assert.deepEqual([st, b.counted, b.agentWorked, b.worked, b.from], [200, true, 1, 0, "agent"]);
 [st, b] = await json(await post(env, { slug: "xiaoqi-food-delivery-5e989202", vote: "worked", from: "agent" }, { origin: "" }));
-assert.deepEqual([st, b.agentWorked, b.worked, b.from], [200, 2, 0, "agent"]);
+assert.deepEqual([b.counted, b.agentWorked], [false, 1]);                       // the same network again: not counted
+[st, b] = await json(await post(env, { slug: "xiaoqi-food-delivery-5e989202", vote: "worked", from: "agent" }, { origin: "", "cf-connecting-ip": "8.8.4.4" }));
+assert.deepEqual([b.counted, b.agentWorked], [true, 2]);
 
 // MCP report_outcome: listed with the case tools, counted through record(), unknown slugs refused
 const d = { version: { id: "v" }, cases: { listed: true, fixture: false, cases: [{ slug: "acme-shopping-1234abcd" }] } };

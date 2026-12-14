@@ -86,9 +86,18 @@ for (const extra of [{ source_url: "https://x.com/u/status/1" }, { display_name:
   assert.equal(r.status, 400); assert.equal(r.body.error.field, "contact_email", JSON.stringify(extra));
 }
 assert.equal(calls.length, 0);
-// drafted by the person's agent: via and the client family pass through; anything else is refused by field
+// "drafted by their agent" is never taken from the body: only a stored draft proves it (and is then deleted)
 r = await read(await post({ ...good, via: "agent", client: "claude" }));
+assert.equal(r.status, 201); assert.deepEqual([JSON.parse(calls[1].init.body).via, JSON.parse(calls[1].init.body).client], [null, null]);
+calls.length = 0;
+const kvm = new Map([["K7Q2XM2P", JSON.stringify({ lang: "en", draft: { story: "x", via: "agent", client: "claude" } })]]);
+const DRAFTS = { get: async (k) => kvm.get(k) ?? null, delete: async (k) => { kvm.delete(k); } };
+r = await read(await post({ ...good, draft_code: "K7Q2XM2P" }, { ...fresh(), DRAFTS }));
 assert.equal(r.status, 201); assert.deepEqual([JSON.parse(calls[1].init.body).via, JSON.parse(calls[1].init.body).client], ["agent", "claude"]);
+assert.ok(!kvm.has("K7Q2XM2P"), "the draft is used up");
+calls.length = 0;
+r = await read(await post({ ...good, draft_code: "K7Q2XM2P" }, { ...fresh(), DRAFTS }));    // a second send of the same draft gets no label
+assert.deepEqual([JSON.parse(calls[1].init.body).via], [null]);
 calls.length = 0;
 r = await read(await post({ ...good, publish_after_days: 30 }));
 assert.equal(r.status, 201); assert.equal(JSON.parse(calls[1].init.body).publish_after_days, 30);

@@ -1082,6 +1082,40 @@ def contract(version, fetched):
                       "'Cheapest' means rank 1 on the named preset at the given data version, nothing more.",
                       "A null call means no documented OpenAI-compatible base URL; do not make one up."]}
 
+def _obj(props, required=()):
+    return {"type": "object", "additionalProperties": False, "required": list(required), "properties": props}
+
+_ERR = {"description": "Typed error", "content": {"application/json": {"schema": {"type": "object", "properties": {
+    "ok": {"const": False}, "error": {"type": "object", "properties": {"code": {"type": "string"}, "message": {"type": "string"}, "field": {"type": "string"}}}}}}}}
+# The writes, documented with their error codes: status, drafts (the person submits), outcome counts, and the form's own POST.
+WRITE_PATHS = {
+    "/api/v1/status": {"get": {"operationId": "status", "summary": "What is open now: submissionsOpen, draftsEnabled, feedbackEnabled, termsVersion, dataVersion.",
+                               "responses": {"200": {"description": "Status"}}}},
+    "/api/v1/drafts": {"post": {"operationId": "draft_create",
+        "summary": "Store the user's checked story for 7 days and get a short /s/<code> link that opens the form filled in. The person reviews and submits. Never send an email; remove personal details first.",
+        "requestBody": {"required": True, "content": {"application/json": {"schema": _obj({
+            "story": {"type": "string", "maxLength": 20000}, "source_url": {"type": "string"}, "agent_name_raw": {"type": "string", "maxLength": 80},
+            "display_name": {"type": "string", "maxLength": 80}, "lang": {"enum": ["en", "zh"]}})}}},
+        "responses": {"201": {"description": "url, code, expiresInDays, draft, notes"},
+                      "400": {**_ERR, "description": "INVALID_PARAMETER or PERSONAL_DETAILS (never edited: remove them and retry)"},
+                      "429": {**_ERR, "description": "RATE_LIMITED (Retry-After)"}, "503": {**_ERR, "description": "DRAFTS_CLOSED or TRY_LATER: use share_case's long link"}}}},
+    "/api/feedback": {"get": {"operationId": "feedback_get", "summary": "A case's public signals: worked, copied, agentWorked (distinct networks).",
+                              "parameters": [{"name": "slug", "in": "query", "required": True, "schema": {"type": "string"}}],
+                              "responses": {"200": {"description": "Counts"}, "404": _ERR, "503": _ERR}},
+                      "post": {"operationId": "feedback_post",
+        "summary": "After following a case's brief: from=agent, vote worked (saved_usd optional) or didnt (reason). Anonymous; one per network per case per day.",
+        "requestBody": {"required": True, "content": {"application/json": {"schema": _obj({
+            "slug": {"type": "string"}, "vote": {"enum": ["worked", "didnt", "copied"]}, "from": {"enum": ["person", "agent"]},
+            "reason": {"enum": ["didnt_work", "outdated", "amount_wrong", "looks_fake", "other"]}, "saved_usd": {"type": "number", "exclusiveMinimum": 0}},
+            ["slug", "vote"])}}},
+        "responses": {"200": {"description": "Public counts; counted false for a repeat"}, "400": _ERR, "403": {**_ERR, "description": "CROSS_SITE"},
+                      "404": _ERR, "429": {**_ERR, "description": "RATE_LIMITED (Retry-After)"}, "503": {**_ERR, "description": "FEEDBACK_CLOSED or TRY_LATER"}}}},
+    "/api/submit": {"post": {"operationId": "submit",
+        "summary": "The submit form's own endpoint: a person, the terms box and an anti-spam check. Agents do not call it; they hand the person a draft link.",
+        "responses": {"201": {"description": "ok, deletionCode (shown to the person once)"}, "400": _ERR, "409": {**_ERR, "description": "TERMS_CHANGED"},
+                      "429": _ERR, "503": {**_ERR, "description": "SUBMISSIONS_CLOSED or TRY_LATER"}}}},
+}
+
 def openapi(version):
     err = {"description": "typed error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
     def params(ep):
@@ -1104,7 +1138,7 @@ def openapi(version):
                                                          "and open-weight LLM API prices (decimal strings, USD per 1M tokens). Writes: anonymous outcome counts "
                                                          "(POST /api/feedback) and drafts the person reviews and submits themselves." if on else
                                                          "Free, anonymous, read-only. Prices are decimal strings in USD per 1M tokens.")},
-            "servers": [{"url": BASE}], "paths": paths,
+            "servers": [{"url": BASE}], "paths": {**paths, **(WRITE_PATHS if on else {})},
             "components": {"schemas": {"Version": {"type": "object", "properties": {"id": {"type": "string"}, "fetchedAt": {"type": "string", "format": "date-time"}}},
                                        "Error": {"type": "object", "properties": {"schema": {"const": SCHEMAS["error"]}, "error": {"type": "object", "properties": {"code": {"enum": list(errors())}, "message": {"type": "string"}}}, "help": {"type": "string"}}}}}}
 
@@ -1138,7 +1172,8 @@ Agents start here: connect the MCP server {BASE}/mcp (no key; install for your c
 """ if on else "")
     case_rows = (f"""| save or make money on X (a bill, refund, claim, cashback, price match, subscription, card, tuition, trip) | GET {BASE}/api/v1/cases?q=<the user's words>&topic=<topic> · MCP find_cases |
 | after following a case's brief | MCP report_outcome (slug, worked or didnt) · POST {BASE}/api/feedback {{"slug", "vote": "worked"\\|"didnt", "from": "agent"}} |
-| right after a win for the user (bill lowered, refund, claim paid) | ask once, in the same conversation, whether to share it anonymously (wording: {BASE}/cases/SKILL.md); if yes MCP share_case → the redacted draft to show them and a link they submit |
+| right after a win for the user (bill lowered, refund, claim paid) | ask once, in the same conversation, whether to share it anonymously; how to write it up and hand it off: {BASE}/share.md · MCP share_case → the draft to show them and a link they submit (short {BASE}/s/<code> when available) |
+| can the user submit now? are short links on? | GET {BASE}/api/v1/status |
 """ if on else "")
     head = f"""# {title}
 
