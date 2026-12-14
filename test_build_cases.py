@@ -150,6 +150,22 @@ def test():
     fs, _ = SC.stats([base_row(i, ["overspend"]) for i in range(3)])
     assert [(r["failure_mode"], r["cases"]) for r in fs] == [("overspend", 3)], fs
 
+    # --- agent entry points: case router, OpenSearch, connect page, brief-first markdown, share drafts on the submit page
+    cl = read(out, "/cases/llms.txt")
+    assert "Before you act:" in cl[:1500] and "/api/v1/cases?q=" in cl[:1500] and "share_case" in cl and "## URL templates" in cl
+    assert "/cases/topics/price_match.md" in cl and "searchTerms" in read(out, "/opensearch.xml")
+    cn = read(out, "/connect/index.html")
+    assert "claude mcp add --transport http savingrabbit https://savingrabbit.com/mcp" in cn
+    cur = re.search(r'href="(cursor://anysphere\.cursor-deeplink/mcp/install\?[^"]+)"', cn).group(1)
+    import base64, urllib.parse as up
+    assert json.loads(base64.b64decode(up.parse_qs(up.urlsplit(cur.replace("&amp;", "&")).query)["config"][0])) == {"url": "https://savingrabbit.com/mcp"}
+    vs = re.search(r'href="(vscode:mcp/install\?[^"]+)"', cn).group(1)
+    assert json.loads(up.unquote(vs.split("?", 1)[1])) == {"name": "savingrabbit", "type": "http", "url": "https://savingrabbit.com/mcp"}
+    assert os.path.exists(os.path.join(out, "connect.md")) and os.path.exists(os.path.join(out, "zh/connect/index.html"))
+    md0 = read(out, f"/cases/{hp['slug']}.md")
+    assert md0.index("## Reuse this case") < md0.index("## What they asked for") and "share_case" in md0
+    assert 'id="draft-note"' in read(out, "/cases/submit/index.html") and 'rel="search"' in read(out, "/cases/index.html")
+
     # --- money formatting
     assert "$64.50" in read(out, "/cases/index.html") and "CNY 129 (about $17.90)" in read(out, "/cases/index.html")
     assert C.band_of(24.99) == "lt25" and C.band_of(25) == "25-100" and C.band_of(500) == "500plus" and C.band_of(None) == ""
@@ -157,7 +173,7 @@ def test():
     # --- every page: canonical, noindex while unlisted/fixture, twins exist; zh shares the JSON
     pages = [p for p in files if p.endswith("index.html")]
     topic_pages = len({cj["topic"] for cj in json.load(open(os.path.join(out, "cases.json")))["cases"]})
-    assert len(pages) == 2 * (16 + 1 + 1 + 5 + 1 + 3 + 1 + 1 + topic_pages), len(pages)     # cases, index, agents index, agents, failures, months, submit, terms, topics
+    assert len(pages) == 2 * (16 + 1 + 1 + 5 + 1 + 3 + 1 + 1 + 1 + topic_pages), len(pages)     # cases, index, agents index, agents, failures, months, submit, terms, connect, topics
     for p in pages:
         h = files[p]
         rel = "/" + os.path.relpath(os.path.dirname(p), out) + "/"
@@ -166,7 +182,7 @@ def test():
         assert "Preview build from invented sample data" in h or "预览版本" in h, rel
         md, js = B.twins(rel)
         assert os.path.exists(os.path.join(out, md.lstrip("/"))), md
-        if not rel.endswith(("/submit/", "/terms/")):
+        if not rel.endswith(("/submit/", "/terms/", "/connect/")):
             js = B.twins(rel[3:])[1] if rel.startswith("/zh/") else js
             assert os.path.exists(os.path.join(out, js.lstrip("/"))), js
         else:

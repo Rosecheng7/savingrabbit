@@ -56,6 +56,22 @@ assert.ok(r.body.results.length === 3 && r.body.results.every((x) => x.case.topi
 assert.equal(call("cases_find", { topic: "groceries" }).body.error.parameter, "topic");
 assert.match(call("cases_find", { q: "headphone price drop" }).body.results[0].brief, /Money: Saved \$56/);
 
+// share_case: a prefilled link, draft in the fragment, never terms acceptance; works without case data
+{
+  const sh = C.casesCall(null, "case_share", { story: "Meta Muse 打电话给 Comcast，网费从 $84 降到 $45。", agent_name_raw: "Meta Muse", lang: "zh" });
+  assert.equal(sh.status, 200);
+  assert.ok(sh.body.url.startsWith("https://savingrabbit.com/zh/cases/submit/#draft="));
+  const draft = JSON.parse(Buffer.from(sh.body.url.split("#draft=")[1], "base64url").toString());
+  assert.deepEqual(draft, { v: 1, story: "Meta Muse 打电话给 Comcast，网费从 $84 降到 $45。", agent_name_raw: "Meta Muse" });
+  assert.ok(!("terms_accepted" in draft) && sh.body.notes.some((n) => n.includes("cannot submit for them")));
+  assert.equal(C.casesCall(null, "case_share", {}).body.error.parameter, "story");
+  assert.equal(C.casesCall(null, "case_share", { source_url: "https://evil.example/x" }).body.error.parameter, "source_url");
+  assert.equal(C.casesCall(null, "case_share", { story: "x".repeat(20001) }).body.error.parameter, "story");
+  const big = C.casesCall(null, "case_share", { story: "对话".repeat(9000) });   // long CJK trajectories survive base64url
+  assert.equal(JSON.parse(Buffer.from(big.body.url.split("#draft=")[1], "base64url").toString()).story.length, 18000);
+}
+assert.match(call("cases_find", { q: "headphone price drop" }).body.results[0].similar, /\/api\/v1\/cases\?topic=price_match/);
+
 // errors: typed, with the parameter and allowed values
 assert.equal(call("cases_find", {}).body.error.parameter, "q");
 assert.deepEqual(call("cases_find", { task: "groceries" }).body.error.allowed, ["shopping", "food_delivery", "travel", "tickets", "subscription", "other"]);
@@ -89,7 +105,7 @@ assert.ok(!list().includes("find_cases"));
 assert.equal(A.mcpHandle(d, { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "find_cases", arguments: { q: "shoes" } } }).error.code, -32602);
 assert.ok(C.casesListed({ fixture: true, agentPreview: true }) && !C.casesListed({ fixture: false, agentPreview: true }) && !C.casesListed({ listed: true, fixture: true }));
 d.cases = C.indexCases({ ...structuredClone(raw), listed: true, fixture: false });
-assert.deepEqual(list().slice(-3), ["find_cases", "get_case", "agent_track_record"]);
+assert.deepEqual(list().slice(-4), ["find_cases", "get_case", "share_case", "agent_track_record"]);
 const init = A.mcpHandle(d, { jsonrpc: "2.0", id: 3, method: "initialize", params: {} }).result;
 assert.match(init.instructions, /find_cases/);
 r = A.mcpHandle(d, { jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "find_cases", arguments: { q: "jacket for a child", constraints: ["size"] } } }).result;

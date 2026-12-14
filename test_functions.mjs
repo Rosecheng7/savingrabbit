@@ -198,6 +198,14 @@ assert.match(res.headers.get("vary"), /Accept/);
 assert.equal(res.headers.get("access-control-allow-origin"), "*");
 res = await A.middleware(ctx("/zh/prices/deepseek-v4.1-flash/", { headers: { accept: "text/markdown" } }));
 assert.match(await res.text(), /^# DeepSeek V4\.1 Flash API 价格/);
+// every page's Link header points agents at llms.txt, the OpenAPI contract and AGENTS.md
+res = await A.middleware(ctx("/prices/deepseek-v4.1-flash/"));
+for (const rel of ['rel="describedby"', 'rel="service-desc"', 'rel="service-doc"', 'rel="api-catalog"']) assert.ok(res.headers.get("link").includes(rel), rel);
+// a browser opening /mcp is sent to the install page; MCP clients are not
+res = await A.mcp({ request: new Request("https://savingrabbit.com/mcp", { headers: { accept: "text/html,application/xhtml+xml" } }), env });
+assert.equal(res.status, 302); assert.equal(res.headers.get("location"), "/connect/");
+res = await A.mcp({ request: new Request("https://savingrabbit.com/mcp", { headers: { accept: "text/event-stream" } }), env });
+assert.equal(res.status, 405);
 // Chinese page + JSON -> the shared English-path JSON twin, and a Range header never yields truncated "200" JSON
 res = await A.middleware(ctx("/zh/prices/deepseek-v4.1-flash/", { headers: { accept: "application/json" } }));
 assert.equal(res.headers.get("content-location"), "/prices/deepseek-v4.1-flash.json");

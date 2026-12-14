@@ -1108,17 +1108,29 @@ def mcp_card(version):
 
 def llms(models, version, fetched, stats):
     date = fetched[:10]
-    head = f"""# SavingRabbit: open-model LLM API prices
+    on = cases_listed()
+    title = "SavingRabbit: how AI agents save and make people money, and open-model API prices" if on else "SavingRabbit: open-model LLM API prices"
+    summary = (f"> Two free, keyless, agent-first datasets. (1) Real cases of personal AI agents (ChatGPT Dots, Claude Duet, Meta Muse, Grok Bot and others) "
+               f"cutting bills, winning refunds and claims, finding cashback and making money, each with a brief to follow. (2) Which provider is cheapest for an "
+               f"open-weight model, ranked by blended price; prices as of {date}, data version {version}." if on else
+               f"> Which provider is cheapest for an open-weight model (DeepSeek, Kimi, GLM, Qwen, MiniMax, gpt-oss, Gemma, Llama, Nemotron), ranked by blended price. Prices as of {date}; data version {version}. Free, no key.")
+    start = (f"""
+Agents start here: connect the MCP server {BASE}/mcp (no key; install for your client: {BASE}/connect/), or call the REST API directly. Case router: {BASE}/cases/llms.txt · every page at once: {BASE}/llms-full.txt
+""" if on else "")
+    case_rows = (f"""| save or make money on X (a bill, refund, claim, cashback, price match, subscription, card, tuition, trip) | GET {BASE}/api/v1/cases?q=<the user's words>&topic=<topic> · MCP find_cases |
+| after finishing a money task for the user | MCP share_case → a link the user reviews and submits |
+""" if on else "")
+    head = f"""# {title}
 
-> Which provider is cheapest for an open-weight model (DeepSeek, Kimi, GLM, Qwen, MiniMax, gpt-oss, Gemma, Llama, Nemotron), ranked by blended price. Prices as of {date}; data version {version}. Free, no key.
-
+{summary}
+{start}
 To answer a price question, call `GET {BASE}/api/v1/cheapest` or `GET {BASE}/api/v1/prices?model=<name>` directly; no install, no key. Quote prices with unit (USD per 1M tokens) and date. Every provider row carries `call` (OpenAI-compatible base URL, model id, key env var) when one is documented; null means none is, so do not make one up.
 
 ## User asks → call this
 
 | User asks | Call |
 |---|---|
-| cheapest model that can do X (tools, vision, reasoning, long context, under a budget) | GET {BASE}/api/v1/cheapest?needs=tools,vision&min_context=128000&max_blended=1&preset=chat |
+{case_rows}| cheapest model that can do X (tools, vision, reasoning, long context, under a budget) | GET {BASE}/api/v1/cheapest?needs=tools,vision&min_context=128000&max_blended=1&preset=chat |
 | cheapest provider for <model> | GET {BASE}/api/v1/prices?model=<name>&preset=chat |
 | free <model> API / free open-model APIs | GET {BASE}/api/v1/prices?model=<name>&free=true · page {BASE}/prices/free/ |
 | cheapest for coding agents (cached input) | GET {BASE}/api/v1/prices?model=<name>&preset=coding |
@@ -1175,6 +1187,11 @@ Real cases of personal agents (ChatGPT Dots, Claude Duet, Meta Muse, Grok Bot, G
 | how reliable is agent X at buying | GET {BASE}/api/v1/cases/agents?agent=<name> · MCP agent_track_record |
 | one case | GET {BASE}/api/v1/case?slug=<slug> · {BASE}/cases/<slug>.md |
 | everything | {BASE}/cases.json · failure modes by agent: {BASE}/cases/failures.json · skill: {BASE}/cases/SKILL.md · Chinese: {BASE}/zh/cases/ |
+
+URL templates (append `.md` for Markdown, `.json` for JSON; `/zh/` prefix for Chinese pages):
+- `/cases/<slug>/` one case · `/cases/topics/<topic>/` topic (earn_money, medical, insurance, tuition, travel, cashback, price_match, credit_card, bills_subscriptions, other)
+- `/cases/agents/<agent>/` one agent's cases and track record · `/cases/versus/<agent-a>-vs-<agent-b>/` two agents compared · `/cases/stats/` totals
+- `/prices/<model-slug>/` every provider for one model · `/prices/free/` free tiers
 """ if cases_listed() else "")
     tail_ = cases + f"""
 ## SavingRabbit, the CLI
@@ -1203,14 +1220,43 @@ def sitemap(models, fetched, changed):
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
             f'xmlns:xhtml="http://www.w3.org/1999/xhtml">{body}</urlset>\n')
 
+def llms_full():
+    """Every English Markdown page in one file (exa.ai's llms-full.txt pattern): router first, then cases, then prices."""
+    order = ["/llms.txt", "/cases/llms.txt", "/index.md", "/cases.md", "/cases/stats.md", "/prices.md"]
+    pages = []
+    for root_, _, files in os.walk(SITE):
+        rel = "/" + os.path.relpath(root_, SITE).replace(os.sep, "/").strip("./")
+        if rel.startswith("/zh"):
+            continue
+        for f in files:
+            if f.endswith(".md") and f not in ("SKILL.md", "AGENTS.md"):
+                pages.append(("" if rel == "/" else rel) + "/" + f)
+    listed = cases_listed()
+    keep = [p for p in pages if listed or not p.startswith("/cases")]
+    seen, out = set(), []
+    for p in order + sorted(k for k in keep if k.startswith("/cases")) + sorted(k for k in keep if not k.startswith("/cases")):
+        path = os.path.join(SITE, p.lstrip("/"))
+        if p in seen or not os.path.isfile(path) or (p.startswith("/cases") and not listed):
+            continue
+        seen.add(p)
+        out.append(f"<!-- {BASE}{p} -->\n" + open(path).read().strip() + "\n")
+    return "\n\n".join(out)
+
 def cases_listed():
-    """The case library (build_cases.py) writes /cases/sitemap.xml only when it is built --listed."""
-    return os.path.exists(os.path.join(SITE, "cases", "sitemap.xml"))
+    """Cases are announced when build_cases.py ran --listed (it writes /cases/sitemap.xml), or on a preview deployment built
+    with --agent-preview (cases.json carries agentPreview), so the preview shows the full agent surface."""
+    if os.path.exists(os.path.join(SITE, "cases", "sitemap.xml")):
+        return True
+    try:
+        with open(os.path.join(SITE, "cases.json")) as f:
+            return bool(json.load(f).get("agentPreview"))
+    except (OSError, ValueError):
+        return False
 
 def robots():
     extra = f"Sitemap: {BASE}/cases/sitemap.xml\n" if cases_listed() else ""
     return f"""User-agent: *
-Content-Signal: search=yes, ai-input=yes
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 
 Sitemap: {BASE}/sitemap.xml
@@ -1219,7 +1265,8 @@ Sitemap: {BASE}/sitemap.xml
 # Paths that run Pages Functions (negotiation, version header, API, MCP); images and the rest stay static.
 ROUTES = {"version": 1, "include": ["/", "/index.md", "/llms.txt", "/robots.txt", "/sitemap.xml", "/openapi.json", "/SKILL.md", "/AGENTS.md",
                                      "/prices", "/prices.md", "/prices.json", "/prices/*", "/cases", "/cases.md", "/cases.json", "/cases/*",
-                                     "/zh/*", "/terms", "/terms/*", "/api/v1/*", "/api/submit", "/mcp", "/.well-known/*"],
+                                     "/zh/*", "/terms", "/terms/*", "/connect", "/connect.md", "/connect/*", "/cli", "/cli.md", "/cli/*",
+                                     "/api/v1/*", "/api/submit", "/mcp", "/.well-known/*"],
           "exclude": ["/api/contact"]}
 
 # ------------------------------------------------------- Hugging Face prep ---
@@ -1675,6 +1722,7 @@ def build(snap, site=None, hf_cache=None, links=None):
     write("/.well-known/api-catalog", api_catalog())
     write("/.well-known/mcp.json", mcp_card(version))
     write("/llms.txt", llms(models, version, fetched, stats))
+    write("/llms-full.txt", llms_full())
     write("/sitemap.xml", sitemap(models, fetched, changed))
     write("/robots.txt", robots())
     write("/_routes.json", ROUTES)
