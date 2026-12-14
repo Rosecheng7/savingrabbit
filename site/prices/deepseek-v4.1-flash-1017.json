@@ -2,10 +2,10 @@
  "schema": "savingrabbit.model-prices/v1",
  "version": {
   "id": "7f143ba933014a44",
-  "fetchedAt": "2026-12-08T02:02:53Z",
+  "fetchedAt": "2026-12-08T04:03:20Z",
   "sources": {
-   "models.dev": "2026-12-08T02:02:53Z",
-   "blockrun": "2026-12-08T02:03:09Z"
+   "models.dev": "2026-12-08T04:03:20Z",
+   "blockrun": "2026-12-08T04:03:26Z"
   }
  },
  "unit": "USD_PER_1M_TOKENS",
@@ -29,6 +29,7 @@
    "label": "Long output"
   }
  },
+ "dateModified": "2026-12-08T04:03:20Z",
  "model": {
   "slug": "deepseek-v4.1-flash-1017",
   "canonicalId": "deepseek/deepseek-v4.1-flash-1017",
@@ -74,10 +75,23 @@
     "contextWindow": 1048576,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://router.huggingface.co/v1",
+     "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+     "apiKeyEnv": "HF_TOKEN",
+     "auth": "bearer",
+     "docs": "https://huggingface.co/docs/inference-providers",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://huggingface.co/docs/inference-providers",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -101,10 +115,23 @@
     "contextWindow": 1048576,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://openrouter.ai/api/v1",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "apiKeyEnv": "OPENROUTER_API_KEY",
+     "auth": "bearer",
+     "docs": "https://openrouter.ai/docs/quickstart#using-the-openai-sdk",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://openrouter.ai/models",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -128,10 +155,16 @@
     "contextWindow": 1048576,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": null,
     "source": {
      "dataset": "models.dev",
      "url": "https://deepinfra.com/models",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -155,10 +188,23 @@
     "contextWindow": 1048576,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://api.deepseek.com",
+     "model": "deepseek-flash",
+     "apiKeyEnv": "DEEPSEEK_API_KEY",
+     "auth": "bearer",
+     "docs": "https://api-docs.deepseek.com/quick_start/pricing",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://api-docs.deepseek.com/quick_start/pricing",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -182,10 +228,23 @@
     "contextWindow": 1048576,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://inference.baseten.co/v1",
+     "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+     "apiKeyEnv": "BASETEN_API_KEY",
+     "auth": "bearer",
+     "docs": "https://docs.baseten.co/inference/model-apis/overview",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://docs.baseten.co/inference/model-apis/overview",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -209,10 +268,23 @@
     "contextWindow": 1048576,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://api.fireworks.ai/inference/v1",
+     "model": "accounts/fireworks/models/deepseek-v4p1-flash-1017",
+     "apiKeyEnv": "FIREWORKS_API_KEY",
+     "auth": "bearer",
+     "docs": "https://fireworks.ai/docs/",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://fireworks.ai/docs/",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -236,10 +308,16 @@
     "contextWindow": 1000000,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": null,
     "source": {
      "dataset": "models.dev",
      "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/models",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -263,10 +341,23 @@
     "contextWindow": 1048576,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://api.tokenfactory.nebius.com/v1",
+     "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+     "apiKeyEnv": "NEBIUS_API_KEY",
+     "auth": "bearer",
+     "docs": "https://docs.tokenfactory.nebius.com/",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://docs.tokenfactory.nebius.com/",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -290,10 +381,23 @@
     "contextWindow": 1048576,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://api.novita.ai/openai",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "apiKeyEnv": "NOVITA_API_KEY",
+     "auth": "bearer",
+     "docs": "https://novita.ai/docs/guides/introduction",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://novita.ai/docs/guides/introduction",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -317,10 +421,16 @@
     "contextWindow": 1048576,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": null,
     "source": {
      "dataset": "models.dev",
      "url": "https://docs.together.ai/docs/serverless-models",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -344,10 +454,16 @@
     "contextWindow": 1048576,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": null,
     "source": {
      "dataset": "models.dev",
      "url": "https://github.com/vercel/ai/tree/5eb85cc45a259553501f535b8ac79a77d0e79223/packages/gateway",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -371,10 +487,23 @@
     "contextWindow": 1048576,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://router.requesty.ai/v1",
+     "model": "deepseek-v4.1-flash-1017",
+     "apiKeyEnv": "REQUESTY_API_KEY",
+     "auth": "bearer",
+     "docs": "https://requesty.ai/solution/llm-routing/models",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://requesty.ai/solution/llm-routing/models",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    }
   ],

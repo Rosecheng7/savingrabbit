@@ -2,7 +2,7 @@
  "schema": "savingrabbit.contract/v1",
  "version": {
   "id": "7f143ba933014a44",
-  "fetchedAt": "2026-12-08T02:02:53Z"
+  "fetchedAt": "2026-12-08T04:03:20Z"
  },
  "base": "https://savingrabbit.com",
  "summary": "Open-weight LLM API prices by provider, ranked by blended price. Free, anonymous, read-only.",
@@ -102,6 +102,109 @@
      "required": false
     }
    ]
+  },
+  {
+   "name": "cheapest",
+   "method": "GET",
+   "path": "/api/v1/cheapest",
+   "schema": "savingrabbit.cheapest/v1",
+   "summary": "The agent question in one call: the cheapest (model, provider) pairs that meet the constraints, ranked by blended price, each with an OpenAI-compatible call recipe (base URL, model id, key env var) where one is documented, and its source and fetch date.",
+   "parameters": [
+    {
+     "name": "needs",
+     "required": false,
+     "description": "comma-separated capabilities the provider's listing must state: tools,vision,reasoning. Not stated counts as not met."
+    },
+    {
+     "name": "min_context",
+     "required": false,
+     "type": "integer",
+     "minimum": 1,
+     "description": "minimum context window in tokens"
+    },
+    {
+     "name": "preset",
+     "required": false,
+     "enum": [
+      "chat",
+      "coding",
+      "long_output"
+     ],
+     "default": "chat"
+    },
+    {
+     "name": "max_blended",
+     "required": false,
+     "type": "number",
+     "minimum": 0,
+     "description": "maximum blended price on the preset, USD per 1M tokens"
+    },
+    {
+     "name": "free",
+     "required": false,
+     "type": "boolean",
+     "default": false,
+     "description": "true: only free ($0) tiers; false: only paid rows"
+    },
+    {
+     "name": "family",
+     "required": false,
+     "enum": [
+      "DeepSeek",
+      "Kimi",
+      "GLM",
+      "Qwen",
+      "MiniMax",
+      "gpt-oss",
+      "Gemma",
+      "Llama",
+      "Nemotron"
+     ]
+    },
+    {
+     "name": "limit",
+     "required": false,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 50,
+     "default": 10
+    },
+    {
+     "name": "version",
+     "required": false
+    }
+   ]
+  },
+  {
+   "name": "changes",
+   "method": "GET",
+   "path": "/api/v1/changes",
+   "schema": "savingrabbit.changes/v1",
+   "summary": "Price changes between daily snapshots, newest first: changed, added and removed provider rows with before/after prices. Also as Atom: /prices/changes.atom.",
+   "parameters": [
+    {
+     "name": "since",
+     "required": false,
+     "description": "YYYY-MM-DD or an ISO 8601 UTC time; events on or after it"
+    },
+    {
+     "name": "model",
+     "required": false,
+     "description": "model slug"
+    },
+    {
+     "name": "limit",
+     "required": false,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 500,
+     "default": 100
+    },
+    {
+     "name": "version",
+     "required": false
+    }
+   ]
   }
  ],
  "presets": {
@@ -170,6 +273,7 @@
   "transport": "streamable-http (JSON responses, stateless)",
   "authentication": "none",
   "tools": [
+   "find_cheapest",
    "get_prices",
    "resolve_model",
    "list_models",
@@ -186,12 +290,46 @@
   "llms": "https://savingrabbit.com/llms.txt",
   "openapi": "https://savingrabbit.com/openapi.json",
   "apiCatalog": "https://savingrabbit.com/.well-known/api-catalog",
-  "methodology": "https://savingrabbit.com/prices/methodology.json"
+  "methodology": "https://savingrabbit.com/prices/methodology.json",
+  "changes": "https://savingrabbit.com/prices/changes.json",
+  "changesAtom": "https://savingrabbit.com/prices/changes.atom",
+  "skill": "https://savingrabbit.com/SKILL.md",
+  "agents": "https://savingrabbit.com/AGENTS.md",
+  "chinese": "https://savingrabbit.com/zh/prices/"
+ },
+ "callRecipe": {
+  "shape": {
+   "baseUrl": "OpenAI-compatible base URL",
+   "model": "model id to send",
+   "apiKeyEnv": "env var name or null (no key)",
+   "auth": "bearer | none",
+   "docs": "where the base URL is documented",
+   "source": "models.dev | blockrun"
+  },
+  "rules": [
+   "Every row carries `call`: the provider's OpenAI-compatible base URL, the model id to send, and a conventional environment-variable name for the key.",
+   "Base URLs come from models.dev's provider record (`api`), used only when models.dev marks the provider OpenAI-compatible (`npm` @ai-sdk/openai-compatible) or the provider's own docs say the same URL takes the OpenAI SDK (OpenRouter). Otherwise `call` is null; no URL is guessed.",
+   "BlockRun paid rows use https://api.blockrun.ai/v1 with a BlockRun API key (https://blockrun.ai/docs/getting-started/enterprise-api). BlockRun's free rows use the documented no-key route https://blockrun.ai/api/v1 (https://blockrun.ai/free).",
+   "The env-var name is models.dev's suggestion (or BLOCKRUN_API_KEY); any name works."
+  ]
+ },
+ "capabilities": {
+  "keys": [
+   "tools",
+   "vision",
+   "reasoning"
+  ],
+  "values": "true | false | null (not stated by the listing)",
+  "rules": [
+   "tools, vision and reasoning come from each provider's own listing: models.dev's tool_call, input modalities (image) and reasoning flags, or the vision and reasoning tags in BlockRun's feed.",
+   "A capability the listing does not state is null, and /api/v1/cheapest treats null as not met. BlockRun's feed has no tools flag, so BlockRun rows never match needs=tools."
+  ]
  },
  "contentNegotiation": "Any page answers Accept: text/markdown with its .md twin and Accept: application/json with its JSON twin.",
  "rules": [
   "Quote prices with their unit and fetchedAt date.",
   "Do not describe a listed price as what a user will actually pay.",
-  "'Cheapest' means rank 1 on the named preset at the given data version, nothing more."
+  "'Cheapest' means rank 1 on the named preset at the given data version, nothing more.",
+  "A null call means no documented OpenAI-compatible base URL; do not make one up."
  ]
 }

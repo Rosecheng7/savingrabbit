@@ -2,10 +2,10 @@
  "schema": "savingrabbit.model-prices/v1",
  "version": {
   "id": "7f143ba933014a44",
-  "fetchedAt": "2026-12-08T02:02:53Z",
+  "fetchedAt": "2026-12-08T04:03:20Z",
   "sources": {
-   "models.dev": "2026-12-08T02:02:53Z",
-   "blockrun": "2026-12-08T02:03:09Z"
+   "models.dev": "2026-12-08T04:03:20Z",
+   "blockrun": "2026-12-08T04:03:26Z"
   }
  },
  "unit": "USD_PER_1M_TOKENS",
@@ -29,6 +29,7 @@
    "label": "Long output"
   }
  },
+ "dateModified": "2026-12-08T04:03:20Z",
  "model": {
   "slug": "minimax-m2",
   "canonicalId": "minimax/MiniMax-M2",
@@ -72,10 +73,23 @@
     "contextWindow": 200000,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": false,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://nano-gpt.com/api/v1",
+     "model": "minimax/minimax-m2",
+     "apiKeyEnv": "NANO_GPT_API_KEY",
+     "auth": "bearer",
+     "docs": "https://docs.nano-gpt.com",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://docs.nano-gpt.com",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -99,10 +113,16 @@
     "contextWindow": 204608,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": null,
     "source": {
      "dataset": "models.dev",
      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/models-supported.html",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -126,10 +146,16 @@
     "contextWindow": 204800,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": null,
     "source": {
      "dataset": "models.dev",
      "url": "https://platform.minimax.io/docs/guides/quickstart",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -153,10 +179,16 @@
     "contextWindow": 204800,
     "isBlockRun": false,
     "region": "CN",
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": null,
     "source": {
      "dataset": "models.dev",
      "url": "https://platform.minimax.cn/docs/guides/quickstart-preparation",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    }
   ],

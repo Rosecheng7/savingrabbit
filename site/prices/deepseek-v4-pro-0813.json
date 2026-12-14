@@ -2,10 +2,10 @@
  "schema": "savingrabbit.model-prices/v1",
  "version": {
   "id": "7f143ba933014a44",
-  "fetchedAt": "2026-12-08T02:02:53Z",
+  "fetchedAt": "2026-12-08T04:03:20Z",
   "sources": {
-   "models.dev": "2026-12-08T02:02:53Z",
-   "blockrun": "2026-12-08T02:03:09Z"
+   "models.dev": "2026-12-08T04:03:20Z",
+   "blockrun": "2026-12-08T04:03:26Z"
   }
  },
  "unit": "USD_PER_1M_TOKENS",
@@ -29,6 +29,7 @@
    "label": "Long output"
   }
  },
+ "dateModified": "2026-12-08T04:03:20Z",
  "model": {
   "slug": "deepseek-v4-pro-0813",
   "canonicalId": "deepseek/deepseek-v4-pro-0813",
@@ -71,10 +72,23 @@
     "contextWindow": 1048576,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://api.deepseek.com",
+     "model": "deepseek-v4-pro",
+     "apiKeyEnv": "DEEPSEEK_API_KEY",
+     "auth": "bearer",
+     "docs": "https://api-docs.deepseek.com/quick_start/pricing",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://api-docs.deepseek.com/quick_start/pricing",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -98,10 +112,23 @@
     "contextWindow": 1048576,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://nano-gpt.com/api/v1",
+     "model": "deepseek/deepseek-v4-pro-0813",
+     "apiKeyEnv": "NANO_GPT_API_KEY",
+     "auth": "bearer",
+     "docs": "https://docs.nano-gpt.com",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://docs.nano-gpt.com",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -125,10 +152,23 @@
     "contextWindow": 1048576,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://openrouter.ai/api/v1",
+     "model": "deepseek/deepseek-v4-pro-0813",
+     "apiKeyEnv": "OPENROUTER_API_KEY",
+     "auth": "bearer",
+     "docs": "https://openrouter.ai/docs/quickstart#using-the-openai-sdk",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://openrouter.ai/models",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -152,10 +192,16 @@
     "contextWindow": 1048576,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": null,
     "source": {
      "dataset": "models.dev",
      "url": "https://deepinfra.com/models",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -179,10 +225,23 @@
     "contextWindow": 1048576,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://router.huggingface.co/v1",
+     "model": "deepseek-ai/DeepSeek-V4-Pro-0813",
+     "apiKeyEnv": "HF_TOKEN",
+     "auth": "bearer",
+     "docs": "https://huggingface.co/docs/inference-providers",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://huggingface.co/docs/inference-providers",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -206,10 +265,23 @@
     "contextWindow": 1048576,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://inference.baseten.co/v1",
+     "model": "deepseek-ai/DeepSeek-V4-Pro-0813",
+     "apiKeyEnv": "BASETEN_API_KEY",
+     "auth": "bearer",
+     "docs": "https://docs.baseten.co/inference/model-apis/overview",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://docs.baseten.co/inference/model-apis/overview",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -233,10 +305,23 @@
     "contextWindow": 1048576,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://api.tokenfactory.nebius.com/v1",
+     "model": "deepseek-ai/DeepSeek-V4-Pro-0813",
+     "apiKeyEnv": "NEBIUS_API_KEY",
+     "auth": "bearer",
+     "docs": "https://docs.tokenfactory.nebius.com/",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://docs.tokenfactory.nebius.com/",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -260,10 +345,23 @@
     "contextWindow": 1048576,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://api.novita.ai/openai",
+     "model": "deepseek/deepseek-v4-pro-0813",
+     "apiKeyEnv": "NOVITA_API_KEY",
+     "auth": "bearer",
+     "docs": "https://novita.ai/docs/guides/introduction",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://novita.ai/docs/guides/introduction",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -287,10 +385,23 @@
     "contextWindow": 1000000,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://router.requesty.ai/v1",
+     "model": "deepseek-v4-pro-0813",
+     "apiKeyEnv": "REQUESTY_API_KEY",
+     "auth": "bearer",
+     "docs": "https://requesty.ai/solution/llm-routing/models",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://requesty.ai/solution/llm-routing/models",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -314,10 +425,23 @@
     "contextWindow": 1000000,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://api.siliconflow.com/v1",
+     "model": "deepseek-ai/DeepSeek-V4-Pro-0813",
+     "apiKeyEnv": "SILICONFLOW_API_KEY",
+     "auth": "bearer",
+     "docs": "https://cloud.siliconflow.com/models",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://cloud.siliconflow.com/models",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -341,10 +465,16 @@
     "contextWindow": 1048576,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": null,
     "source": {
      "dataset": "models.dev",
      "url": "https://docs.together.ai/docs/serverless-models",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -368,10 +498,16 @@
     "contextWindow": 1048600,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": null,
     "source": {
      "dataset": "models.dev",
      "url": "https://github.com/vercel/ai/tree/5eb85cc45a259553501f535b8ac79a77d0e79223/packages/gateway",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -395,10 +531,23 @@
     "contextWindow": 1048576,
     "isBlockRun": false,
     "region": "CN",
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+     "model": "vanchin/deepseek-v4-pro-0813",
+     "apiKeyEnv": "DASHSCOPE_API_KEY",
+     "auth": "bearer",
+     "docs": "https://www.alibabacloud.com/help/en/model-studio/models",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://www.alibabacloud.com/help/en/model-studio/models",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -422,10 +571,23 @@
     "contextWindow": 1048576,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://api.aimlapi.com/v1",
+     "model": "deepseek/deepseek-v4-pro-0813",
+     "apiKeyEnv": "AIMLAPI_API_KEY",
+     "auth": "bearer",
+     "docs": "https://docs.aimlapi.com",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://docs.aimlapi.com",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    }
   ],

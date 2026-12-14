@@ -1,11 +1,30 @@
 # How the price tables are built
 
-Prices fetched 2026-12-08T02:02:53Z, data version 7f143ba933014a44. 78 models, 28 providers, 636 ranked listings, 383 listings unmatched.
+Prices fetched 2026-12-08T04:03:20Z, data version 7f143ba933014a44. 78 models, 28 providers, 636 ranked listings, 383 listings unmatched.
 
 ## Sources
 
 - models.dev (MIT): https://models.dev/api.json
-- BlockRun model feed: https://api.blockrun.ai/v1/models (BlockRun runs this site; one row, never pinned)
+- BlockRun model feed: https://api.blockrun.ai/v1/models (catalog page: https://blockrun.ai/models; BlockRun runs this site; one row, never pinned)
+
+## Call recipes
+
+- Every row carries `call`: the provider's OpenAI-compatible base URL, the model id to send, and a conventional environment-variable name for the key.
+- Base URLs come from models.dev's provider record (`api`), used only when models.dev marks the provider OpenAI-compatible (`npm` @ai-sdk/openai-compatible) or the provider's own docs say the same URL takes the OpenAI SDK (OpenRouter). Otherwise `call` is null; no URL is guessed.
+- BlockRun paid rows use https://api.blockrun.ai/v1 with a BlockRun API key (https://blockrun.ai/docs/getting-started/enterprise-api). BlockRun's free rows use the documented no-key route https://blockrun.ai/api/v1 (https://blockrun.ai/free).
+- The env-var name is models.dev's suggestion (or BLOCKRUN_API_KEY); any name works.
+
+## Capabilities
+
+- tools, vision and reasoning come from each provider's own listing: models.dev's tool_call, input modalities (image) and reasoning flags, or the vision and reasoning tags in BlockRun's feed.
+- A capability the listing does not state is null, and /api/v1/cheapest treats null as not met. BlockRun's feed has no tools flag, so BlockRun rows never match needs=tools.
+
+## Price changes
+
+- Each build is compared with the previous build's snapshot slice (data/price_state.json). A change is a provider row whose input, output or cache-read price differs, or a row added to or removed from the tables.
+- Removed means removed from SavingRabbit's tables: the provider dropped it, it stopped matching by id, or the model fell below the provider threshold.
+- Dates are the build's fetch time, not the moment the provider changed its price.
+- Feed: https://savingrabbit.com/prices/changes.atom · `GET https://savingrabbit.com/api/v1/changes?since=YYYY-MM-DD`
 
 ## Scope
 
@@ -68,5 +87,5 @@ Excluded:
 
 Rebuilt daily. fetchedAt is when this site fetched the source, not when the provider changed its price.
 ---
-Web page: https://savingrabbit.com/prices/methodology/ · This page as JSON: https://savingrabbit.com/prices/methodology.json · Data version: 7f143ba933014a44 · Prices as of: 2026-12-08T02:02:53Z
+Web page: https://savingrabbit.com/prices/methodology/ · This page as JSON: https://savingrabbit.com/prices/methodology.json · Data version: 7f143ba933014a44 · Prices as of: 2026-12-08T04:03:20Z
 SavingRabbit is run by BlockRun. Price data: models.dev (MIT) and https://api.blockrun.ai/v1/models.

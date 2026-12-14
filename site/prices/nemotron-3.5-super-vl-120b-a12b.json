@@ -2,10 +2,10 @@
  "schema": "savingrabbit.model-prices/v1",
  "version": {
   "id": "7f143ba933014a44",
-  "fetchedAt": "2026-12-08T02:02:53Z",
+  "fetchedAt": "2026-12-08T04:03:20Z",
   "sources": {
-   "models.dev": "2026-12-08T02:02:53Z",
-   "blockrun": "2026-12-08T02:03:09Z"
+   "models.dev": "2026-12-08T04:03:20Z",
+   "blockrun": "2026-12-08T04:03:26Z"
   }
  },
  "unit": "USD_PER_1M_TOKENS",
@@ -29,6 +29,7 @@
    "label": "Long output"
   }
  },
+ "dateModified": "2026-12-08T04:03:20Z",
  "model": {
   "slug": "nemotron-3.5-super-vl-120b-a12b",
   "canonicalId": "nvidia/nemotron-3.5-super-vl-120b-a12b",
@@ -71,10 +72,23 @@
     "contextWindow": 1048576,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://router.huggingface.co/v1",
+     "model": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16",
+     "apiKeyEnv": "HF_TOKEN",
+     "auth": "bearer",
+     "docs": "https://huggingface.co/docs/inference-providers",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://huggingface.co/docs/inference-providers",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -98,10 +112,23 @@
     "contextWindow": 1048576,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://openrouter.ai/api/v1",
+     "model": "nvidia/nemotron-3.5-super-vl",
+     "apiKeyEnv": "OPENROUTER_API_KEY",
+     "auth": "bearer",
+     "docs": "https://openrouter.ai/docs/quickstart#using-the-openai-sdk",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://openrouter.ai/models",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -125,10 +152,16 @@
     "contextWindow": 262144,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": null,
     "source": {
      "dataset": "models.dev",
      "url": "https://deepinfra.com/models",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -152,10 +185,23 @@
     "contextWindow": 262144,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://nano-gpt.com/api/v1",
+     "model": "nvidia/nemotron-3.5-super-vl",
+     "apiKeyEnv": "NANO_GPT_API_KEY",
+     "auth": "bearer",
+     "docs": "https://docs.nano-gpt.com",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://docs.nano-gpt.com",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -179,10 +225,16 @@
     "contextWindow": 262144,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": null,
     "source": {
      "dataset": "models.dev",
      "url": "https://docs.together.ai/docs/serverless-models",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -206,10 +258,23 @@
     "contextWindow": 1048576,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://inference.baseten.co/v1",
+     "model": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B",
+     "apiKeyEnv": "BASETEN_API_KEY",
+     "auth": "bearer",
+     "docs": "https://docs.baseten.co/inference/model-apis/overview",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://docs.baseten.co/inference/model-apis/overview",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -233,10 +298,16 @@
     "contextWindow": 1048576,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": null,
     "source": {
      "dataset": "models.dev",
      "url": "https://github.com/vercel/ai/tree/5eb85cc45a259553501f535b8ac79a77d0e79223/packages/gateway",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -260,10 +331,23 @@
     "contextWindow": 1048576,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://api.tokenfactory.nebius.com/v1",
+     "model": "nvidia/Nemotron-3.5-Super-VL",
+     "apiKeyEnv": "NEBIUS_API_KEY",
+     "auth": "bearer",
+     "docs": "https://docs.tokenfactory.nebius.com/",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://docs.tokenfactory.nebius.com/",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    }
   ],
@@ -278,10 +362,23 @@
     "limitsSource": null,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://integrate.api.nvidia.com/v1",
+     "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+     "apiKeyEnv": "NVIDIA_API_KEY",
+     "auth": "bearer",
+     "docs": "https://docs.api.nvidia.com/nim/",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://docs.api.nvidia.com/nim/",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -294,10 +391,23 @@
     "limitsSource": null,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://openrouter.ai/api/v1",
+     "model": "nvidia/nemotron-3.5-super-vl:free",
+     "apiKeyEnv": "OPENROUTER_API_KEY",
+     "auth": "bearer",
+     "docs": "https://openrouter.ai/docs/quickstart#using-the-openai-sdk",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://openrouter.ai/models",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    }
   ]

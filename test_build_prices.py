@@ -2,35 +2,45 @@
 Also runs test_functions.mjs (API, MCP, negotiation) against the same fixture when node is installed.
 Run: python3 test_build_prices.py"""
 import glob, json, os, re, shutil, subprocess, tempfile
+import xml.etree.ElementTree as ET
 from decimal import Decimal
 import build_prices as B
 
 T0 = "2026-12-08T03:00:00Z"
+T1 = "2026-12-09T06:17:00Z"
+BR_PAGE = "https://blockrun.ai/models/deepseek-deepseek-v4.1-flash"
+LINKS = {BR_PAGE: 200, "https://blockrun.ai/free": 200}  # cached check list: no network in tests
 
-def listing(mid, inp, out, cache=None, canon=None, name=None, ctx=1048576):
+def listing(mid, inp, out, cache=None, canon=None, name=None, ctx=1048576, tools=None, vision=None):
     m = {"id": mid, "name": name or mid, "open_weights": True, "limit": {"context": ctx},
          "cost": {"input": inp, "output": out, **({"cache_read": cache} if cache is not None else {})}}
+    if tools is not None:
+        m["tool_call"] = tools
+    if vision is not None:
+        m["modalities"] = {"input": ["text", "image"] if vision else ["text"], "output": ["text"]}
     if canon:
         m["canonical_model_id"] = canon
     return m
 
-def fixture(blockrun_price):
+def fixture(blockrun_price, t=T0):
     F, F1017 = "deepseek/deepseek-v4.1-flash", "deepseek/deepseek-v4.1-flash-1017"
     md = {
         "deepseek": {"name": "DeepSeek", "doc": "https://api-docs.deepseek.com", "models": {
             "deepseek-flash": listing("deepseek-flash", 0.15, 0.6, 0.003, F1017, "DeepSeek V4.1 Flash 1017")}},
-        "openrouter": {"name": "OpenRouter", "doc": "https://openrouter.ai/models", "models": {
-            "deepseek/deepseek-v4.1-flash": listing("deepseek/deepseek-v4.1-flash", 0.05, 0.48, 0.018, F, "DeepSeek V4.1 Flash"),
+        "openrouter": {"name": "OpenRouter", "doc": "https://openrouter.ai/models", "api": "https://openrouter.ai/api/v1",
+                       "npm": "@openrouter/ai-sdk-provider", "env": ["OPENROUTER_API_KEY"], "models": {
+            "deepseek/deepseek-v4.1-flash": listing("deepseek/deepseek-v4.1-flash", 0.05, 0.48, 0.018, F, "DeepSeek V4.1 Flash", tools=True, vision=True),
             "deepseek/deepseek-v4.1-flash:free": listing("deepseek/deepseek-v4.1-flash:free", 0, 0, None, F),
             "deepseek/deepseek-v4.1-flash-1017": listing("deepseek/deepseek-v4.1-flash-1017", 0.02, 0.2, 0.001, F1017)}},
         "deepinfra": {"name": "Deep Infra", "doc": "https://deepinfra.com/models", "models": {
             # no canonical id: attaches by exact normalized id
-            "deepseek-ai/DeepSeek-V4.1-Flash": listing("deepseek-ai/DeepSeek-V4.1-Flash", 0.14, 0.42, 0.0042),
+            "deepseek-ai/DeepSeek-V4.1-Flash": listing("deepseek-ai/DeepSeek-V4.1-Flash", 0.14, 0.42, 0.0042, tools=True, vision=False),
             # no canonical id and not an exact id: must never reach a page
             "deepseek-ai/DeepSeek-V4.1-Flash-Turbo-X": listing("deepseek-ai/DeepSeek-V4.1-Flash-Turbo-X", 0.001, 0.001),
             "deepseek-ai/DeepSeek-V4.1-Flash-1017": listing("deepseek-ai/DeepSeek-V4.1-Flash-1017", 0.098, 0.294, 0.00294, F1017)}},
-        "fireworks-ai": {"name": "Fireworks AI", "doc": "https://fireworks.ai/docs", "models": {
-            "accounts/fireworks/models/deepseek-v4p1-flash": listing("accounts/fireworks/models/deepseek-v4p1-flash", 0.3, 1.2, 0.006, F),
+        "fireworks-ai": {"name": "Fireworks AI", "doc": "https://fireworks.ai/docs", "api": "https://api.fireworks.ai/inference/v1/",
+                         "npm": "@ai-sdk/openai-compatible", "env": ["FIREWORKS_API_KEY"], "models": {
+            "accounts/fireworks/models/deepseek-v4p1-flash": listing("accounts/fireworks/models/deepseek-v4p1-flash", 0.3, 1.2, 0.006, F, ctx=131072, tools=True),
             "accounts/fireworks/routers/deepseek-v4p1-flash-us": listing("accounts/fireworks/routers/deepseek-v4p1-flash-us", 0.45, 1.8, 0.009, F)}},
         "nano-gpt": {"name": "NanoGPT", "doc": "https://docs.nano-gpt.com", "models": {
             "deepseek-v4.1-flash-uncensored": listing("deepseek-v4.1-flash-uncensored", 0.0001, 0.0001)}},
@@ -38,19 +48,19 @@ def fixture(blockrun_price):
             "deepseek-v4.1-flash": listing("deepseek-v4.1-flash", 0.0001, 0.0001, None, F)}},
     }
     br = {"object": "list", "data": [
-        {"id": "deepseek/deepseek-v4.1-flash", "name": "DeepSeek V4.1 Flash", "categories": ["chat"], "billing_mode": "paid",
+        {"id": "deepseek/deepseek-v4.1-flash", "name": "DeepSeek V4.1 Flash", "categories": ["chat", "vision"], "billing_mode": "paid",
          "available": True, "context_window": 1048576, "pricing": blockrun_price},
         {"id": "deepseek/deepseek-v4.1-flash-1017", "name": "DeepSeek V4.1 Flash 1017 (Free)", "categories": ["chat"],
          "billing_mode": "free", "available": True, "context_window": 1048576},
         {"id": "nvidia/not-in-models-dev-9b", "name": "Mystery 9B (Free)", "categories": ["chat"], "billing_mode": "free", "available": True},
         {"id": "deepseek/deepseek-chat", "name": "DeepSeek Chat (V4.1 Flash)", "categories": ["chat"], "billing_mode": "paid",
          "available": True, "pricing": {"input": 0.001, "output": 0.001}}]}
-    return {"models.dev": {"url": B.MODELS_DEV, "fetchedAt": T0, "body": md},
-            "blockrun": {"url": B.BLOCKRUN, "fetchedAt": T0, "body": br}}
+    return {"models.dev": {"url": B.MODELS_DEV, "fetchedAt": t, "body": md},
+            "blockrun": {"url": B.BLOCKRUN, "fetchedAt": t, "body": br}}
 
-def build(snap):
-    site = os.path.join(tempfile.mkdtemp(), "site")
-    return site, B.build(snap, site=site)
+def build(snap, links=LINKS, site=None):
+    site = site or os.path.join(tempfile.mkdtemp(), "site")
+    return site, B.build(snap, site=site, links=links)
 
 def test():
     # blended math: (75*0.05 + 25*0.48)/100 etc.
@@ -119,9 +129,10 @@ def test():
         assert "SavingRabbit is run by" in h and "BlockRun" in h
         for twin in B.twins(path):
             assert os.path.exists(os.path.join(site, twin.lstrip("/"))), twin
-    assert len(titles) == 5  # index, free, methodology, two models
+    assert len(titles) == 5  # index, free, methodology, two models (zh pages live under /zh/)
     ld = [json.loads(x) for x in re.findall(r'<script type="application/ld\+json">(.*?)</script>', model_html)]
-    assert {j["@type"] for j in ld} == {"Product", "FAQPage"} and ld[0]["offers"]["@type"] == "AggregateOffer"
+    assert {j["@type"] for j in ld} == {"Product", "FAQPage", "WebPage"} and ld[0]["offers"]["@type"] == "AggregateOffer"
+    assert next(j for j in ld if j["@type"] == "WebPage")["dateModified"] == T0
     idx = open(os.path.join(site, "prices/index.html")).read()
     assert '"@type":"Dataset"' in idx
 
@@ -131,6 +142,9 @@ def test():
     assert isinstance(p0["input"], str) and p0["source"]["fetchedAt"] == T0 and p0["source"]["url"]
     assert "Content-Signal: search=yes, ai-input=yes" in open(os.path.join(site, "robots.txt")).read()
     llms = open(os.path.join(site, "llms.txt")).read()
+    auth = open(os.path.join(site, "auth.md")).read()
+    assert "| What you have | What to do |" in auth and "x402" in auth and "Short answer: none" in auth
+    assert "/auth.md" in llms[:2048] and "/auth.md" in open(os.path.join(site, "AGENTS.md")).read()
     assert "User asks → call this" in llms[:2048] and "/api/v1/resolve" in llms[:2048]
     assert "<lastmod>2026-12-08</lastmod>" in open(os.path.join(site, "sitemap.xml")).read()
 
@@ -162,6 +176,97 @@ def test():
     assert B.hf_space_models(models, cache) == ["deepseek-ai/DeepSeek-V4.1-Flash"]
     assert B.hf_space_models(models, {}) == []
     assert "models:" not in open(os.path.join(hf, "space/README.md")).read()  # nothing confirmed in the fixture build
+
+
+    # call recipes: documented base URL or null, never guessed
+    pj = {r["providerId"]: r for r in data["models"][[m["slug"] for m in data["models"]].index("deepseek-v4.1-flash")]["providers"]}
+    assert pj["openrouter"]["call"] == {"baseUrl": "https://openrouter.ai/api/v1", "model": "deepseek/deepseek-v4.1-flash",
+                                        "apiKeyEnv": "OPENROUTER_API_KEY", "auth": "bearer", "docs": B.OPENAI_DOCS["openrouter"], "source": "models.dev"}
+    assert pj["fireworks-ai"]["call"]["baseUrl"] == "https://api.fireworks.ai/inference/v1"  # trailing slash trimmed
+    assert pj["deepinfra"]["call"] is None  # models.dev gives no base URL for DeepInfra
+    assert pj["blockrun"]["call"]["baseUrl"] == "https://api.blockrun.ai/v1" and pj["blockrun"]["call"]["apiKeyEnv"] == "BLOCKRUN_API_KEY"
+    assert pj["openrouter"]["capabilities"] == {"tools": True, "vision": True, "reasoning": None}
+    assert pj["blockrun"]["capabilities"] == {"tools": None, "vision": True, "reasoning": None}  # feed has no tools flag
+    assert "<code>https://openrouter.ai/api/v1</code>" in model_html and "`https://openrouter.ai/api/v1`" in open(os.path.join(site, "prices/deepseek-v4.1-flash.md")).read()
+    br_free = [r for e in fj["models"] for r in e["providers"] if r["isBlockRun"]][0]
+    assert br_free["call"]["baseUrl"] == B.BR_FREE_API and br_free["call"]["apiKeyEnv"] is None and br_free["call"]["auth"] == "none"
+    assert "How do I call DeepSeek V4.1 Flash on the cheapest provider?" in model_html
+
+    # BlockRun links: only targets the cached check list says return 200
+    assert BR_PAGE in model_html and "https://blockrun.ai/models" in open(os.path.join(site, "prices/methodology/index.html")).read()
+    assert "Some of these models can be called through one API at <a href=\"https://blockrun.ai\">blockrun.ai</a>." in model_html
+    site3, _ = build(fixture({"input": 0.6, "output": 2.0}), links={BR_PAGE: 404})
+    h3 = open(os.path.join(site3, "prices/deepseek-v4.1-flash/index.html")).read()
+    assert BR_PAGE not in h3 and "Call via BlockRun" not in h3 and "Call free, no key" not in open(os.path.join(site3, "prices/free/index.html")).read()
+    shutil.rmtree(os.path.dirname(site3))
+
+    # Chinese pages: hreflang pairs point at each other, x-default is English
+    zh = open(os.path.join(site, "zh/prices/deepseek-v4.1-flash/index.html")).read()
+    pair = [f'hreflang="en" href="{B.BASE}/prices/deepseek-v4.1-flash/"', f'hreflang="zh-Hans" href="{B.BASE}/zh/prices/deepseek-v4.1-flash/"',
+            f'hreflang="x-default" href="{B.BASE}/prices/deepseek-v4.1-flash/"']
+    for h in (zh, model_html):
+        assert all(x in h for x in pair), [x for x in pair if x not in h]
+    assert '<html lang="zh-Hans">' in zh and "API 价格：4 家服务商对比" in zh and "截至 2026-12-08" in zh
+    assert "DeepSeek V4.1 Flash 哪家服务商最便宜？" in zh and "OpenRouter" in zh  # names untranslated
+    assert f'<link rel="canonical" href="{B.BASE}/zh/prices/deepseek-v4.1-flash/">' in zh
+    zi = open(os.path.join(site, "zh/prices/index.html")).read()
+    assert 'href="/zh/prices/deepseek-v4.1-flash/"' in zi and 'hreflang="en" href="https://savingrabbit.com/prices/"' in zi
+    assert os.path.exists(os.path.join(site, "zh/prices/deepseek-v4.1-flash.md"))
+    sm = open(os.path.join(site, "sitemap.xml")).read()
+    ET.fromstring(sm)
+    assert f"<loc>{B.BASE}/zh/prices/deepseek-v4.1-flash/</loc>" in sm and 'hreflang="zh-Hans"' in sm
+
+    # skill files: served copy and repo copy are the same text
+    root = os.path.dirname(site)
+    assert open(os.path.join(site, "SKILL.md")).read() == open(os.path.join(root, "skills/savingrabbit-prices/SKILL.md")).read()
+    assert open(os.path.join(site, "SKILL.md")).read().startswith("---\nname: savingrabbit-prices\ndescription: ")
+    assert "/SKILL.md" in llms and "/AGENTS.md" in llms and "/api/v1/cheapest" in llms[:3000] and "find_cheapest" in llms
+    assert open(os.path.join(site, f"{B.INDEXNOW_KEY}.txt")).read() == B.INDEXNOW_KEY
+
+    # freshness: a rebuild with new prices logs the change, feeds Atom, and moves lastmod only for changed pages
+    first_state = json.load(open(os.path.join(root, "data/price_state.json")))
+    assert first_state["events"] == [] and first_state["pages"]["/prices/deepseek-v4.1-flash/"]["changedAt"] == T0
+    build(fixture({"input": 0.6, "output": 2.0}), site=site)  # same data: nothing new
+    assert json.load(open(os.path.join(site, "prices/changes.json")))["events"] == []
+    build(fixture({"input": 0.5, "output": 2.0}, t=T1), site=site)
+    ch = json.load(open(os.path.join(site, "prices/changes.json")))
+    assert ch["schema"] == "savingrabbit.changes/v1" and ch["trackingSince"] == T0
+    assert [(e["slug"], e["providerId"], e["type"], e["before"]["input"], e["after"]["input"]) for e in ch["events"]] == \
+        [("deepseek-v4.1-flash", "blockrun", "changed", "0.6", "0.5")]
+    sm2 = open(os.path.join(site, "sitemap.xml")).read()
+    assert f"<loc>{B.BASE}/prices/deepseek-v4.1-flash/</loc><lastmod>2026-12-09</lastmod>" in sm2
+    assert f"<loc>{B.BASE}/prices/deepseek-v4.1-flash-1017/</loc><lastmod>2026-12-08</lastmod>" in sm2
+    feed = ET.fromstring(open(os.path.join(site, "prices/changes.atom")).read())
+    A = "{http://www.w3.org/2005/Atom}"
+    assert feed.tag == A + "feed" and feed.find(A + "updated").text == T1 and feed.find(A + "id").text and feed.find(A + "author/" + A + "name").text
+    entries = feed.findall(A + "entry")
+    assert len(entries) == 1 and entries[0].find(A + "link").get("href") == f"{B.BASE}/prices/deepseek-v4.1-flash/"
+    assert "input $0.6 → $0.5" in entries[0].find(A + "content").text and entries[0].find(A + "updated").text == T1
+    nu = json.load(open(os.path.join(root, "data/indexnow_urls.json")))
+    assert f"{B.BASE}/prices/deepseek-v4.1-flash/" in nu["urls"] and f"{B.BASE}/zh/prices/deepseek-v4.1-flash/" in nu["urls"]
+    assert f"{B.BASE}/prices/deepseek-v4.1-flash-1017/" not in nu["urls"]
+    shutil.rmtree(root)
+    site, (models, unmatched, stats, version, free) = build(fixture({"input": 0.6, "output": 2.0}))  # fresh site for the node tests
+
+    # committed site: every BlockRun link is in the cached check list with a 200
+    repo = os.path.dirname(os.path.abspath(__file__))
+    live = os.path.join(repo, "site/prices.json")
+    if os.path.exists(live) and os.path.exists(os.path.join(repo, "data/blockrun_links.json")):
+        checked = json.load(open(os.path.join(repo, "data/blockrun_links.json")))
+        lj = json.load(open(live))
+        linked = [r["callUrl"] for m in lj["models"] for r in m["providers"] if r.get("callUrl")] + \
+                 [r["callUrl"] for e in lj["free"] for r in e["providers"] if r.get("callUrl")]
+        assert linked and all(checked.get(u, {}).get("status") == 200 for u in linked), [u for u in linked if checked.get(u, {}).get("status") != 200]
+
+    # --- the data version moves when only a capability or call recipe changes (a pin must not drift)
+    import copy as _copy
+    m2 = _copy.deepcopy(models)
+    v0 = B.version_of(m2)
+    m2[0]["providers"][0]["capabilities"] = {**(m2[0]["providers"][0]["capabilities"] or {}), "tools": not (m2[0]["providers"][0]["capabilities"] or {}).get("tools")}
+    assert B.version_of(m2) != v0
+    m3 = _copy.deepcopy(models)
+    m3[0]["providers"][0]["call"] = {"baseUrl": "https://changed.example/v1", "model": "x", "apiKeyEnv": None, "auth": "none", "docs": "https://changed.example", "source": "models.dev"}
+    assert B.version_of(m3) != B.version_of(models)
 
     # --- scenario 2: BlockRun is cheapest -> it ranks first and only then gets the word
     site2, (models2, *_rest) = build(fixture({"input": 0.01, "output": 0.1, "cache_read": 0.001}))

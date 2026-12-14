@@ -256,18 +256,68 @@ Coverage notes:
 
 ## Open-model API prices (savingrabbit.com/prices)
 
-`build_prices.py` (standard library only) fetches [models.dev](https://models.dev) (MIT) and BlockRun's model feed into `data/`, joins provider listings to open-weight models by exact id only, and writes the price pages, their `.md`/`.json` twins, `llms.txt`, the machine contract and discovery files into `site/`. `lib/prices_api.mjs` serves `/api/v1/{prices,resolve,models}`, the MCP server at `/mcp` and content negotiation as Cloudflare Pages Functions. Rules: [/prices/methodology/](https://savingrabbit.com/prices/methodology/).
+`build_prices.py` (standard library only) fetches [models.dev](https://models.dev) (MIT) and BlockRun's model feed into `data/`, joins provider listings to open-weight models by exact id only, and writes the price pages, their `.md`/`.json` twins, `llms.txt`, the machine contract and discovery files into `site/`. `lib/prices_api.mjs` serves `/api/v1/{prices,resolve,models,cheapest,changes}`, the MCP server at `/mcp` and content negotiation as Cloudflare Pages Functions. Rules: [/prices/methodology/](https://savingrabbit.com/prices/methodology/).
 
 ```sh
 python3 build_prices.py            # fetch, snapshot, build (add --offline to rebuild from data/)
 npx wrangler pages deploy site --project-name savingrabbit --branch prices-preview
 ```
 
+## Agent purchase cases (savingrabbit.com/cases)
+
+A case library of personal AI agents spending money for people (shopping, food delivery, travel, tickets, subscriptions). `build_cases.py` (standard library only) reads the JSON snapshots the social-data pipeline exports (`gs://blockrun-social-site/v1/latest/{cases,failure_stats,outcome_stats}.json`, private) and writes `/cases/` (filters and search), one page per case, per-agent pages, an aggregate failure report and a submit form, in English and Chinese, each with `.md` and `.json` twins.
+
+```sh
+python3 build_cases.py --fixtures data/cases_fixture   # invented sample data -> preview/ (never site/)
+python3 -m http.server 8765 -d preview                 # then open http://localhost:8765/cases/
+python3 build_cases.py                                  # fetch with your gcloud login (or $SAVINGRABBIT_GCS_TOKEN), build site/
+python3 build_cases.py --offline                        # rebuild site/ from data/cases/
+```
+
+The agent layer is the point. Before an agent buys, orders or books something for its user, it asks for cases like the user's need and gets back what worked: the limits to set, what to ask, how the agent chose, what it bought and for how much, what to watch for, and that agent's reported track record. Each result has a brief in English and Chinese that the agent can follow directly.
+
+```sh
+curl -s "https://savingrabbit.com/api/v1/cases?q=running%20shoes%20size%2010.5%20under%20120&constraints=size,budget&limit=3"
+curl -s "https://savingrabbit.com/api/v1/cases?task=food_delivery&constraints=allergies&lang=zh"
+curl -s "https://savingrabbit.com/api/v1/cases/agents?agent=<name>"
+```
+
+The same core is on the MCP server at `/mcp` as `find_cases`, `get_case` and `agent_track_record`, and there is a skill at `/cases/SKILL.md` (`skills/savingrabbit-cases/`). The REST endpoints answer as soon as `/cases.json` is deployed. The MCP tools, skill, `llms.txt`, `AGENTS.md`, `openapi.json`, `contract.json` and MCP card announce the cases only once they are built `--listed` with real data.
+
+Rules the build enforces, on top of the pipeline's views: only `success` and `partial` cases get a page; failures are counted, never listed, and failure-mode counts under 3 are dropped. Agent pages show a reported success share only from 10 reported outcomes, labelled as what people posted about, not a measured rate. Facts (price, merchant, constraints, failure modes) appear only when the post shows them; inferred narrative is marked. Post text and media are never copied, and X and TikTok embeds load only on click. Authors are named only with their consent. The generated pages and `data/cases/` are gitignored and rebuilt from scratch each time, so a case taken down upstream is gone from the site and was never in this public repo.
+
+Submissions: `/cases/submit/` posts to the Pages Function `/api/submit` (`lib/submit_api.mjs`), which checks Turnstile and the rate limit, then forwards the six form fields to the pipeline's `submissions-api` on Cloud Run (Cloud SQL behind it). It refuses everything unless `SUBMISSIONS_OPEN=true` and `SUBMISSIONS_API_URL`, `SUBMISSIONS_API_SECRET` and `TURNSTILE_SECRET` are set (Cloudflare secrets); each IP (as a salted hash, `RATE_SALT`) gets at most 5 submissions an hour, enforced strictly by a Durable Object (`workers/ratelimit`, deployed as the `savingrabbit-ratelimit` Worker and bound to the Pages project as `SUBMIT_LIMITER`); without that binding the endpoint stays closed. Deploy it with `cd workers/ratelimit && npx wrangler deploy`, then add the Durable Object binding `SUBMIT_LIMITER` → `SubmitLimiter` (script `savingrabbit-ratelimit`) in the Pages project settings. The form needs a ticked terms box and sends the terms version, which must match `/terms/version.json`. Terms come from `terms/` (`VERSION`, `en.md`, `zh.md`, optional `summary.en.md`/`summary.zh.md`), drafted by counsel; until that folder exists, real builds show the submit page closed with an email fallback, and preview builds use a marked placeholder. The page needs `SAVINGRABBIT_TURNSTILE_SITEKEY` at build time.
+
+Feedback: each case page asks "Did this work for you too?" (worked for me too / didn't work for me), and agents report after following a brief with the MCP tool `report_outcome` or `POST /api/feedback` with `"from": "agent"`. The Pages Function `/api/feedback` (`lib/feedback_api.mjs`) keeps anonymous counts in one `CaseFeedback` Durable Object per case (same `savingrabbit-ratelimit` Worker), counted apart for people and agents. People get one vote per salted IP per case per day and 30 an hour; agents 300 an hour per IP and no per-case limit, because many users' agents share a vendor IP. Without the bindings `CASE_FEEDBACK` → `CaseFeedback`, `SUBMIT_LIMITER` and `RATE_SALT` the endpoint answers 503 and the page keeps the buttons hidden. Deploy: `cd workers/ratelimit && npx wrangler deploy` (migration `v2` adds the class), then add the `CASE_FEEDBACK` binding in the Pages project settings.
+
+Pages carry `noindex` until the build runs with `--listed`. Launch checklist: `python3 build_cases.py --listed`, then `python3 build_prices.py --offline` (regenerates `_routes.json`, `robots.txt` and `llms.txt` with the cases), then deploy `site/`.
+
+## Data API & MCP
+
+The price tables at [savingrabbit.com/prices](https://savingrabbit.com/prices/) are also a free, anonymous, read-only API. Every provider row carries a `call` recipe (OpenAI-compatible base URL, model id, key env var) where the provider documents one, and `null` where it does not.
+
+```sh
+# cheapest (model, provider) pairs with tool calling and a 128K context, ranked
+curl -s "https://savingrabbit.com/api/v1/cheapest?needs=tools&min_context=128000&limit=5"
+# every provider for one model
+curl -s "https://savingrabbit.com/api/v1/prices?model=deepseek-v4.1-flash"
+# what changed since a date (also an Atom feed: /prices/changes.atom)
+curl -s "https://savingrabbit.com/api/v1/changes?since=2026-12-01"
+```
+
+- MCP server: `https://savingrabbit.com/mcp` (streamable HTTP, no auth). Tools: `find_cheapest`, `get_prices`, `resolve_model`, `list_models`, `compare_providers`. Registry file: [`server.json`](server.json).
+- Agent skill: [`skills/savingrabbit-prices/SKILL.md`](skills/savingrabbit-prices/SKILL.md) (also served at https://savingrabbit.com/SKILL.md). Copy the folder into `~/.claude/skills/` or your Codex skills folder.
+- Routing table for agents: https://savingrabbit.com/llms.txt · OpenAPI: https://savingrabbit.com/openapi.json · Chinese pages: https://savingrabbit.com/zh/prices/
+- `python3 indexnow.py` pings IndexNow with the pages whose data changed in the last build.
+
+SavingRabbit is run by [BlockRun](https://blockrun.ai). To call many of these open models (and closed ones) with one API key, see [blockrun.ai](https://blockrun.ai). BlockRun's own rows are ranked by the same formula as every other provider and never pinned.
+
 ## Test
 
 ```sh
 python3 test_savingrabbit.py
 python3 test_build_prices.py       # also runs test_functions.mjs when node is installed
+python3 test_build_cases.py
 ```
 
 ---

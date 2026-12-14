@@ -2,10 +2,10 @@
  "schema": "savingrabbit.free/v1",
  "version": {
   "id": "7f143ba933014a44",
-  "fetchedAt": "2026-12-08T02:02:53Z",
+  "fetchedAt": "2026-12-08T04:03:20Z",
   "sources": {
-   "models.dev": "2026-12-08T02:02:53Z",
-   "blockrun": "2026-12-08T02:03:09Z"
+   "models.dev": "2026-12-08T04:03:20Z",
+   "blockrun": "2026-12-08T04:03:26Z"
   }
  },
  "stats": {
@@ -35,10 +35,23 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": null,
+     "capabilities": {
+      "tools": true,
+      "vision": true,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "model": "moonshotai/kimi-k3.1-pro",
+      "apiKeyEnv": "NVIDIA_API_KEY",
+      "auth": "bearer",
+      "docs": "https://docs.api.nvidia.com/nim/",
+      "source": "models.dev"
+     },
      "source": {
       "dataset": "models.dev",
       "url": "https://docs.api.nvidia.com/nim/",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     }
    ]
@@ -64,10 +77,23 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": null,
+     "capabilities": {
+      "tools": true,
+      "vision": false,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://api.z.ai/api/paas/v4",
+      "model": "glm-4.7-flash",
+      "apiKeyEnv": "ZHIPU_API_KEY",
+      "auth": "bearer",
+      "docs": "https://docs.z.ai/guides/overview/pricing",
+      "source": "models.dev"
+     },
      "source": {
       "dataset": "models.dev",
       "url": "https://docs.z.ai/guides/overview/pricing",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     },
     {
@@ -80,10 +106,23 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": "CN",
+     "capabilities": {
+      "tools": true,
+      "vision": false,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://open.bigmodel.cn/api/paas/v4",
+      "model": "glm-4.7-flash",
+      "apiKeyEnv": "ZHIPU_API_KEY",
+      "auth": "bearer",
+      "docs": "https://docs.bigmodel.cn/cn/guide/start/pricing",
+      "source": "models.dev"
+     },
      "source": {
       "dataset": "models.dev",
       "url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     }
    ]
@@ -109,10 +148,23 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": null,
+     "capabilities": {
+      "tools": true,
+      "vision": true,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://api.z.ai/api/paas/v4",
+      "model": "glm-4.6v-flash",
+      "apiKeyEnv": "ZHIPU_API_KEY",
+      "auth": "bearer",
+      "docs": "https://docs.z.ai/guides/overview/pricing",
+      "source": "models.dev"
+     },
      "source": {
       "dataset": "models.dev",
       "url": "https://docs.z.ai/guides/overview/pricing",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     },
     {
@@ -125,10 +177,23 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": "CN",
+     "capabilities": {
+      "tools": true,
+      "vision": true,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://open.bigmodel.cn/api/paas/v4",
+      "model": "glm-4.6v-flash",
+      "apiKeyEnv": "ZHIPU_API_KEY",
+      "auth": "bearer",
+      "docs": "https://docs.bigmodel.cn/cn/guide/start/pricing",
+      "source": "models.dev"
+     },
      "source": {
       "dataset": "models.dev",
       "url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     }
    ]
@@ -154,10 +219,23 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": null,
+     "capabilities": {
+      "tools": true,
+      "vision": true,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "model": "z-ai/glm-5.3-flash",
+      "apiKeyEnv": "NVIDIA_API_KEY",
+      "auth": "bearer",
+      "docs": "https://docs.api.nvidia.com/nim/",
+      "source": "models.dev"
+     },
      "source": {
       "dataset": "models.dev",
       "url": "https://docs.api.nvidia.com/nim/",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     }
    ]
@@ -183,10 +261,23 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": "CN",
+     "capabilities": {
+      "tools": true,
+      "vision": false,
+      "reasoning": false
+     },
+     "call": {
+      "baseUrl": "https://api.siliconflow.cn/v1",
+      "model": "Qwen/Qwen2.5-7B-Instruct",
+      "apiKeyEnv": "SILICONFLOW_CN_API_KEY",
+      "auth": "bearer",
+      "docs": "https://cloud.siliconflow.com/models",
+      "source": "models.dev"
+     },
      "source": {
       "dataset": "models.dev",
       "url": "https://cloud.siliconflow.com/models",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     }
    ]
@@ -212,10 +303,23 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": "CN",
+     "capabilities": {
+      "tools": true,
+      "vision": false,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://api.siliconflow.cn/v1",
+      "model": "Qwen/Qwen3-8B",
+      "apiKeyEnv": "SILICONFLOW_CN_API_KEY",
+      "auth": "bearer",
+      "docs": "https://cloud.siliconflow.com/models",
+      "source": "models.dev"
+     },
      "source": {
       "dataset": "models.dev",
       "url": "https://cloud.siliconflow.com/models",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     }
    ]
@@ -241,10 +345,23 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": "CN",
+     "capabilities": {
+      "tools": true,
+      "vision": true,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://api.siliconflow.cn/v1",
+      "model": "Qwen/Qwen3.5-4B",
+      "apiKeyEnv": "SILICONFLOW_CN_API_KEY",
+      "auth": "bearer",
+      "docs": "https://cloud.siliconflow.com/models",
+      "source": "models.dev"
+     },
      "source": {
       "dataset": "models.dev",
       "url": "https://cloud.siliconflow.com/models",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     }
    ]
@@ -270,14 +387,27 @@
      "limitsSource": "https://blockrun.ai/free",
      "isBlockRun": true,
      "region": null,
+     "capabilities": {
+      "tools": null,
+      "vision": null,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://blockrun.ai/api/v1",
+      "model": "nvidia/minimax-m3.1-flash",
+      "apiKeyEnv": null,
+      "auth": "none",
+      "docs": "https://blockrun.ai/free",
+      "source": "blockrun"
+     },
      "source": {
       "dataset": "blockrun",
       "url": "https://api.blockrun.ai/v1/models",
-      "fetchedAt": "2026-12-08T02:03:09Z"
+      "fetchedAt": "2026-12-08T04:03:26Z"
      },
      "noKey": true,
-     "callUrl": "https://blockrun.ai/free",
-     "call": "curl https://blockrun.ai/api/v1/chat/completions -H \"Content-Type: application/json\" -d '{\"model\": \"nvidia/minimax-m3.1-flash\", \"messages\": [{\"role\": \"user\", \"content\": \"Hello\"}]}'"
+     "curl": "curl https://blockrun.ai/api/v1/chat/completions -H \"Content-Type: application/json\" -d '{\"model\": \"nvidia/minimax-m3.1-flash\", \"messages\": [{\"role\": \"user\", \"content\": \"Hello\"}]}'",
+     "callUrl": "https://blockrun.ai/free"
     },
     {
      "provider": "NVIDIA",
@@ -289,10 +419,23 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": null,
+     "capabilities": {
+      "tools": true,
+      "vision": true,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "model": "minimaxai/minimax-m3.1-flash",
+      "apiKeyEnv": "NVIDIA_API_KEY",
+      "auth": "bearer",
+      "docs": "https://docs.api.nvidia.com/nim/",
+      "source": "models.dev"
+     },
      "source": {
       "dataset": "models.dev",
       "url": "https://docs.api.nvidia.com/nim/",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     }
    ]
@@ -318,10 +461,16 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": null,
+     "capabilities": {
+      "tools": true,
+      "vision": true,
+      "reasoning": true
+     },
+     "call": null,
      "source": {
       "dataset": "models.dev",
       "url": "https://ai.google.dev/gemini-api/docs/models",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     },
     {
@@ -334,10 +483,23 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": null,
+     "capabilities": {
+      "tools": true,
+      "vision": true,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "model": "google/gemma-4-26b-a4b-it:free",
+      "apiKeyEnv": "OPENROUTER_API_KEY",
+      "auth": "bearer",
+      "docs": "https://openrouter.ai/docs/quickstart#using-the-openai-sdk",
+      "source": "models.dev"
+     },
      "source": {
       "dataset": "models.dev",
       "url": "https://openrouter.ai/models",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     }
    ]
@@ -363,10 +525,16 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": null,
+     "capabilities": {
+      "tools": true,
+      "vision": true,
+      "reasoning": true
+     },
+     "call": null,
      "source": {
       "dataset": "models.dev",
       "url": "https://ai.google.dev/gemini-api/docs/models",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     },
     {
@@ -379,10 +547,23 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": null,
+     "capabilities": {
+      "tools": true,
+      "vision": true,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "model": "google/gemma-4-31b-it:free",
+      "apiKeyEnv": "OPENROUTER_API_KEY",
+      "auth": "bearer",
+      "docs": "https://openrouter.ai/docs/quickstart#using-the-openai-sdk",
+      "source": "models.dev"
+     },
      "source": {
       "dataset": "models.dev",
       "url": "https://openrouter.ai/models",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     },
     {
@@ -395,10 +576,23 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": null,
+     "capabilities": {
+      "tools": true,
+      "vision": true,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://router.requesty.ai/v1",
+      "model": "gemma-4-31b-it",
+      "apiKeyEnv": "REQUESTY_API_KEY",
+      "auth": "bearer",
+      "docs": "https://requesty.ai/solution/llm-routing/models",
+      "source": "models.dev"
+     },
      "source": {
       "dataset": "models.dev",
       "url": "https://requesty.ai/solution/llm-routing/models",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     }
    ]
@@ -424,14 +618,27 @@
      "limitsSource": "https://blockrun.ai/free",
      "isBlockRun": true,
      "region": null,
+     "capabilities": {
+      "tools": null,
+      "vision": true,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://blockrun.ai/api/v1",
+      "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "apiKeyEnv": null,
+      "auth": "none",
+      "docs": "https://blockrun.ai/free",
+      "source": "blockrun"
+     },
      "source": {
       "dataset": "blockrun",
       "url": "https://api.blockrun.ai/v1/models",
-      "fetchedAt": "2026-12-08T02:03:09Z"
+      "fetchedAt": "2026-12-08T04:03:26Z"
      },
      "noKey": true,
-     "callUrl": "https://blockrun.ai/free",
-     "call": "curl https://blockrun.ai/api/v1/chat/completions -H \"Content-Type: application/json\" -d '{\"model\": \"nvidia/nemotron-3-nano-omni-30b-a3b-reasoning\", \"messages\": [{\"role\": \"user\", \"content\": \"Hello\"}]}'"
+     "curl": "curl https://blockrun.ai/api/v1/chat/completions -H \"Content-Type: application/json\" -d '{\"model\": \"nvidia/nemotron-3-nano-omni-30b-a3b-reasoning\", \"messages\": [{\"role\": \"user\", \"content\": \"Hello\"}]}'",
+     "callUrl": "https://blockrun.ai/free"
     },
     {
      "provider": "NVIDIA",
@@ -443,10 +650,23 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": null,
+     "capabilities": {
+      "tools": true,
+      "vision": true,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "apiKeyEnv": "NVIDIA_API_KEY",
+      "auth": "bearer",
+      "docs": "https://docs.api.nvidia.com/nim/",
+      "source": "models.dev"
+     },
      "source": {
       "dataset": "models.dev",
       "url": "https://docs.api.nvidia.com/nim/",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     },
     {
@@ -459,10 +679,23 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": null,
+     "capabilities": {
+      "tools": true,
+      "vision": true,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "apiKeyEnv": "OPENROUTER_API_KEY",
+      "auth": "bearer",
+      "docs": "https://openrouter.ai/docs/quickstart#using-the-openai-sdk",
+      "source": "models.dev"
+     },
      "source": {
       "dataset": "models.dev",
       "url": "https://openrouter.ai/models",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     },
     {
@@ -475,10 +708,23 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": null,
+     "capabilities": {
+      "tools": true,
+      "vision": true,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://router.requesty.ai/v1",
+      "model": "nemotron-3-nano-omni-30b-a3b-reasoning",
+      "apiKeyEnv": "REQUESTY_API_KEY",
+      "auth": "bearer",
+      "docs": "https://requesty.ai/solution/llm-routing/models",
+      "source": "models.dev"
+     },
      "source": {
       "dataset": "models.dev",
       "url": "https://requesty.ai/solution/llm-routing/models",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     }
    ]
@@ -504,14 +750,27 @@
      "limitsSource": "https://blockrun.ai/free",
      "isBlockRun": true,
      "region": null,
+     "capabilities": {
+      "tools": null,
+      "vision": null,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://blockrun.ai/api/v1",
+      "model": "nvidia/nemotron-3-ultra-550b",
+      "apiKeyEnv": null,
+      "auth": "none",
+      "docs": "https://blockrun.ai/free",
+      "source": "blockrun"
+     },
      "source": {
       "dataset": "blockrun",
       "url": "https://api.blockrun.ai/v1/models",
-      "fetchedAt": "2026-12-08T02:03:09Z"
+      "fetchedAt": "2026-12-08T04:03:26Z"
      },
      "noKey": true,
-     "callUrl": "https://blockrun.ai/free",
-     "call": "curl https://blockrun.ai/api/v1/chat/completions -H \"Content-Type: application/json\" -d '{\"model\": \"nvidia/nemotron-3-ultra-550b\", \"messages\": [{\"role\": \"user\", \"content\": \"Hello\"}]}'"
+     "curl": "curl https://blockrun.ai/api/v1/chat/completions -H \"Content-Type: application/json\" -d '{\"model\": \"nvidia/nemotron-3-ultra-550b\", \"messages\": [{\"role\": \"user\", \"content\": \"Hello\"}]}'",
+     "callUrl": "https://blockrun.ai/free"
     },
     {
      "provider": "NVIDIA",
@@ -523,10 +782,23 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": null,
+     "capabilities": {
+      "tools": true,
+      "vision": false,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "apiKeyEnv": "NVIDIA_API_KEY",
+      "auth": "bearer",
+      "docs": "https://docs.api.nvidia.com/nim/",
+      "source": "models.dev"
+     },
      "source": {
       "dataset": "models.dev",
       "url": "https://docs.api.nvidia.com/nim/",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     },
     {
@@ -539,10 +811,23 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": null,
+     "capabilities": {
+      "tools": true,
+      "vision": false,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "apiKeyEnv": "OPENROUTER_API_KEY",
+      "auth": "bearer",
+      "docs": "https://openrouter.ai/docs/quickstart#using-the-openai-sdk",
+      "source": "models.dev"
+     },
      "source": {
       "dataset": "models.dev",
       "url": "https://openrouter.ai/models",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     },
     {
@@ -555,10 +840,23 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": null,
+     "capabilities": {
+      "tools": true,
+      "vision": false,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://router.requesty.ai/v1",
+      "model": "nemotron-3-ultra-550b-a55b",
+      "apiKeyEnv": "REQUESTY_API_KEY",
+      "auth": "bearer",
+      "docs": "https://requesty.ai/solution/llm-routing/models",
+      "source": "models.dev"
+     },
      "source": {
       "dataset": "models.dev",
       "url": "https://requesty.ai/solution/llm-routing/models",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     }
    ]
@@ -584,10 +882,23 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": null,
+     "capabilities": {
+      "tools": true,
+      "vision": false,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "model": "nvidia/nemotron-3.5-bolt-e4b",
+      "apiKeyEnv": "NVIDIA_API_KEY",
+      "auth": "bearer",
+      "docs": "https://docs.api.nvidia.com/nim/",
+      "source": "models.dev"
+     },
      "source": {
       "dataset": "models.dev",
       "url": "https://docs.api.nvidia.com/nim/",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     }
    ]
@@ -613,14 +924,27 @@
      "limitsSource": "https://blockrun.ai/free",
      "isBlockRun": true,
      "region": null,
+     "capabilities": {
+      "tools": null,
+      "vision": null,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://blockrun.ai/api/v1",
+      "model": "nvidia/nemotron-3.5-lightning",
+      "apiKeyEnv": null,
+      "auth": "none",
+      "docs": "https://blockrun.ai/free",
+      "source": "blockrun"
+     },
      "source": {
       "dataset": "blockrun",
       "url": "https://api.blockrun.ai/v1/models",
-      "fetchedAt": "2026-12-08T02:03:09Z"
+      "fetchedAt": "2026-12-08T04:03:26Z"
      },
      "noKey": true,
-     "callUrl": "https://blockrun.ai/free",
-     "call": "curl https://blockrun.ai/api/v1/chat/completions -H \"Content-Type: application/json\" -d '{\"model\": \"nvidia/nemotron-3.5-lightning\", \"messages\": [{\"role\": \"user\", \"content\": \"Hello\"}]}'"
+     "curl": "curl https://blockrun.ai/api/v1/chat/completions -H \"Content-Type: application/json\" -d '{\"model\": \"nvidia/nemotron-3.5-lightning\", \"messages\": [{\"role\": \"user\", \"content\": \"Hello\"}]}'",
+     "callUrl": "https://blockrun.ai/free"
     },
     {
      "provider": "NVIDIA",
@@ -632,10 +956,23 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": null,
+     "capabilities": {
+      "tools": true,
+      "vision": false,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "apiKeyEnv": "NVIDIA_API_KEY",
+      "auth": "bearer",
+      "docs": "https://docs.api.nvidia.com/nim/",
+      "source": "models.dev"
+     },
      "source": {
       "dataset": "models.dev",
       "url": "https://docs.api.nvidia.com/nim/",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     },
     {
@@ -648,10 +985,23 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": null,
+     "capabilities": {
+      "tools": true,
+      "vision": false,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "model": "nvidia/nemotron-3.5-lightning:free",
+      "apiKeyEnv": "OPENROUTER_API_KEY",
+      "auth": "bearer",
+      "docs": "https://openrouter.ai/docs/quickstart#using-the-openai-sdk",
+      "source": "models.dev"
+     },
      "source": {
       "dataset": "models.dev",
       "url": "https://openrouter.ai/models",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     },
     {
@@ -664,10 +1014,23 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": null,
+     "capabilities": {
+      "tools": true,
+      "vision": false,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://router.requesty.ai/v1",
+      "model": "nemotron-3.5-lightning-30b-a3b",
+      "apiKeyEnv": "REQUESTY_API_KEY",
+      "auth": "bearer",
+      "docs": "https://requesty.ai/solution/llm-routing/models",
+      "source": "models.dev"
+     },
      "source": {
       "dataset": "models.dev",
       "url": "https://requesty.ai/solution/llm-routing/models",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     },
     {
@@ -680,10 +1043,16 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": null,
+     "capabilities": {
+      "tools": true,
+      "vision": false,
+      "reasoning": true
+     },
+     "call": null,
      "source": {
       "dataset": "models.dev",
       "url": "https://github.com/vercel/ai/tree/5eb85cc45a259553501f535b8ac79a77d0e79223/packages/gateway",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     }
    ]
@@ -709,10 +1078,23 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": null,
+     "capabilities": {
+      "tools": true,
+      "vision": true,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "apiKeyEnv": "NVIDIA_API_KEY",
+      "auth": "bearer",
+      "docs": "https://docs.api.nvidia.com/nim/",
+      "source": "models.dev"
+     },
      "source": {
       "dataset": "models.dev",
       "url": "https://docs.api.nvidia.com/nim/",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     },
     {
@@ -725,10 +1107,23 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": null,
+     "capabilities": {
+      "tools": true,
+      "vision": true,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "apiKeyEnv": "OPENROUTER_API_KEY",
+      "auth": "bearer",
+      "docs": "https://openrouter.ai/docs/quickstart#using-the-openai-sdk",
+      "source": "models.dev"
+     },
      "source": {
       "dataset": "models.dev",
       "url": "https://openrouter.ai/models",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     }
    ]
@@ -754,10 +1149,16 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": null,
+     "capabilities": {
+      "tools": false,
+      "vision": false,
+      "reasoning": false
+     },
+     "call": null,
      "source": {
       "dataset": "models.dev",
       "url": "https://console.groq.com/docs/models",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     }
    ]
@@ -783,10 +1184,23 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": null,
+     "capabilities": {
+      "tools": true,
+      "vision": true,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "model": "thinkingmachines/inkling-2-small",
+      "apiKeyEnv": "NVIDIA_API_KEY",
+      "auth": "bearer",
+      "docs": "https://docs.api.nvidia.com/nim/",
+      "source": "models.dev"
+     },
      "source": {
       "dataset": "models.dev",
       "url": "https://docs.api.nvidia.com/nim/",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     }
    ]
@@ -812,10 +1226,23 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": null,
+     "capabilities": {
+      "tools": false,
+      "vision": true,
+      "reasoning": false
+     },
+     "call": {
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "model": "nvidia/ising-calibration-1.5-31b",
+      "apiKeyEnv": "NVIDIA_API_KEY",
+      "auth": "bearer",
+      "docs": "https://docs.api.nvidia.com/nim/",
+      "source": "models.dev"
+     },
      "source": {
       "dataset": "models.dev",
       "url": "https://docs.api.nvidia.com/nim/",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     }
    ]
@@ -841,14 +1268,27 @@
      "limitsSource": "https://blockrun.ai/free",
      "isBlockRun": true,
      "region": null,
+     "capabilities": {
+      "tools": null,
+      "vision": null,
+      "reasoning": null
+     },
+     "call": {
+      "baseUrl": "https://blockrun.ai/api/v1",
+      "model": "poolside/laguna-xs-2.1",
+      "apiKeyEnv": null,
+      "auth": "none",
+      "docs": "https://blockrun.ai/free",
+      "source": "blockrun"
+     },
      "source": {
       "dataset": "blockrun",
       "url": "https://api.blockrun.ai/v1/models",
-      "fetchedAt": "2026-12-08T02:03:09Z"
+      "fetchedAt": "2026-12-08T04:03:26Z"
      },
      "noKey": true,
-     "callUrl": "https://blockrun.ai/free",
-     "call": "curl https://blockrun.ai/api/v1/chat/completions -H \"Content-Type: application/json\" -d '{\"model\": \"poolside/laguna-xs-2.1\", \"messages\": [{\"role\": \"user\", \"content\": \"Hello\"}]}'"
+     "curl": "curl https://blockrun.ai/api/v1/chat/completions -H \"Content-Type: application/json\" -d '{\"model\": \"poolside/laguna-xs-2.1\", \"messages\": [{\"role\": \"user\", \"content\": \"Hello\"}]}'",
+     "callUrl": "https://blockrun.ai/free"
     },
     {
      "provider": "NVIDIA",
@@ -860,10 +1300,23 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": null,
+     "capabilities": {
+      "tools": true,
+      "vision": false,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "model": "poolside/laguna-xs-2.1",
+      "apiKeyEnv": "NVIDIA_API_KEY",
+      "auth": "bearer",
+      "docs": "https://docs.api.nvidia.com/nim/",
+      "source": "models.dev"
+     },
      "source": {
       "dataset": "models.dev",
       "url": "https://docs.api.nvidia.com/nim/",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     }
    ]
@@ -889,10 +1342,23 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": null,
+     "capabilities": {
+      "tools": true,
+      "vision": false,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "model": "liquid/lfm-3-1.7b:free",
+      "apiKeyEnv": "OPENROUTER_API_KEY",
+      "auth": "bearer",
+      "docs": "https://openrouter.ai/docs/quickstart#using-the-openai-sdk",
+      "source": "models.dev"
+     },
      "source": {
       "dataset": "models.dev",
       "url": "https://openrouter.ai/models",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     }
    ]
@@ -918,10 +1384,23 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": null,
+     "capabilities": {
+      "tools": true,
+      "vision": true,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "apiKeyEnv": "NVIDIA_API_KEY",
+      "auth": "bearer",
+      "docs": "https://docs.api.nvidia.com/nim/",
+      "source": "models.dev"
+     },
      "source": {
       "dataset": "models.dev",
       "url": "https://docs.api.nvidia.com/nim/",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     }
    ]
@@ -947,14 +1426,27 @@
      "limitsSource": "https://blockrun.ai/free",
      "isBlockRun": true,
      "region": null,
+     "capabilities": {
+      "tools": null,
+      "vision": true,
+      "reasoning": null
+     },
+     "call": {
+      "baseUrl": "https://blockrun.ai/api/v1",
+      "model": "nvidia/nemotron-3.5-bolt",
+      "apiKeyEnv": null,
+      "auth": "none",
+      "docs": "https://blockrun.ai/free",
+      "source": "blockrun"
+     },
      "source": {
       "dataset": "blockrun",
       "url": "https://api.blockrun.ai/v1/models",
-      "fetchedAt": "2026-12-08T02:03:09Z"
+      "fetchedAt": "2026-12-08T04:03:26Z"
      },
      "noKey": true,
-     "callUrl": "https://blockrun.ai/free",
-     "call": "curl https://blockrun.ai/api/v1/chat/completions -H \"Content-Type: application/json\" -d '{\"model\": \"nvidia/nemotron-3.5-bolt\", \"messages\": [{\"role\": \"user\", \"content\": \"Hello\"}]}'"
+     "curl": "curl https://blockrun.ai/api/v1/chat/completions -H \"Content-Type: application/json\" -d '{\"model\": \"nvidia/nemotron-3.5-bolt\", \"messages\": [{\"role\": \"user\", \"content\": \"Hello\"}]}'",
+     "callUrl": "https://blockrun.ai/free"
     }
    ]
   },
@@ -979,14 +1471,27 @@
      "limitsSource": "https://blockrun.ai/free",
      "isBlockRun": true,
      "region": null,
+     "capabilities": {
+      "tools": null,
+      "vision": true,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://blockrun.ai/api/v1",
+      "model": "nvidia/nemotron-3-super-120b",
+      "apiKeyEnv": null,
+      "auth": "none",
+      "docs": "https://blockrun.ai/free",
+      "source": "blockrun"
+     },
      "source": {
       "dataset": "blockrun",
       "url": "https://api.blockrun.ai/v1/models",
-      "fetchedAt": "2026-12-08T02:03:09Z"
+      "fetchedAt": "2026-12-08T04:03:26Z"
      },
      "noKey": true,
-     "callUrl": "https://blockrun.ai/free",
-     "call": "curl https://blockrun.ai/api/v1/chat/completions -H \"Content-Type: application/json\" -d '{\"model\": \"nvidia/nemotron-3-super-120b\", \"messages\": [{\"role\": \"user\", \"content\": \"Hello\"}]}'"
+     "curl": "curl https://blockrun.ai/api/v1/chat/completions -H \"Content-Type: application/json\" -d '{\"model\": \"nvidia/nemotron-3-super-120b\", \"messages\": [{\"role\": \"user\", \"content\": \"Hello\"}]}'",
+     "callUrl": "https://blockrun.ai/free"
     }
    ]
   },
@@ -1011,10 +1516,23 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": null,
+     "capabilities": {
+      "tools": false,
+      "vision": false,
+      "reasoning": false
+     },
+     "call": {
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "model": "nvidia/riva-translate-4b-instruct-v2",
+      "apiKeyEnv": "NVIDIA_API_KEY",
+      "auth": "bearer",
+      "docs": "https://docs.api.nvidia.com/nim/",
+      "source": "models.dev"
+     },
      "source": {
       "dataset": "models.dev",
       "url": "https://docs.api.nvidia.com/nim/",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     }
    ]
@@ -1040,14 +1558,27 @@
      "limitsSource": "https://blockrun.ai/free",
      "isBlockRun": true,
      "region": null,
+     "capabilities": {
+      "tools": null,
+      "vision": true,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://blockrun.ai/api/v1",
+      "model": "stepfun/step-5-preview",
+      "apiKeyEnv": null,
+      "auth": "none",
+      "docs": "https://blockrun.ai/free",
+      "source": "blockrun"
+     },
      "source": {
       "dataset": "blockrun",
       "url": "https://api.blockrun.ai/v1/models",
-      "fetchedAt": "2026-12-08T02:03:09Z"
+      "fetchedAt": "2026-12-08T04:03:26Z"
      },
      "noKey": true,
-     "callUrl": "https://blockrun.ai/free",
-     "call": "curl https://blockrun.ai/api/v1/chat/completions -H \"Content-Type: application/json\" -d '{\"model\": \"stepfun/step-5-preview\", \"messages\": [{\"role\": \"user\", \"content\": \"Hello\"}]}'"
+     "curl": "curl https://blockrun.ai/api/v1/chat/completions -H \"Content-Type: application/json\" -d '{\"model\": \"stepfun/step-5-preview\", \"messages\": [{\"role\": \"user\", \"content\": \"Hello\"}]}'",
+     "callUrl": "https://blockrun.ai/free"
     },
     {
      "provider": "NVIDIA",
@@ -1059,10 +1590,23 @@
      "limitsSource": null,
      "isBlockRun": false,
      "region": null,
+     "capabilities": {
+      "tools": true,
+      "vision": true,
+      "reasoning": true
+     },
+     "call": {
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "model": "stepfun-ai/step-5-preview",
+      "apiKeyEnv": "NVIDIA_API_KEY",
+      "auth": "bearer",
+      "docs": "https://docs.api.nvidia.com/nim/",
+      "source": "models.dev"
+     },
      "source": {
       "dataset": "models.dev",
       "url": "https://docs.api.nvidia.com/nim/",
-      "fetchedAt": "2026-12-08T02:02:53Z"
+      "fetchedAt": "2026-12-08T04:03:20Z"
      }
     }
    ]

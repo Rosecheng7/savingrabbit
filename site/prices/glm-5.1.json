@@ -2,10 +2,10 @@
  "schema": "savingrabbit.model-prices/v1",
  "version": {
   "id": "7f143ba933014a44",
-  "fetchedAt": "2026-12-08T02:02:53Z",
+  "fetchedAt": "2026-12-08T04:03:20Z",
   "sources": {
-   "models.dev": "2026-12-08T02:02:53Z",
-   "blockrun": "2026-12-08T02:03:09Z"
+   "models.dev": "2026-12-08T04:03:20Z",
+   "blockrun": "2026-12-08T04:03:26Z"
   }
  },
  "unit": "USD_PER_1M_TOKENS",
@@ -29,6 +29,7 @@
    "label": "Long output"
   }
  },
+ "dateModified": "2026-12-08T04:03:20Z",
  "model": {
   "slug": "glm-5.1",
   "canonicalId": "zhipuai/glm-5.1",
@@ -71,10 +72,23 @@
     "contextWindow": 202745,
     "isBlockRun": false,
     "region": "CN",
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+     "model": "glm-5.1",
+     "apiKeyEnv": "DASHSCOPE_API_KEY",
+     "auth": "bearer",
+     "docs": "https://www.alibabacloud.com/help/en/model-studio/models",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://www.alibabacloud.com/help/en/model-studio/models",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -98,10 +112,23 @@
     "contextWindow": 202752,
     "isBlockRun": false,
     "region": "CN",
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://open.bigmodel.cn/api/paas/v4",
+     "model": "glm-5.1",
+     "apiKeyEnv": "ZHIPU_API_KEY",
+     "auth": "bearer",
+     "docs": "https://docs.bigmodel.cn/cn/guide/start/pricing",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -125,10 +152,23 @@
     "contextWindow": 205000,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://api.siliconflow.com/v1",
+     "model": "zai-org/GLM-5.1",
+     "apiKeyEnv": "SILICONFLOW_API_KEY",
+     "auth": "bearer",
+     "docs": "https://cloud.siliconflow.com/models",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://cloud.siliconflow.com/models",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -152,10 +192,23 @@
     "contextWindow": 204800,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://api.novita.ai/openai",
+     "model": "zai-org/glm-5.1",
+     "apiKeyEnv": "NOVITA_API_KEY",
+     "auth": "bearer",
+     "docs": "https://novita.ai/docs/guides/introduction",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://novita.ai/docs/guides/introduction",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -179,10 +232,23 @@
     "contextWindow": 200000,
     "isBlockRun": true,
     "region": null,
+    "capabilities": {
+     "tools": null,
+     "vision": null,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://api.blockrun.ai/v1",
+     "model": "zai/glm-5.1",
+     "apiKeyEnv": "BLOCKRUN_API_KEY",
+     "auth": "bearer",
+     "docs": "https://blockrun.ai/docs/getting-started/enterprise-api",
+     "source": "blockrun"
+    },
     "source": {
      "dataset": "blockrun",
      "url": "https://api.blockrun.ai/v1/models",
-     "fetchedAt": "2026-12-08T02:03:09Z"
+     "fetchedAt": "2026-12-08T04:03:26Z"
     },
     "callUrl": "https://blockrun.ai/models/zai-glm-5.1"
    },
@@ -207,10 +273,23 @@
     "contextWindow": 204800,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://openrouter.ai/api/v1",
+     "model": "z-ai/glm-5.1",
+     "apiKeyEnv": "OPENROUTER_API_KEY",
+     "auth": "bearer",
+     "docs": "https://openrouter.ai/docs/quickstart#using-the-openai-sdk",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://openrouter.ai/models",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -234,10 +313,23 @@
     "contextWindow": 200000,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://router.requesty.ai/v1",
+     "model": "glm-5.1",
+     "apiKeyEnv": "REQUESTY_API_KEY",
+     "auth": "bearer",
+     "docs": "https://requesty.ai/solution/llm-routing/models",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://requesty.ai/solution/llm-routing/models",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -261,10 +353,16 @@
     "contextWindow": 202800,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": null,
     "source": {
      "dataset": "models.dev",
      "url": "https://github.com/vercel/ai/tree/5eb85cc45a259553501f535b8ac79a77d0e79223/packages/gateway",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -288,10 +386,23 @@
     "contextWindow": 202752,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://api.z.ai/api/paas/v4",
+     "model": "glm-5.1",
+     "apiKeyEnv": "ZHIPU_API_KEY",
+     "auth": "bearer",
+     "docs": "https://docs.z.ai/guides/overview/pricing",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://docs.z.ai/guides/overview/pricing",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    }
   ],

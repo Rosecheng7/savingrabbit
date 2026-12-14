@@ -1,0 +1,18 @@
+{
+ "schema": "savingrabbit.changes/v1",
+ "version": {
+  "id": "7f143ba933014a44",
+  "fetchedAt": "2026-12-08T04:03:20Z",
+  "sources": {
+   "models.dev": "2026-12-08T04:03:20Z",
+   "blockrun": "2026-12-08T04:03:26Z"
+  }
+ },
+ "trackingSince": "2026-12-08T02:02:53Z",
+ "rules": [
+  "Each build is compared with the previous build's snapshot slice (data/price_state.json). A change is a provider row whose input, output or cache-read price differs, or a row added to or removed from the tables.",
+  "Removed means removed from SavingRabbit's tables: the provider dropped it, it stopped matching by id, or the model fell below the provider threshold.",
+  "Dates are the build's fetch time, not the moment the provider changed its price."
+ ],
+ "events": []
+}

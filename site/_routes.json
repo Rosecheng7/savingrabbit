@@ -7,10 +7,13 @@
   "/robots.txt",
   "/sitemap.xml",
   "/openapi.json",
+  "/SKILL.md",
+  "/AGENTS.md",
   "/prices",
   "/prices.md",
   "/prices.json",
   "/prices/*",
+  "/zh/*",
   "/api/v1/*",
   "/mcp",
   "/.well-known/*"

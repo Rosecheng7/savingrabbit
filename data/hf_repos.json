@@ -64,7 +64,7 @@
   "status": 200
  },
  "Qwen/Qwen3-VL-30B-A3B-Instruct": {
-  "checkedAt": "2026-12-08T02:03:29Z",
+  "checkedAt": "2026-12-08T04:05:06Z",
   "status": 200
  },
  "Qwen/Qwen3-VL-8B-Instruct": {
@@ -72,19 +72,19 @@
   "status": 200
  },
  "Qwen/Qwen3.5-122B-A10B": {
-  "checkedAt": "2026-12-08T02:03:31Z",
+  "checkedAt": "2026-12-08T04:05:10Z",
   "status": 200
  },
  "Qwen/Qwen3.5-27B": {
-  "checkedAt": "2026-12-08T02:03:33Z",
+  "checkedAt": "2026-12-08T04:05:15Z",
   "status": 200
  },
  "Qwen/Qwen3.5-35B-A3B": {
-  "checkedAt": "2026-12-08T02:03:34Z",
+  "checkedAt": "2026-12-08T04:05:19Z",
   "status": 200
  },
  "Qwen/Qwen3.5-397B-A17B": {
-  "checkedAt": "2026-12-08T02:03:36Z",
+  "checkedAt": "2026-12-08T04:05:24Z",
   "status": 200
  },
  "Qwen/Qwen3.5-9B": {
@@ -96,19 +96,19 @@
   "status": 200
  },
  "Qwen/Qwen3.6-35B-A3B": {
-  "checkedAt": "2026-12-08T02:03:37Z",
+  "checkedAt": "2026-12-08T04:05:28Z",
   "status": 200
  },
  "Qwen/Qwen3.8-2.4T-A95B": {
-  "checkedAt": "2026-12-08T02:03:39Z",
+  "checkedAt": "2026-12-08T04:05:33Z",
   "status": 200
  },
  "Qwen/Qwen3.8-27B": {
-  "checkedAt": "2026-12-08T02:05:44Z",
+  "checkedAt": "2026-12-08T04:05:37Z",
   "status": 200
  },
  "Qwen/Qwen4-35B-A3B": {
-  "checkedAt": "2026-12-08T02:05:46Z",
+  "checkedAt": "2026-12-08T04:05:41Z",
   "status": 200
  },
  "deepseek-ai/DeepSeek-V4-Flash": {
@@ -188,7 +188,7 @@
   "status": 200
  },
  "meta-llama/Llama-3.1-8B-Instruct": {
-  "checkedAt": "2026-12-08T02:05:48Z",
+  "checkedAt": "2026-12-08T04:05:45Z",
   "status": 200
  },
  "meta-llama/Llama-3.2-3B-Instruct": {
@@ -200,7 +200,7 @@
   "status": 200
  },
  "meta-llama/llama-3.1-8b-instruct": {
-  "checkedAt": "2026-12-08T02:05:47Z",
+  "checkedAt": "2026-12-08T04:05:44Z",
   "redirectsTo": "meta-llama/Llama-3.1-8B-Instruct",
   "status": 307
  },
@@ -229,38 +229,38 @@
   "status": 200
  },
  "moonshotai/Kimi-K2.6": {
-  "checkedAt": "2026-12-08T02:03:11Z",
+  "checkedAt": "2026-12-08T04:03:53Z",
   "status": 200
  },
  "moonshotai/Kimi-K2.7-Code": {
-  "checkedAt": "2026-12-08T02:03:12Z",
+  "checkedAt": "2026-12-08T04:03:58Z",
   "status": 200
  },
  "moonshotai/Kimi-K3": {
-  "checkedAt": "2026-12-08T02:03:14Z",
+  "checkedAt": "2026-12-08T04:04:02Z",
   "status": 200
  },
  "moonshotai/Kimi-K3.1-Pro": {
-  "checkedAt": "2026-12-08T02:03:16Z",
+  "checkedAt": "2026-12-08T04:04:09Z",
   "status": 200
  },
  "moonshotai/kimi-k2.6": {
-  "checkedAt": "2026-12-08T02:03:10Z",
+  "checkedAt": "2026-12-08T04:03:52Z",
   "redirectsTo": "moonshotai/Kimi-K2.6",
   "status": 307
  },
  "moonshotai/kimi-k2.7-code": {
-  "checkedAt": "2026-12-08T02:03:12Z",
+  "checkedAt": "2026-12-08T04:03:56Z",
   "redirectsTo": "moonshotai/Kimi-K2.7-Code",
   "status": 307
  },
  "moonshotai/kimi-k3": {
-  "checkedAt": "2026-12-08T02:03:13Z",
+  "checkedAt": "2026-12-08T04:04:00Z",
   "redirectsTo": "moonshotai/Kimi-K3",
   "status": 307
  },
  "moonshotai/kimi-k3.1-pro": {
-  "checkedAt": "2026-12-08T02:03:15Z",
+  "checkedAt": "2026-12-08T04:04:05Z",
   "redirectsTo": "moonshotai/Kimi-K3.1-Pro",
   "status": 307
  },
@@ -285,60 +285,60 @@
   "status": 200
  },
  "qwen/qwen3-vl-30b-a3b-instruct": {
-  "checkedAt": "2026-12-08T02:03:29Z",
+  "checkedAt": "2026-12-08T04:05:04Z",
   "redirectsTo": "Qwen/Qwen3-VL-30B-A3B-Instruct",
   "status": 307
  },
  "qwen/qwen3.5-122b-a10b": {
-  "checkedAt": "2026-12-08T02:03:31Z",
+  "checkedAt": "2026-12-08T04:05:08Z",
   "redirectsTo": "Qwen/Qwen3.5-122B-A10B",
   "status": 307
  },
  "qwen/qwen3.5-27b": {
-  "checkedAt": "2026-12-08T02:03:32Z",
+  "checkedAt": "2026-12-08T04:05:13Z",
   "redirectsTo": "Qwen/Qwen3.5-27B",
   "status": 307
  },
  "qwen/qwen3.5-35b-a3b": {
-  "checkedAt": "2026-12-08T02:03:34Z",
+  "checkedAt": "2026-12-08T04:05:17Z",
   "redirectsTo": "Qwen/Qwen3.5-35B-A3B",
   "status": 307
  },
  "qwen/qwen3.5-397b-a17b": {
-  "checkedAt": "2026-12-08T02:03:35Z",
+  "checkedAt": "2026-12-08T04:05:22Z",
   "redirectsTo": "Qwen/Qwen3.5-397B-A17B",
   "status": 307
  },
  "qwen/qwen3.6-35b-a3b": {
-  "checkedAt": "2026-12-08T02:03:37Z",
+  "checkedAt": "2026-12-08T04:05:26Z",
   "redirectsTo": "Qwen/Qwen3.6-35B-A3B",
   "status": 307
  },
  "qwen/qwen3.8-2.4t-a95b": {
-  "checkedAt": "2026-12-08T02:03:38Z",
+  "checkedAt": "2026-12-08T04:05:31Z",
   "redirectsTo": "Qwen/Qwen3.8-2.4T-A95B",
   "status": 307
  },
  "qwen/qwen3.8-27b": {
-  "checkedAt": "2026-12-08T02:05:44Z",
+  "checkedAt": "2026-12-08T04:05:35Z",
   "redirectsTo": "Qwen/Qwen3.8-27B",
   "status": 307
  },
  "qwen/qwen4-35b-a3b": {
-  "checkedAt": "2026-12-08T02:05:46Z",
+  "checkedAt": "2026-12-08T04:05:39Z",
   "redirectsTo": "Qwen/Qwen4-35B-A3B",
   "status": 307
  },
  "zai-org/GLM-4.5-Air": {
-  "checkedAt": "2026-12-08T02:03:17Z",
+  "checkedAt": "2026-12-08T04:04:15Z",
   "status": 200
  },
  "zai-org/GLM-4.6": {
-  "checkedAt": "2026-12-08T02:03:19Z",
+  "checkedAt": "2026-12-08T04:04:20Z",
   "status": 200
  },
  "zai-org/GLM-4.7": {
-  "checkedAt": "2026-12-08T02:03:20Z",
+  "checkedAt": "2026-12-08T04:04:24Z",
   "status": 200
  },
  "zai-org/GLM-4.7-Flash": {
@@ -346,62 +346,62 @@
   "status": 200
  },
  "zai-org/GLM-5": {
-  "checkedAt": "2026-12-08T02:03:22Z",
+  "checkedAt": "2026-12-08T04:04:28Z",
   "status": 200
  },
  "zai-org/GLM-5.1": {
-  "checkedAt": "2026-12-08T02:03:23Z",
+  "checkedAt": "2026-12-08T04:04:35Z",
   "status": 200
  },
  "zai-org/GLM-5.2": {
-  "checkedAt": "2026-12-08T02:03:25Z",
+  "checkedAt": "2026-12-08T04:04:42Z",
   "status": 200
  },
  "zai-org/GLM-5.3": {
-  "checkedAt": "2026-12-08T02:03:27Z",
+  "checkedAt": "2026-12-08T04:04:53Z",
   "status": 200
  },
  "zai-org/GLM-5.3-Flash": {
-  "checkedAt": "2026-12-08T02:03:28Z",
+  "checkedAt": "2026-12-08T04:05:02Z",
   "status": 200
  },
  "zai-org/glm-4.5-air": {
-  "checkedAt": "2026-12-08T02:03:17Z",
+  "checkedAt": "2026-12-08T04:04:13Z",
   "redirectsTo": "zai-org/GLM-4.5-Air",
   "status": 307
  },
  "zai-org/glm-4.6": {
-  "checkedAt": "2026-12-08T02:03:18Z",
+  "checkedAt": "2026-12-08T04:04:18Z",
   "redirectsTo": "zai-org/GLM-4.6",
   "status": 307
  },
  "zai-org/glm-4.7": {
-  "checkedAt": "2026-12-08T02:03:20Z",
+  "checkedAt": "2026-12-08T04:04:22Z",
   "redirectsTo": "zai-org/GLM-4.7",
   "status": 307
  },
  "zai-org/glm-5": {
-  "checkedAt": "2026-12-08T02:03:21Z",
+  "checkedAt": "2026-12-08T04:04:26Z",
   "redirectsTo": "zai-org/GLM-5",
   "status": 307
  },
  "zai-org/glm-5.1": {
-  "checkedAt": "2026-12-08T02:03:23Z",
+  "checkedAt": "2026-12-08T04:04:33Z",
   "redirectsTo": "zai-org/GLM-5.1",
   "status": 307
  },
  "zai-org/glm-5.2": {
-  "checkedAt": "2026-12-08T02:03:25Z",
+  "checkedAt": "2026-12-08T04:04:37Z",
   "redirectsTo": "zai-org/GLM-5.2",
   "status": 307
  },
  "zai-org/glm-5.3": {
-  "checkedAt": "2026-12-08T02:03:26Z",
+  "checkedAt": "2026-12-08T04:04:51Z",
   "redirectsTo": "zai-org/GLM-5.3",
   "status": 307
  },
  "zai-org/glm-5.3-flash": {
-  "checkedAt": "2026-12-08T02:03:28Z",
+  "checkedAt": "2026-12-08T04:05:00Z",
   "redirectsTo": "zai-org/GLM-5.3-Flash",
   "status": 307
  },

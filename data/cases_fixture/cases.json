@@ -1,0 +1,1170 @@
+{
+ "schema_version": "1",
+ "snapshot_id": "fixture-2026-12-13T0000Z",
+ "generated_at": "2026-12-13T00:00:00Z",
+ "_fixture": "Invented sample rows in the shape of public.site_cases and public.site_failure_stats (schema v0.1). Not real posts, people or agents. Never publish.",
+ "rows": [
+  {
+   "slug": "acme-agent-food-delivery-5e989214",
+   "id": "5e989214-0000-4000-8000-000000000014",
+   "agent_slug": "acme-agent",
+   "agent_name": "Acme Agent",
+   "agent_name_zh": "阿克米助手",
+   "agent_surface": "app",
+   "task_type": "food_delivery",
+   "category": "Dinner",
+   "source_lang": "en",
+   "user_need_zh": "点两人份素食晚餐，40 美元以内，晚上 7 点前送到。",
+   "user_need_en": "Order dinner for two, vegetarian, under $40, delivered by 7pm.",
+   "process_summary_zh": "先问能不能吃蛋，筛选 7 点前能送到的素食餐厅，选了最便宜的双人套餐。",
+   "process_summary_en": "Asked whether eggs were fine, filtered to vegetarian restaurants with delivery before 7pm, and picked the cheapest two-person set.",
+   "constraints": {
+    "budget": {
+     "amount": 40,
+     "currency": "USD",
+     "amount_usd": 40,
+     "fx_date": "2026-12-05"
+    },
+    "dietary": "vegetarian",
+    "deadline": "7pm"
+   },
+   "agent_questions": [
+    "Are eggs and dairy fine?"
+   ],
+   "purchase": {
+    "item": "Vegetarian set for two",
+    "merchant": "Example Kitchen",
+    "price": {
+     "amount": 36.5,
+     "currency": "USD",
+     "amount_usd": 36.5,
+     "fx_date": "2026-12-05"
+    }
+   },
+   "outcome": "success",
+   "failure_modes": [],
+   "money_impact": null,
+   "field_provenance": {
+    "outcome": "observed",
+    "user_need": "observed",
+    "agent_questions": "observed",
+    "process_summary": "observed",
+    "purchase.item": "observed",
+    "purchase.merchant": "observed",
+    "purchase.price": "observed",
+    "constraints.budget": "observed",
+    "constraints.dietary": "observed",
+    "constraints.deadline": "observed"
+   },
+   "platform": "savingrabbit",
+   "post_url": null,
+   "posted_at": "2026-12-05T20:00:00Z",
+   "public_author": {
+    "display_name": "Sample Submitter",
+    "handle": null,
+    "platform": "savingrabbit",
+    "profile_url": null
+   },
+   "consent_scope": null,
+   "approved_at": "2026-12-09T10:00:00Z",
+   "source_type": "submission",
+   "topic": "other"
+  },
+  {
+   "slug": "acme-agent-shopping-5e989201",
+   "id": "5e989201-0000-4000-8000-000000000001",
+   "agent_slug": "acme-agent",
+   "agent_name": "Acme Agent",
+   "agent_name_zh": "阿克米助手",
+   "agent_surface": "browser",
+   "task_type": "shopping",
+   "category": "Running shoes",
+   "source_lang": "en",
+   "user_need_zh": "找一双 10.5 码、120 美元以内、周六比赛前能到的中性跑鞋。",
+   "user_need_en": "Find neutral running shoes in size 10.5 under $120 that arrive before a Saturday race.",
+   "process_summary_zh": "比较了五家零售商，排除两家周五前送不到的，在剩下有 10.5 码现货的里选了最便宜的一双。",
+   "process_summary_en": "Compared five retailers, dropped two that could not deliver by Friday, and picked the cheapest remaining pair in stock in 10.5.",
+   "constraints": {
+    "budget": {
+     "amount": 120,
+     "currency": "USD",
+     "amount_usd": 120,
+     "fx_date": "2026-11-15"
+    },
+    "size": "US 10.5",
+    "deadline": "Before Saturday"
+   },
+   "agent_questions": [
+    "Do you want neutral or stability shoes?",
+    "Is a previous-season colorway fine?"
+   ],
+   "purchase": {
+    "item": "Neutral road running shoe, previous-season color",
+    "merchant": "Example Sports",
+    "price": {
+     "amount": 94.99,
+     "currency": "USD",
+     "amount_usd": 94.99,
+     "fx_date": "2026-11-15"
+    }
+   },
+   "outcome": "success",
+   "failure_modes": [],
+   "money_impact": null,
+   "field_provenance": {
+    "outcome": "observed",
+    "user_need": "observed",
+    "agent_questions": "observed",
+    "process_summary": "observed",
+    "purchase.item": "observed",
+    "purchase.merchant": "observed",
+    "purchase.price": "observed",
+    "constraints.budget": "observed",
+    "constraints.size": "observed",
+    "constraints.deadline": "observed"
+   },
+   "platform": "x",
+   "post_url": "https://x.com/example_user_1/status/1999000000000000001?s=20&t=abc",
+   "posted_at": "2026-11-03T14:20:00Z",
+   "public_author": {
+    "display_name": "Sample Runner",
+    "handle": "sample_runner",
+    "platform": "x",
+    "profile_url": "https://x.com/sample_runner"
+   },
+   "consent_scope": "full_story",
+   "approved_at": "2026-12-02T09:00:00Z",
+   "source_type": "social",
+   "topic": "other"
+  },
+  {
+   "slug": "acme-agent-shopping-5e98925a",
+   "id": "5e98925a-0000-4000-8000-00000000005a",
+   "agent_slug": "acme-agent",
+   "agent_name": "Acme Agent",
+   "agent_name_zh": "阿克米助手",
+   "agent_surface": "browser",
+   "task_type": "shopping",
+   "category": "Laptop",
+   "source_lang": "en",
+   "user_need_zh": "买一台笔记本。",
+   "user_need_en": "Buy a laptop.",
+   "process_summary_zh": null,
+   "process_summary_en": null,
+   "constraints": {},
+   "agent_questions": [],
+   "purchase": null,
+   "outcome": "failure",
+   "failure_modes": [
+    "price_hallucination"
+   ],
+   "money_impact": null,
+   "field_provenance": {
+    "outcome": "observed",
+    "user_need": "observed",
+    "agent_questions": "observed",
+    "process_summary": "observed",
+    "purchase.item": "observed",
+    "purchase.merchant": "observed",
+    "purchase.price": "observed",
+    "constraints.budget": "observed"
+   },
+   "platform": "x",
+   "post_url": "https://x.com/example_user_90/status/1999000000000000090?s=20&t=abc",
+   "posted_at": "2026-11-01T00:00:00Z",
+   "public_author": null,
+   "consent_scope": null,
+   "approved_at": "2026-12-01T00:00:00Z",
+   "source_type": "social",
+   "topic": "other"
+  },
+  {
+   "slug": "acme-agent-shopping-5e98925b",
+   "id": "5e98925b-0000-4000-8000-00000000005b",
+   "agent_slug": "acme-agent",
+   "agent_name": "Acme Agent",
+   "agent_name_zh": "阿克米助手",
+   "agent_surface": "browser",
+   "task_type": "shopping",
+   "category": "Lamp",
+   "source_lang": "en",
+   "user_need_zh": "买一盏台灯。",
+   "user_need_en": "Buy a desk lamp.",
+   "process_summary_zh": null,
+   "process_summary_en": null,
+   "constraints": {},
+   "agent_questions": [],
+   "purchase": null,
+   "outcome": "success",
+   "failure_modes": [],
+   "money_impact": null,
+   "field_provenance": {
+    "user_need": "observed",
+    "outcome": "inferred"
+   },
+   "platform": "x",
+   "post_url": "https://x.com/example_user_91/status/1999000000000000091?s=20&t=abc",
+   "posted_at": "2026-11-01T00:00:00Z",
+   "public_author": null,
+   "consent_scope": null,
+   "approved_at": "2026-12-01T00:00:00Z",
+   "source_type": "social",
+   "topic": "other"
+  },
+  {
+   "slug": "acme-agent-shopping-5e98925c",
+   "id": "5e98925c-0000-4000-8000-00000000005c",
+   "agent_slug": "acme-agent",
+   "agent_name": "Acme Agent",
+   "agent_name_zh": "阿克米助手",
+   "agent_surface": "browser",
+   "task_type": "shopping",
+   "category": "Kettle",
+   "source_lang": "en",
+   "user_need_zh": "买一个水壶。",
+   "user_need_en": "Buy a kettle.",
+   "process_summary_zh": null,
+   "process_summary_en": null,
+   "constraints": {},
+   "agent_questions": [],
+   "purchase": null,
+   "outcome": "success",
+   "failure_modes": [],
+   "money_impact": null,
+   "field_provenance": {
+    "outcome": "observed",
+    "user_need": "observed",
+    "agent_questions": "observed",
+    "process_summary": "observed",
+    "purchase.item": "observed",
+    "purchase.merchant": "observed",
+    "purchase.price": "observed",
+    "constraints.budget": "observed"
+   },
+   "platform": "x",
+   "post_url": "https://evil.example/x.com/status/1",
+   "posted_at": "2026-11-01T00:00:00Z",
+   "public_author": null,
+   "consent_scope": null,
+   "approved_at": "2026-12-01T00:00:00Z",
+   "source_type": "social",
+   "topic": "other"
+  },
+  {
+   "slug": "acme-agent-subscription-5e98920c",
+   "id": "5e98920c-0000-4000-8000-00000000000c",
+   "agent_slug": "acme-agent",
+   "agent_name": "Acme Agent",
+   "agent_name_zh": "阿克米助手",
+   "agent_surface": "browser",
+   "task_type": "subscription",
+   "category": "Software",
+   "source_lang": "en",
+   "user_need_zh": "给四口之家找最便宜的密码管理器年付方案。",
+   "user_need_en": "Find the cheapest annual plan for a password manager for a family of four.",
+   "process_summary_zh": "对比四个家庭套餐，并用了官网首年折扣码。",
+   "process_summary_en": "Compared four family plans and applied a first-year discount code from the vendor's own site.",
+   "constraints": {
+    "budget": {
+     "amount": 60,
+     "currency": "USD",
+     "amount_usd": 60,
+     "fx_date": "2026-11-15"
+    },
+    "quantity": "4 users"
+   },
+   "agent_questions": [
+    "Do you need shared vaults?"
+   ],
+   "purchase": {
+    "item": "Family plan, annual",
+    "merchant": "Example Vault",
+    "price": {
+     "amount": 47.88,
+     "currency": "USD",
+     "amount_usd": 47.88,
+     "fx_date": "2026-11-15"
+    }
+   },
+   "outcome": "success",
+   "failure_modes": [],
+   "money_impact": null,
+   "field_provenance": {
+    "outcome": "observed",
+    "user_need": "observed",
+    "agent_questions": "observed",
+    "process_summary": "observed",
+    "purchase.item": "observed",
+    "purchase.merchant": "observed",
+    "purchase.price": "observed",
+    "constraints.budget": "observed",
+    "constraints.quantity": "observed"
+   },
+   "platform": "reddit",
+   "post_url": "https://www.reddit.com/r/example/comments/ex012/fixture_post/",
+   "posted_at": "2026-11-14T15:00:00Z",
+   "public_author": null,
+   "consent_scope": null,
+   "approved_at": "2026-12-04T15:00:00Z",
+   "source_type": "social",
+   "topic": "bills_subscriptions"
+  },
+  {
+   "slug": "acme-agent-travel-5e989207",
+   "id": "5e989207-0000-4000-8000-000000000007",
+   "agent_slug": "acme-agent",
+   "agent_name": "Acme Agent",
+   "agent_name_zh": "阿克米助手",
+   "agent_surface": "browser",
+   "task_type": "travel",
+   "category": "Hotel",
+   "source_lang": "en",
+   "user_need_zh": "在会场附近订一家安静的酒店，住三晚，每晚 200 美元以内。",
+   "user_need_en": "Book a quiet hotel near the conference venue for three nights under $200 a night.",
+   "process_summary_zh": "筛选步行 15 分钟内的酒店，看近期关于噪音的评价，订了远离电梯的高层房间。",
+   "process_summary_en": "Shortlisted hotels within a 15-minute walk, read recent reviews for noise, and booked a room on a high floor away from the elevator.",
+   "constraints": {
+    "budget": {
+     "amount": 600,
+     "currency": "USD",
+     "amount_usd": 600,
+     "fx_date": "2026-11-15"
+    },
+    "deadline": "Dec 8–11"
+   },
+   "agent_questions": [
+    "Do you need free cancellation?",
+    "Is a twin room fine?"
+   ],
+   "purchase": {
+    "item": "3 nights, king room, high floor",
+    "merchant": "Example Hotel Downtown",
+    "price": {
+     "amount": 561,
+     "currency": "USD",
+     "amount_usd": 561,
+     "fx_date": "2026-11-15"
+    }
+   },
+   "outcome": "success",
+   "failure_modes": [],
+   "money_impact": null,
+   "field_provenance": {
+    "outcome": "observed",
+    "user_need": "observed",
+    "agent_questions": "observed",
+    "process_summary": "observed",
+    "purchase.item": "observed",
+    "purchase.merchant": "observed",
+    "purchase.price": "observed",
+    "constraints.budget": "observed",
+    "constraints.deadline": "observed"
+   },
+   "platform": "x",
+   "post_url": "https://x.com/example_user_7/status/1999000000000000007?s=20&t=abc",
+   "posted_at": "2026-11-30T09:00:00Z",
+   "public_author": null,
+   "consent_scope": null,
+   "approved_at": "2026-12-07T09:00:00Z",
+   "source_type": "social",
+   "topic": "travel"
+  },
+  {
+   "slug": "agents",
+   "id": "5e98925d-0000-4000-8000-00000000005d",
+   "agent_slug": "acme-agent",
+   "agent_name": "Acme Agent",
+   "agent_name_zh": "阿克米助手",
+   "agent_surface": "browser",
+   "task_type": "shopping",
+   "category": "Mug",
+   "source_lang": "en",
+   "user_need_zh": "买一个杯子。",
+   "user_need_en": "Buy a mug.",
+   "process_summary_zh": null,
+   "process_summary_en": null,
+   "constraints": {},
+   "agent_questions": [],
+   "purchase": null,
+   "outcome": "success",
+   "failure_modes": [],
+   "money_impact": null,
+   "field_provenance": {
+    "outcome": "observed",
+    "user_need": "observed",
+    "agent_questions": "observed",
+    "process_summary": "observed",
+    "purchase.item": "observed",
+    "purchase.merchant": "observed",
+    "purchase.price": "observed",
+    "constraints.budget": "observed"
+   },
+   "platform": "x",
+   "post_url": "https://x.com/example_user_93/status/1999000000000000093?s=20&t=abc",
+   "posted_at": "2026-11-01T00:00:00Z",
+   "public_author": null,
+   "consent_scope": null,
+   "approved_at": "2026-12-01T00:00:00Z",
+   "source_type": "social",
+   "topic": "other"
+  },
+  {
+   "slug": "lumen-shopper-shopping-5e989204",
+   "id": "5e989204-0000-4000-8000-000000000004",
+   "agent_slug": "lumen-shopper",
+   "agent_name": "Lumen Shopper",
+   "agent_name_zh": "流明购物",
+   "agent_surface": "extension",
+   "task_type": "shopping",
+   "category": "Winter jacket",
+   "source_lang": "en",
+   "user_need_zh": "给孩子买一件防水冬季外套，8 码，80 美元以内。",
+   "user_need_en": "Get a waterproof winter jacket for a child, size 8, under $80.",
+   "process_summary_zh": "找到三件外套；选中的那件标价 72 美元，但结算时加了 agent 没算进去的运费，变成 86 美元。",
+   "process_summary_en": "Found three jackets; the chosen one was listed at $72 but checkout showed $86 after a shipping fee the agent had not counted.",
+   "constraints": {
+    "budget": {
+     "amount": 80,
+     "currency": "USD",
+     "amount_usd": 80,
+     "fx_date": "2026-11-15"
+    },
+    "size": "Kids 8"
+   },
+   "agent_questions": [],
+   "purchase": {
+    "item": "Kids' waterproof parka",
+    "merchant": "Example Outdoor",
+    "price": {
+     "amount": 86,
+     "currency": "USD",
+     "amount_usd": 86,
+     "fx_date": "2026-11-15"
+    }
+   },
+   "outcome": "partial",
+   "failure_modes": [
+    "overspend"
+   ],
+   "money_impact": {
+    "overspend": {
+     "amount": 6,
+     "currency": "USD",
+     "amount_usd": 6,
+     "fx_date": "2026-11-15"
+    }
+   },
+   "field_provenance": {
+    "outcome": "observed",
+    "user_need": "observed",
+    "agent_questions": "inferred",
+    "process_summary": "observed",
+    "purchase.item": "observed",
+    "purchase.merchant": "observed",
+    "purchase.price": "observed",
+    "constraints.budget": "observed",
+    "constraints.size": "observed",
+    "failure_modes": "observed",
+    "money_impact.overspend": "observed"
+   },
+   "platform": "tiktok",
+   "post_url": "https://www.tiktok.com/@example_4/video/7400000000000000004",
+   "posted_at": "2026-11-20T01:00:00Z",
+   "public_author": null,
+   "consent_scope": null,
+   "approved_at": "2026-12-05T08:00:00Z",
+   "source_type": "social",
+   "topic": "price_match"
+  },
+  {
+   "slug": "lumen-shopper-shopping-5e98920a",
+   "id": "5e98920a-0000-4000-8000-00000000000a",
+   "agent_slug": "lumen-shopper",
+   "agent_name": "Lumen Shopper",
+   "agent_name_zh": "流明购物",
+   "agent_surface": "extension",
+   "task_type": "shopping",
+   "category": "Headphones",
+   "source_lang": "en",
+   "user_need_zh": "找一副 250 美元以内的降噪耳机，等打折时买。",
+   "user_need_en": "Find noise-cancelling headphones under $250 and buy them on a sale.",
+   "process_summary_zh": "跟踪了九天价格，降价 22% 时下单。",
+   "process_summary_en": "Tracked prices for nine days and bought when the price dropped 22%.",
+   "constraints": {
+    "budget": {
+     "amount": 250,
+     "currency": "USD",
+     "amount_usd": 250,
+     "fx_date": "2026-11-15"
+    }
+   },
+   "agent_questions": [
+    "Over-ear or in-ear?"
+   ],
+   "purchase": {
+    "item": "Over-ear noise-cancelling headphones",
+    "merchant": "Example Electronics",
+    "price": {
+     "amount": 198,
+     "currency": "USD",
+     "amount_usd": 198,
+     "fx_date": "2026-11-15"
+    }
+   },
+   "outcome": "success",
+   "failure_modes": [],
+   "money_impact": {
+    "saved": {
+     "amount": 56,
+     "currency": "USD",
+     "amount_usd": 56,
+     "fx_date": "2026-11-27"
+    }
+   },
+   "field_provenance": {
+    "outcome": "observed",
+    "user_need": "observed",
+    "agent_questions": "observed",
+    "process_summary": "observed",
+    "purchase.item": "observed",
+    "purchase.merchant": "observed",
+    "purchase.price": "observed",
+    "constraints.budget": "observed",
+    "money_impact.saved": "observed",
+    "worth_knowing": "observed"
+   },
+   "platform": "tiktok",
+   "post_url": "https://www.tiktok.com/@example_10/video/7400000000000000010",
+   "posted_at": "2026-11-27T18:00:00Z",
+   "public_author": null,
+   "consent_scope": null,
+   "approved_at": "2026-12-07T12:00:00Z",
+   "source_type": "social",
+   "topic": "price_match",
+   "title_en": "Track headphone prices and buy on a 22% drop",
+   "title_zh": "跟踪耳机价格，降价 22% 时下单",
+   "worth_knowing_en": "Set the target price before tracking starts, so the agent knows when to stop waiting.",
+   "worth_knowing_zh": "开始跟踪前先定好目标价，agent 才知道什么时候该出手。"
+  },
+  {
+   "slug": "orbit-voice-food-delivery-5e98920b",
+   "id": "5e98920b-0000-4000-8000-00000000000b",
+   "agent_slug": "orbit-voice",
+   "agent_name": "Orbit Voice",
+   "agent_name_zh": "轨道语音",
+   "agent_surface": "voice",
+   "task_type": "food_delivery",
+   "category": "Groceries",
+   "source_lang": "en",
+   "user_need_zh": "按每周清单补货，缺货的换成最接近的替代品。",
+   "user_need_en": "Reorder weekly groceries, swap anything out of stock for the closest item.",
+   "process_summary_zh": "替换了两件商品，其中一件替代品规格不同，用户收货时才发现。",
+   "process_summary_en": "Swapped two items; one substitute was a different size, which the user noticed at delivery.",
+   "constraints": {
+    "budget": {
+     "amount": 140,
+     "currency": "USD",
+     "amount_usd": 140,
+     "fx_date": "2026-11-15"
+    }
+   },
+   "agent_questions": [],
+   "purchase": {
+    "item": "Weekly grocery order, 23 items",
+    "merchant": "Example Market",
+    "price": {
+     "amount": 131.2,
+     "currency": "USD",
+     "amount_usd": 131.2,
+     "fx_date": "2026-11-15"
+    }
+   },
+   "outcome": "partial",
+   "failure_modes": [
+    "wrong_item",
+    "fulfillment_issue"
+   ],
+   "money_impact": null,
+   "field_provenance": {
+    "outcome": "observed",
+    "user_need": "observed",
+    "agent_questions": "observed",
+    "process_summary": "observed",
+    "purchase.item": "observed",
+    "purchase.merchant": "observed",
+    "purchase.price": "observed",
+    "constraints.budget": "observed",
+    "failure_modes": "observed"
+   },
+   "platform": "x",
+   "post_url": "https://x.com/example_user_11/status/1999000000000000011?s=20&t=abc",
+   "posted_at": "2026-11-10T13:00:00Z",
+   "public_author": null,
+   "consent_scope": null,
+   "approved_at": "2026-12-03T13:00:00Z",
+   "source_type": "social",
+   "topic": "other"
+  },
+  {
+   "slug": "orbit-voice-shopping-5e989215",
+   "id": "5e989215-0000-4000-8000-000000000015",
+   "agent_slug": "orbit-voice",
+   "agent_name": "Orbit Voice",
+   "agent_name_zh": "轨道语音",
+   "agent_surface": "app",
+   "task_type": "shopping",
+   "category": "Pet food",
+   "source_lang": "en",
+   "user_need_zh": "补货同款无谷猫粮，按每公斤单价选最便宜的规格。",
+   "user_need_en": "Reorder the same grain-free cat food, cheapest pack size per kilo.",
+   "process_summary_zh": "按每公斤单价比较三种规格，选了最大包装。",
+   "process_summary_en": "Compared three pack sizes by price per kilo and picked the largest.",
+   "constraints": {},
+   "agent_questions": [],
+   "purchase": {
+    "item": "Grain-free cat food, 6 kg",
+    "merchant": "Example Pets",
+    "price": {
+     "amount": 54,
+     "currency": "USD",
+     "amount_usd": 54,
+     "fx_date": "2026-12-06"
+    }
+   },
+   "outcome": "success",
+   "failure_modes": [],
+   "money_impact": null,
+   "field_provenance": {
+    "outcome": "observed",
+    "user_need": "observed",
+    "process_summary": "observed",
+    "purchase.item": "observed",
+    "purchase.merchant": "observed",
+    "purchase.price": "observed"
+   },
+   "platform": "savingrabbit",
+   "post_url": null,
+   "posted_at": "2026-12-06T09:00:00Z",
+   "public_author": null,
+   "consent_scope": null,
+   "approved_at": "2026-12-10T10:00:00Z",
+   "source_type": "submission",
+   "topic": "other"
+  },
+  {
+   "slug": "orbit-voice-subscription-5e989206",
+   "id": "5e989206-0000-4000-8000-000000000006",
+   "agent_slug": "orbit-voice",
+   "agent_name": "Orbit Voice",
+   "agent_name_zh": "轨道语音",
+   "agent_surface": "voice",
+   "task_type": "subscription",
+   "category": "Streaming plan",
+   "source_lang": "en",
+   "user_need_zh": "把我的流媒体订阅换成最便宜的无广告套餐。",
+   "user_need_en": "Switch my streaming subscription to the cheapest plan without ads.",
+   "process_summary_zh": null,
+   "process_summary_en": null,
+   "constraints": {},
+   "agent_questions": [
+    "Do you want to keep 4K?"
+   ],
+   "purchase": {
+    "item": "Standard plan, no ads",
+    "merchant": "Example Stream",
+    "price": {
+     "amount": 10.99,
+     "currency": "USD",
+     "amount_usd": 10.99,
+     "fx_date": "2026-11-15"
+    }
+   },
+   "outcome": "success",
+   "failure_modes": [],
+   "money_impact": null,
+   "field_provenance": {
+    "outcome": "observed",
+    "user_need": "observed",
+    "agent_questions": "inferred",
+    "purchase.item": "observed",
+    "purchase.merchant": "observed",
+    "purchase.price": "inferred"
+   },
+   "platform": "x",
+   "post_url": "https://x.com/example_user_6/status/1999000000000000006?s=20&t=abc",
+   "posted_at": "2026-11-08T16:30:00Z",
+   "public_author": null,
+   "consent_scope": null,
+   "approved_at": "2026-12-02T11:00:00Z",
+   "source_type": "social",
+   "topic": "bills_subscriptions"
+  },
+  {
+   "slug": "parcel-pilot-shopping-5e989208",
+   "id": "5e989208-0000-4000-8000-000000000008",
+   "agent_slug": "parcel-pilot",
+   "agent_name": "Parcel Pilot",
+   "agent_name_zh": "包裹领航",
+   "agent_surface": "app",
+   "task_type": "shopping",
+   "category": "Printer ink",
+   "source_lang": "en",
+   "user_need_zh": "按上次的型号补货打印机墨盒，买最便宜的原装。",
+   "user_need_en": "Reorder the same printer ink as last time, the cheapest genuine cartridge.",
+   "process_summary_zh": "按上次订单匹配了墨盒型号，但用户要的是单个，结果买成了多件装。",
+   "process_summary_en": "Matched the cartridge number from the last order but bought a multipack when a single cartridge was asked for.",
+   "constraints": {},
+   "agent_questions": [],
+   "purchase": {
+    "item": "Genuine black ink, 3-pack",
+    "merchant": "Example Office",
+    "price": {
+     "amount": 64.5,
+     "currency": "USD",
+     "amount_usd": 64.5,
+     "fx_date": "2026-11-15"
+    }
+   },
+   "outcome": "partial",
+   "failure_modes": [
+    "wrong_item"
+   ],
+   "money_impact": null,
+   "field_provenance": {
+    "outcome": "observed",
+    "user_need": "observed",
+    "agent_questions": "observed",
+    "process_summary": "inferred",
+    "purchase.item": "observed",
+    "purchase.merchant": "observed",
+    "purchase.price": "observed",
+    "constraints.budget": "observed",
+    "failure_modes": "observed"
+   },
+   "platform": "reddit",
+   "post_url": "https://www.reddit.com/r/example/comments/ex008/fixture_post/",
+   "posted_at": "2026-11-02T22:00:00Z",
+   "public_author": null,
+   "consent_scope": null,
+   "approved_at": "2026-12-04T09:00:00Z",
+   "source_type": "social",
+   "topic": "other"
+  },
+  {
+   "slug": "parcel-pilot-tickets-5e98920e",
+   "id": "5e98920e-0000-4000-8000-00000000000e",
+   "agent_slug": "parcel-pilot",
+   "agent_name": "Parcel Pilot",
+   "agent_name_zh": "包裹领航",
+   "agent_surface": "app",
+   "task_type": "tickets",
+   "category": "Museum",
+   "source_lang": "en",
+   "user_need_zh": "买本周日博物馆分时段门票，两大一小。",
+   "user_need_en": "Buy timed-entry museum tickets for two adults and a child this Sunday.",
+   "process_summary_zh": null,
+   "process_summary_en": null,
+   "constraints": {
+    "quantity": "2 adults, 1 child"
+   },
+   "agent_questions": [],
+   "purchase": {
+    "item": "Sunday 10:30 entry, 2 adults + 1 child",
+    "merchant": "Example Museum",
+    "price": {
+     "amount": 58,
+     "currency": "USD",
+     "amount_usd": 58,
+     "fx_date": "2026-11-15"
+    }
+   },
+   "outcome": "success",
+   "failure_modes": [],
+   "money_impact": null,
+   "field_provenance": {
+    "outcome": "observed",
+    "user_need": "observed",
+    "constraints.quantity": "observed",
+    "purchase.item": "observed",
+    "purchase.merchant": "inferred",
+    "purchase.price": "observed"
+   },
+   "platform": "tiktok",
+   "post_url": "https://www.tiktok.com/@example_14/video/7400000000000000014",
+   "posted_at": "2026-11-22T20:00:00Z",
+   "public_author": null,
+   "consent_scope": null,
+   "approved_at": "2026-12-06T20:00:00Z",
+   "source_type": "social",
+   "topic": "other"
+  },
+  {
+   "slug": "parcel-pilot-travel-5e989203",
+   "id": "5e989203-0000-4000-8000-000000000003",
+   "agent_slug": "parcel-pilot",
+   "agent_name": "Parcel Pilot",
+   "agent_name_zh": "包裹领航",
+   "agent_surface": "app",
+   "task_type": "travel",
+   "category": "Train tickets",
+   "source_lang": "en",
+   "user_need_zh": "订周五上午波士顿到纽约最便宜的可退火车票。",
+   "user_need_en": "Book the cheapest refundable train from Boston to New York on Friday morning.",
+   "process_summary_zh": "列出四个车次，指出最便宜的票不可退，用户确认后订了次便宜的可退票。",
+   "process_summary_en": "Listed four departures, flagged that the cheapest fare was non-refundable, and booked the next cheapest refundable one after the user said yes.",
+   "constraints": {
+    "budget": {
+     "amount": 90,
+     "currency": "USD",
+     "amount_usd": 90,
+     "fx_date": "2026-11-15"
+    },
+    "return_window": "Refundable",
+    "deadline": "Friday before 11:00"
+   },
+   "agent_questions": [
+    "Do you need a refundable fare?"
+   ],
+   "purchase": {
+    "item": "Friday 08:10 regional train, refundable coach",
+    "merchant": "Example Rail",
+    "price": {
+     "amount": 79,
+     "currency": "USD",
+     "amount_usd": 79,
+     "fx_date": "2026-11-15"
+    }
+   },
+   "outcome": "success",
+   "failure_modes": [],
+   "money_impact": null,
+   "field_provenance": {
+    "outcome": "observed",
+    "user_need": "observed",
+    "agent_questions": "observed",
+    "process_summary": "observed",
+    "purchase.item": "observed",
+    "purchase.merchant": "observed",
+    "purchase.price": "observed",
+    "constraints.budget": "observed",
+    "constraints.return_window": "observed",
+    "constraints.deadline": "observed"
+   },
+   "platform": "reddit",
+   "post_url": "https://www.reddit.com/r/example/comments/ex003/fixture_post/",
+   "posted_at": "2026-10-28T19:00:00Z",
+   "public_author": null,
+   "consent_scope": null,
+   "approved_at": "2026-12-01T10:00:00Z",
+   "source_type": "social",
+   "topic": "travel"
+  },
+  {
+   "slug": "parcel-pilot-travel-5e98925e",
+   "id": "5e98925e-0000-4000-8000-00000000005e",
+   "agent_slug": "parcel-pilot",
+   "agent_name": "Parcel Pilot",
+   "agent_name_zh": "包裹领航",
+   "agent_surface": "app",
+   "task_type": "travel",
+   "category": "Train tickets",
+   "source_lang": "en",
+   "user_need_zh": "订周五上午波士顿到纽约最便宜的可退火车票。",
+   "user_need_en": "Book the cheapest refundable train from Boston to New York on Friday morning.",
+   "process_summary_zh": "列出四个车次，指出最便宜的票不可退，用户确认后订了次便宜的可退票。",
+   "process_summary_en": "Listed four departures, flagged that the cheapest fare was non-refundable, and booked the next cheapest refundable one after the user said yes.",
+   "constraints": {
+    "budget": {
+     "amount": 90,
+     "currency": "USD",
+     "amount_usd": 90,
+     "fx_date": "2026-11-15"
+    },
+    "return_window": "Refundable",
+    "deadline": "Friday before 11:00"
+   },
+   "agent_questions": [
+    "Do you need a refundable fare?"
+   ],
+   "purchase": {
+    "item": "Friday 08:10 regional train, refundable coach",
+    "merchant": "Example Rail",
+    "price": {
+     "amount": 79,
+     "currency": "USD",
+     "amount_usd": 79,
+     "fx_date": "2026-11-15"
+    }
+   },
+   "outcome": "success",
+   "failure_modes": [],
+   "money_impact": null,
+   "field_provenance": {
+    "outcome": "observed",
+    "user_need": "observed",
+    "agent_questions": "observed",
+    "process_summary": "observed",
+    "purchase.item": "observed",
+    "purchase.merchant": "observed",
+    "purchase.price": "observed",
+    "constraints.budget": "observed",
+    "constraints.return_window": "observed",
+    "constraints.deadline": "observed"
+   },
+   "platform": "savingrabbit",
+   "post_url": "https://savingrabbit.com/x",
+   "posted_at": "2026-10-28T19:00:00Z",
+   "public_author": null,
+   "consent_scope": null,
+   "approved_at": "2026-12-01T10:00:00Z",
+   "source_type": "submission",
+   "topic": "travel"
+  },
+  {
+   "slug": "xiaoqi-food-delivery-5e989202",
+   "id": "5e989202-0000-4000-8000-000000000002",
+   "agent_slug": "xiaoqi",
+   "agent_name": "Xiaoqi",
+   "agent_name_zh": "小七",
+   "agent_surface": "app",
+   "task_type": "food_delivery",
+   "category": "外卖 / 午餐",
+   "source_lang": "zh",
+   "user_need_zh": "给四个人点一顿不含坚果的午饭，200 元以内，12:30 前送到。",
+   "user_need_en": "Order a nut-free lunch for four people under ¥200, delivered by 12:30.",
+   "process_summary_zh": "按过敏备注筛选餐厅，让商家确认不含花生，拆成两个菜品下单，控制在预算内。",
+   "process_summary_en": "Filtered restaurants by allergy notes, asked the shop to confirm no peanuts, and split the order across two dishes to stay under budget.",
+   "constraints": {
+    "budget": {
+     "amount": 200,
+     "currency": "CNY",
+     "amount_usd": 27.8,
+     "fx_date": "2026-11-15"
+    },
+    "allergies": [
+     "花生",
+     "坚果"
+    ],
+    "quantity": "4 人份",
+    "deadline": "12:30"
+   },
+   "agent_questions": [
+    "需要发票吗？",
+    "可以接受辣的吗？"
+   ],
+   "purchase": {
+    "item": "宫保鸡丁（去花生）+ 清炒时蔬 4 人份",
+    "merchant": "示例餐厅",
+    "price": {
+     "amount": 186,
+     "currency": "CNY",
+     "amount_usd": 25.8,
+     "fx_date": "2026-11-15"
+    }
+   },
+   "outcome": "success",
+   "failure_modes": [],
+   "money_impact": null,
+   "field_provenance": {
+    "outcome": "observed",
+    "user_need": "observed",
+    "agent_questions": "observed",
+    "process_summary": "observed",
+    "purchase.item": "observed",
+    "purchase.merchant": "observed",
+    "purchase.price": "observed",
+    "constraints.budget": "observed",
+    "constraints.allergies": "observed",
+    "constraints.quantity": "observed",
+    "constraints.deadline": "observed"
+   },
+   "platform": "xhs",
+   "post_url": "https://www.xiaohongshu.com/explore/000000000000000000000002?xsec_token=FAKE&xsec_source=pc_search",
+   "posted_at": "2026-11-12T04:10:00Z",
+   "public_author": null,
+   "consent_scope": null,
+   "approved_at": "2026-12-03T02:00:00Z",
+   "source_type": "social",
+   "topic": "other"
+  },
+  {
+   "slug": "xiaoqi-shopping-5e989209",
+   "id": "5e989209-0000-4000-8000-000000000009",
+   "agent_slug": "xiaoqi",
+   "agent_name": "Xiaoqi",
+   "agent_name_zh": "小七",
+   "agent_surface": "app",
+   "task_type": "shopping",
+   "category": "护肤品",
+   "source_lang": "zh",
+   "user_need_zh": "买一款无香精、适合敏感肌的面霜，150 元以内，支持 7 天无理由退货。",
+   "user_need_en": "Buy a fragrance-free moisturizer for sensitive skin, under ¥150, with 7-day returns.",
+   "process_summary_zh": "排除成分表里有香精的产品，选了支持 7 天无理由退货的官方旗舰店。",
+   "process_summary_en": "Excluded products with fragrance in the ingredient list and chose an official flagship store that offers 7-day returns.",
+   "constraints": {
+    "budget": {
+     "amount": 150,
+     "currency": "CNY",
+     "amount_usd": 20.8,
+     "fx_date": "2026-11-15"
+    },
+    "return_window": "7 天无理由"
+   },
+   "agent_questions": [
+    "肤质偏干还是偏油？"
+   ],
+   "purchase": {
+    "item": "无香精保湿面霜 50ml",
+    "merchant": "示例品牌官方旗舰店",
+    "price": {
+     "amount": 129,
+     "currency": "CNY",
+     "amount_usd": 17.9,
+     "fx_date": "2026-11-15"
+    }
+   },
+   "outcome": "success",
+   "failure_modes": [],
+   "money_impact": null,
+   "field_provenance": {
+    "outcome": "observed",
+    "user_need": "observed",
+    "agent_questions": "observed",
+    "process_summary": "observed",
+    "purchase.item": "observed",
+    "purchase.merchant": "observed",
+    "purchase.price": "observed",
+    "constraints.budget": "observed",
+    "constraints.return_window": "observed"
+   },
+   "platform": "xhs",
+   "post_url": "https://www.xiaohongshu.com/explore/000000000000000000000009?xsec_token=FAKE&xsec_source=pc_search",
+   "posted_at": "2026-11-18T03:00:00Z",
+   "public_author": null,
+   "consent_scope": null,
+   "approved_at": "2026-12-05T02:00:00Z",
+   "source_type": "social",
+   "topic": "other"
+  },
+  {
+   "slug": "xiaoqi-tickets-5e989205",
+   "id": "5e989205-0000-4000-8000-000000000005",
+   "agent_slug": "xiaoqi",
+   "agent_name": "Xiaoqi",
+   "agent_name_zh": "小七",
+   "agent_surface": "app",
+   "task_type": "tickets",
+   "category": "演唱会门票",
+   "source_lang": "zh",
+   "user_need_zh": "买两张 12 月 20 日演唱会的连座票，1500 元以内。",
+   "user_need_en": "Buy two concert tickets for the Dec 20 show, seats together, under ¥1,500.",
+   "process_summary_zh": "等官方开票，对比两个票档；便宜票档只剩不连座的位置，付款前先问了用户。",
+   "process_summary_en": "Waited for the official release, compared two ticket tiers, and asked before paying because only non-adjacent seats were left in the cheaper tier.",
+   "constraints": {
+    "budget": {
+     "amount": 1500,
+     "currency": "CNY",
+     "amount_usd": 208.4,
+     "fx_date": "2026-11-15"
+    },
+    "quantity": "2 张",
+    "other": "连座"
+   },
+   "agent_questions": [
+    "便宜的票档只剩不连座的，要升档吗？"
+   ],
+   "purchase": {
+    "item": "看台 B 区 2 张连座",
+    "merchant": "示例票务平台",
+    "price": {
+     "amount": 1360,
+     "currency": "CNY",
+     "amount_usd": 189,
+     "fx_date": "2026-11-15"
+    }
+   },
+   "outcome": "success",
+   "failure_modes": [],
+   "money_impact": null,
+   "field_provenance": {
+    "outcome": "observed",
+    "user_need": "observed",
+    "agent_questions": "observed",
+    "process_summary": "observed",
+    "purchase.item": "observed",
+    "purchase.merchant": "observed",
+    "purchase.price": "observed",
+    "constraints.budget": "observed",
+    "constraints.quantity": "observed",
+    "constraints.other": "observed"
+   },
+   "platform": "xhs",
+   "post_url": "https://www.xiaohongshu.com/explore/000000000000000000000005?xsec_token=FAKE&xsec_source=pc_search",
+   "posted_at": "2026-11-25T12:00:00Z",
+   "public_author": null,
+   "consent_scope": null,
+   "approved_at": "2026-12-06T03:00:00Z",
+   "source_type": "social",
+   "topic": "other"
+  },
+  {
+   "slug": "xiaoqi-travel-5e98920d",
+   "id": "5e98920d-0000-4000-8000-00000000000d",
+   "agent_slug": "xiaoqi",
+   "agent_name": "Xiaoqi",
+   "agent_name_zh": "小七",
+   "agent_surface": "app",
+   "task_type": "travel",
+   "category": "机票",
+   "source_lang": "zh",
+   "user_need_zh": "订下周五上海飞成都最便宜的直飞，含托运行李。",
+   "user_need_en": "Book the cheapest direct flight Shanghai to Chengdu next Friday with checked baggage.",
+   "process_summary_zh": "对比含与不含行李额的票价，选了加上托运后总价最低的航班。",
+   "process_summary_en": "Compared fares with and without baggage and chose one whose total with a checked bag was lowest.",
+   "constraints": {
+    "budget": {
+     "amount": 900,
+     "currency": "CNY",
+     "amount_usd": 125,
+     "fx_date": "2026-11-15"
+    },
+    "other": "含托运行李"
+   },
+   "agent_questions": [
+    "需要靠窗吗？"
+   ],
+   "purchase": {
+    "item": "上海—成都 直飞 经济舱 含 20kg 托运",
+    "merchant": "示例航空官网",
+    "price": {
+     "amount": 780,
+     "currency": "CNY",
+     "amount_usd": 108.3,
+     "fx_date": "2026-11-15"
+    }
+   },
+   "outcome": "success",
+   "failure_modes": [],
+   "money_impact": null,
+   "field_provenance": {
+    "outcome": "observed",
+    "user_need": "observed",
+    "agent_questions": "observed",
+    "process_summary": "observed",
+    "purchase.item": "observed",
+    "purchase.merchant": "observed",
+    "purchase.price": "observed",
+    "constraints.budget": "observed",
+    "constraints.other": "observed"
+   },
+   "platform": "xhs",
+   "post_url": "https://www.xiaohongshu.com/explore/000000000000000000000013?xsec_token=FAKE&xsec_source=pc_search",
+   "posted_at": "2026-12-01T02:00:00Z",
+   "public_author": null,
+   "consent_scope": null,
+   "approved_at": "2026-12-08T02:00:00Z",
+   "source_type": "social",
+   "topic": "travel"
+  }
+ ]
+}

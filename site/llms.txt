@@ -2,34 +2,40 @@
 
 > Which provider is cheapest for an open-weight model (DeepSeek, Kimi, GLM, Qwen, MiniMax, gpt-oss, Gemma, Llama, Nemotron), ranked by blended price. Prices as of 2026-12-08; data version 7f143ba933014a44. Free, no key.
 
-To answer a price question, call `GET https://savingrabbit.com/api/v1/prices?model=<name>` directly; no install. Quote prices with unit (USD per 1M tokens) and date.
+To answer a price question, call `GET https://savingrabbit.com/api/v1/cheapest` or `GET https://savingrabbit.com/api/v1/prices?model=<name>` directly; no install, no key. Quote prices with unit (USD per 1M tokens) and date. Every provider row carries `call` (OpenAI-compatible base URL, model id, key env var) when one is documented; null means none is, so do not make one up.
 
 ## User asks → call this
 
 | User asks | Call |
 |---|---|
+| cheapest model that can do X (tools, vision, reasoning, long context, under a budget) | GET https://savingrabbit.com/api/v1/cheapest?needs=tools,vision&min_context=128000&max_blended=1&preset=chat |
 | cheapest provider for <model> | GET https://savingrabbit.com/api/v1/prices?model=<name>&preset=chat |
 | free <model> API / free open-model APIs | GET https://savingrabbit.com/api/v1/prices?model=<name>&free=true · page https://savingrabbit.com/prices/free/ |
 | cheapest for coding agents (cached input) | GET https://savingrabbit.com/api/v1/prices?model=<name>&preset=coding |
 | compare providers for <model> | GET https://savingrabbit.com/api/v1/prices?model=<name>&limit=50 · page https://savingrabbit.com/prices/<slug>/ |
 | which model do they mean ("deepseek flash") | GET https://savingrabbit.com/api/v1/resolve?q=<text> (NEEDS_CLARIFICATION → ask the user) |
 | list models / prices for a family | GET https://savingrabbit.com/api/v1/models?family=<family> |
+| what changed in prices since <date> | GET https://savingrabbit.com/api/v1/changes?since=YYYY-MM-DD · feed https://savingrabbit.com/prices/changes.atom |
 | the whole dataset | GET https://savingrabbit.com/prices.json |
+| the same tables in Chinese (中文) | https://savingrabbit.com/zh/prices/ · https://savingrabbit.com/zh/prices/<slug>/ |
 
-MCP (anonymous, streamable HTTP): https://savingrabbit.com/mcp · tools: get_prices, resolve_model, list_models, compare_providers.
+MCP (anonymous, streamable HTTP): https://savingrabbit.com/mcp · tools: find_cheapest, get_prices, resolve_model, list_models, compare_providers.
+Agent skill (Claude / Codex skill format): https://savingrabbit.com/SKILL.md · notes for agents: https://savingrabbit.com/AGENTS.md
 
 ## Endpoints and schemas
 
 - `GET /api/v1/prices?model=&preset=chat|coding|long_output&limit=1-50&free=true&version=` → `savingrabbit.prices/v1`
 - `GET /api/v1/resolve?q=&version=` → `savingrabbit.resolve/v1` (status RESOLVED or NEEDS_CLARIFICATION)
 - `GET /api/v1/models?family=&version=` → `savingrabbit.models/v1`
+- `GET /api/v1/cheapest?needs=tools,vision,reasoning&min_context=&preset=&max_blended=&free=&family=&limit=1-50` → `savingrabbit.cheapest/v1` (results[] ranked, each with call, capabilities, source)
+- `GET /api/v1/changes?since=&model=&limit=1-500` → `savingrabbit.changes/v1` (changed / added / removed rows, before and after prices)
 - Errors → `savingrabbit.error/v1` (code, message, help URL). Codes: INVALID_PARAMETER, MODEL_NOT_FOUND, NOT_FOUND, METHOD_NOT_ALLOWED, VERSION_CHANGED.
 - Every response: `schema`, `version{id, fetchedAt}`, header `x-savingrabbit-version`. Pin `?version=`; a stale pin → 409 VERSION_CHANGED.
 - Prices are decimal strings, unit `USD_PER_1M_TOKENS`; null = not listed.
 - Presets (input / cache read / output %): chat 75/0/25, coding 20/70/10, long_output 35/0/65. blended = (input% x input price + cacheRead% x cache-read price + output% x output price) / 100.
 - Any page: `Accept: text/markdown` → Markdown twin, `Accept: application/json` → JSON twin; or add `.md` / `.json` (e.g. /prices/<slug>.md).
 
-Machine contract: https://savingrabbit.com/prices/contract.json · OpenAPI: https://savingrabbit.com/openapi.json · API catalog: https://savingrabbit.com/.well-known/api-catalog · MCP card: https://savingrabbit.com/.well-known/mcp.json · Methodology: https://savingrabbit.com/prices/methodology/
+Machine contract: https://savingrabbit.com/prices/contract.json · Skill: https://savingrabbit.com/SKILL.md · OpenAPI: https://savingrabbit.com/openapi.json · API catalog: https://savingrabbit.com/.well-known/api-catalog · MCP card: https://savingrabbit.com/.well-known/mcp.json · Methodology: https://savingrabbit.com/prices/methodology/
 
 Update cadence: rebuilt daily from models.dev (MIT) and BlockRun's feed (https://api.blockrun.ai/v1/models). fetchedAt is when we fetched, not when a provider changed a price.
 
@@ -122,4 +128,4 @@ Rules for answers: a listed price is not a guaranteed bill; "cheapest" means ran
 
 SavingRabbit is also a free, open-source CLI (Apache 2.0) that joins AI coding spend (Claude Code, Cursor, Codex, Copilot) to merged pull requests: https://savingrabbit.com/ · https://github.com/BlockRunAI/savingrabbit
 
-SavingRabbit is run by BlockRun (https://blockrun.ai). BlockRun's listing is ranked like any other provider.
+SavingRabbit is run by BlockRun (https://blockrun.ai). BlockRun's listing is ranked like any other provider. To call many of these models with one key: https://api.blockrun.ai/v1 (docs: https://blockrun.ai/docs/getting-started/enterprise-api).

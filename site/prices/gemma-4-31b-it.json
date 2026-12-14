@@ -2,10 +2,10 @@
  "schema": "savingrabbit.model-prices/v1",
  "version": {
   "id": "7f143ba933014a44",
-  "fetchedAt": "2026-12-08T02:02:53Z",
+  "fetchedAt": "2026-12-08T04:03:20Z",
   "sources": {
-   "models.dev": "2026-12-08T02:02:53Z",
-   "blockrun": "2026-12-08T02:03:09Z"
+   "models.dev": "2026-12-08T04:03:20Z",
+   "blockrun": "2026-12-08T04:03:26Z"
   }
  },
  "unit": "USD_PER_1M_TOKENS",
@@ -29,6 +29,7 @@
    "label": "Long output"
   }
  },
+ "dateModified": "2026-12-08T04:03:20Z",
  "model": {
   "slug": "gemma-4-31b-it",
   "canonicalId": "google/gemma-4-31b-it",
@@ -72,10 +73,16 @@
     "contextWindow": 262144,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": null,
     "source": {
      "dataset": "models.dev",
      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/models-supported.html",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -99,10 +106,16 @@
     "contextWindow": 262144,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": null,
     "source": {
      "dataset": "models.dev",
      "url": "https://github.com/vercel/ai/tree/5eb85cc45a259553501f535b8ac79a77d0e79223/packages/gateway",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -126,10 +139,16 @@
     "contextWindow": 262144,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": null,
     "source": {
      "dataset": "models.dev",
      "url": "https://deepinfra.com/models",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -153,10 +172,23 @@
     "contextWindow": 262144,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://openrouter.ai/api/v1",
+     "model": "google/gemma-4-31b-it",
+     "apiKeyEnv": "OPENROUTER_API_KEY",
+     "auth": "bearer",
+     "docs": "https://openrouter.ai/docs/quickstart#using-the-openai-sdk",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://openrouter.ai/models",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -180,10 +212,23 @@
     "contextWindow": 262144,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://router.huggingface.co/v1",
+     "model": "google/gemma-4-31B-it",
+     "apiKeyEnv": "HF_TOKEN",
+     "auth": "bearer",
+     "docs": "https://huggingface.co/docs/inference-providers",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://huggingface.co/docs/inference-providers",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -207,10 +252,23 @@
     "contextWindow": 262144,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": false
+    },
+    "call": {
+     "baseUrl": "https://api.siliconflow.com/v1",
+     "model": "google/gemma-4-31B-it",
+     "apiKeyEnv": "SILICONFLOW_API_KEY",
+     "auth": "bearer",
+     "docs": "https://cloud.siliconflow.com/models",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://cloud.siliconflow.com/models",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -234,10 +292,23 @@
     "contextWindow": 256000,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://api.aimlapi.com/v1",
+     "model": "google/gemma-4-31b-it",
+     "apiKeyEnv": "AIMLAPI_API_KEY",
+     "auth": "bearer",
+     "docs": "https://docs.aimlapi.com",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://docs.aimlapi.com",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    }
   ],
@@ -252,10 +323,16 @@
     "limitsSource": null,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": null,
     "source": {
      "dataset": "models.dev",
      "url": "https://ai.google.dev/gemini-api/docs/models",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -268,10 +345,23 @@
     "limitsSource": null,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://openrouter.ai/api/v1",
+     "model": "google/gemma-4-31b-it:free",
+     "apiKeyEnv": "OPENROUTER_API_KEY",
+     "auth": "bearer",
+     "docs": "https://openrouter.ai/docs/quickstart#using-the-openai-sdk",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://openrouter.ai/models",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -284,10 +374,23 @@
     "limitsSource": null,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://router.requesty.ai/v1",
+     "model": "gemma-4-31b-it",
+     "apiKeyEnv": "REQUESTY_API_KEY",
+     "auth": "bearer",
+     "docs": "https://requesty.ai/solution/llm-routing/models",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://requesty.ai/solution/llm-routing/models",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    }
   ]

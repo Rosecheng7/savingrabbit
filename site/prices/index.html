@@ -6,14 +6,18 @@
 <title>Open-Model LLM API Prices Compared: DeepSeek, Kimi, GLM, Qwen (2026-12) | SavingRabbit</title>
 <meta name="description" content="As of 2026-12-08, 78 open-weight models (DeepSeek, Kimi, GLM, Qwen, MiniMax, gpt-oss, Gemma, Llama, Nemotron) with prices from 28 providers; cheapest is by blended chat price (75% input, 25% output).">
 <link rel="canonical" href="https://savingrabbit.com/prices/">
+<link rel="alternate" hreflang="en" href="https://savingrabbit.com/prices/">
+<link rel="alternate" hreflang="zh-Hans" href="https://savingrabbit.com/zh/prices/">
+<link rel="alternate" hreflang="x-default" href="https://savingrabbit.com/prices/">
 <link rel="alternate" type="text/markdown" href="/prices.md">
 <link rel="alternate" type="application/json" href="/prices.json">
+<link rel="alternate" type="application/atom+xml" title="SavingRabbit price changes" href="/prices/changes.atom">
 <meta name="savingrabbit-data-version" content="7f143ba933014a44">
 <meta property="og:type" content="website"><meta property="og:url" content="https://savingrabbit.com/prices/"><meta property="og:title" content="Open-Model LLM API Prices Compared: DeepSeek, Kimi, GLM, Qwen (2026-12) | SavingRabbit">
 <meta property="og:description" content="As of 2026-12-08, 78 open-weight models (DeepSeek, Kimi, GLM, Qwen, MiniMax, gpt-oss, Gemma, Llama, Nemotron) with prices from 28 providers; cheapest is by blended chat price (75% input, 25% output)."><meta property="og:image" content="https://savingrabbit.com/og.png">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/prices/prices.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"Open-model LLM API prices by provider","description":"As of 2026-12-08, 78 open-weight models (DeepSeek, Kimi, GLM, Qwen, MiniMax, gpt-oss, Gemma, Llama, Nemotron) with prices from 28 providers; cheapest is by blended chat price (75% input, 25% output).","url":"https://savingrabbit.com/prices/","dateModified":"2026-12-08T02:02:53Z","temporalCoverage":"2026-12-08T02:02:53Z","creator":{"@type":"Organization","name":"SavingRabbit by BlockRun","url":"https://savingrabbit.com"},"isBasedOn":["https://models.dev","https://api.blockrun.ai/v1/models"],"variableMeasured":["input price per 1M tokens (USD)","output price per 1M tokens (USD)","cache-read price per 1M tokens (USD)","context window"],"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://savingrabbit.com/prices.json"},{"@type":"DataDownload","encodingFormat":"text/markdown","contentUrl":"https://savingrabbit.com/prices.md"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"Open-model LLM API prices by provider","description":"As of 2026-12-08, 78 open-weight models (DeepSeek, Kimi, GLM, Qwen, MiniMax, gpt-oss, Gemma, Llama, Nemotron) with prices from 28 providers; cheapest is by blended chat price (75% input, 25% output).","url":"https://savingrabbit.com/prices/","inLanguage":"en","dateModified":"2026-12-08T04:03:20Z","temporalCoverage":"2026-12-08T04:03:20Z","creator":{"@type":"Organization","name":"SavingRabbit by BlockRun","url":"https://savingrabbit.com"},"isBasedOn":["https://models.dev","https://api.blockrun.ai/v1/models"],"variableMeasured":["input price per 1M tokens (USD)","output price per 1M tokens (USD)","cache-read price per 1M tokens (USD)","context window"],"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://savingrabbit.com/prices.json"},{"@type":"DataDownload","encodingFormat":"text/markdown","contentUrl":"https://savingrabbit.com/prices.md"},{"@type":"DataDownload","encodingFormat":"application/atom+xml","contentUrl":"https://savingrabbit.com/prices/changes.atom"}]}</script>
 </head>
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="/"><img src="/logo.svg" alt="" width="28" height="28">SavingRabbit</a>
@@ -22,7 +26,7 @@
 <p class="crumbs">Model prices</p>
 <h1>Open-model API prices, one table</h1>
 <p class="lead">As of 2026-12-08, 78 open-weight models (DeepSeek, Kimi, GLM, Qwen, MiniMax, gpt-oss, Gemma, Llama, Nemotron) with prices from 28 providers; cheapest is by blended chat price (75% input, 25% output).</p>
-<div class="box">Each row links to every provider for that model, ranked on three usage presets. Providers attach to a model only by exact model id; anything that does not match is left off the page. Prices in USD per 1M tokens. <a href="/prices/methodology/">Methodology</a> · <a href="/prices/free/">Free open-model APIs</a>.</div>
+<div class="box">Each row links to every provider for that model, ranked on three usage presets. Providers attach to a model only by exact model id; anything that does not match is left off the page. Prices in USD per 1M tokens. <a href="/prices/methodology/">Methodology</a> · <a href="/prices/free/">Free open-model APIs</a> · <a href="/prices/changes.atom">Price changes (Atom)</a>.</div>
 <div class="tbl"><table>
 <thead><tr><th class="l">Model</th><th class="l">Family</th><th class="l">Cheapest provider</th><th>Input</th><th>Output</th><th>Cache read</th><th>Providers</th></tr></thead>
 <tbody>
@@ -105,11 +109,12 @@
 <tr><td class="l"><a href="/prices/nemotron-3.5-lightning/">Nemotron 3.5 Lightning 30B A3B</a></td><td class="l">Nemotron</td><td class="l">DeepInfra, Hugging Face, OpenRouter and Vercel AI Gateway</td><td>$0.06</td><td>$0.16</td><td>$0.03</td><td>8</td></tr>
 <tr><td class="l"><a href="/prices/nemotron-3.5-super-vl-120b-a12b/">Nemotron 3.5 Super VL 120B A12B</a></td><td class="l">Nemotron</td><td class="l">Hugging Face</td><td>$0.1</td><td>$0.4</td><td>$0.08</td><td>8</td></tr>
 </tbody></table></div>
-<p class="dim">Whole dataset: <a href="/prices.json">/prices.json</a> · Query one model: <span class="mono">GET https://savingrabbit.com/api/v1/prices?model=&lt;name&gt;</span></p>
+<p class="dim">Agents: <a href="/prices.json">/prices.json</a> · <span class="mono">GET https://savingrabbit.com/api/v1/cheapest?needs=tools&amp;min_context=128000</span> · <span class="mono">GET https://savingrabbit.com/api/v1/prices?model=&lt;name&gt;</span></p>
 </main>
 <footer><div class="wrap">
-<p>SavingRabbit is run by <a href="https://blockrun.ai">BlockRun</a>. Prices from <a href="https://models.dev">models.dev</a> (MIT) and <a href="https://api.blockrun.ai/v1/models">BlockRun's live model feed</a>, fetched 2026-12-08T02:02:53Z. Data version <span class="mono">7f143ba933014a44</span>.</p>
-<p>This page as <a href="/prices.md">Markdown</a> · <a href="/prices.json">JSON</a> · For agents: <a href="/llms.txt">llms.txt</a> · <a href="/prices/contract.json">contract.json</a> · <a href="/openapi.json">OpenAPI</a> · <a href="/.well-known/mcp.json">MCP server</a> · <a href="/.well-known/api-catalog">API catalog</a> · <a href="/prices/methodology/">Methodology</a></p>
+<p>SavingRabbit is run by <a href="https://blockrun.ai">BlockRun</a>. Prices from <a href="https://models.dev">models.dev</a> (MIT) and <a href="https://api.blockrun.ai/v1/models">BlockRun's live model feed</a>, fetched 2026-12-08T04:03:20Z. Data version <span class="mono">7f143ba933014a44</span>.</p>
+<p>Some of these models can be called through one API at <a href="https://blockrun.ai">blockrun.ai</a>.</p>
+<p>This page as <a href="/prices.md">Markdown</a> · <a href="/prices.json">JSON</a> · For agents: <a href="/llms.txt">llms.txt</a> · <a href="/SKILL.md">SKILL.md</a> · <a href="/prices/contract.json">contract.json</a> · <a href="/openapi.json">OpenAPI</a> · <a href="/.well-known/mcp.json">MCP server</a> · <a href="/.well-known/api-catalog">API catalog</a> · <a href="/prices/changes.atom">Price changes</a> · <a href="/prices/methodology/">Methodology</a> · <a href="/zh/prices/">中文</a></p>
 </div></footer>
 </body>
 </html>

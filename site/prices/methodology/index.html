@@ -8,12 +8,13 @@
 <link rel="canonical" href="https://savingrabbit.com/prices/methodology/">
 <link rel="alternate" type="text/markdown" href="/prices/methodology.md">
 <link rel="alternate" type="application/json" href="/prices/methodology.json">
+<link rel="alternate" type="application/atom+xml" title="SavingRabbit price changes" href="/prices/changes.atom">
 <meta name="savingrabbit-data-version" content="7f143ba933014a44">
 <meta property="og:type" content="website"><meta property="og:url" content="https://savingrabbit.com/prices/methodology/"><meta property="og:title" content="Methodology: How SavingRabbit Ranks LLM API Prices | SavingRabbit">
 <meta property="og:description" content="Data sources, exact-id matching rules, blended-price presets and the provider list behind SavingRabbit&#x27;s open-model API price tables."><meta property="og:image" content="https://savingrabbit.com/og.png">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/prices/prices.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"SavingRabbit price methodology","url":"https://savingrabbit.com/prices/methodology/","dateModified":"2026-12-08T02:02:53Z"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"SavingRabbit price methodology","url":"https://savingrabbit.com/prices/methodology/","dateModified":"2026-12-08T04:03:20Z"}</script>
 </head>
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="/"><img src="/logo.svg" alt="" width="28" height="28">SavingRabbit</a>
@@ -21,10 +22,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="/prices/">Model prices</a> / Methodology</p>
 <h1>How the price tables are built</h1>
-<p class="lead">Prices fetched 2026-12-08T02:02:53Z, data version <span class="mono">7f143ba933014a44</span>. 78 models, 28 providers, 636 ranked listings, 383 listings left unmatched.</p>
+<p class="lead">Prices fetched 2026-12-08T04:03:20Z, data version <span class="mono">7f143ba933014a44</span>. 78 models, 28 providers, 636 ranked listings, 383 listings left unmatched.</p>
 <h2>Sources</h2>
-<ul><li><a href="https://models.dev">models.dev</a> (MIT): provider listings, prices and context windows, <span class="mono">https://models.dev/api.json</span>.</li>
-<li>BlockRun's live model feed, <span class="mono">https://api.blockrun.ai/v1/models</span>. BlockRun runs this site; its listing is one row, ranked by the same formula, never pinned.</li></ul>
+<ul><li><a href="https://models.dev">models.dev</a> (MIT): provider listings, prices, context windows and capabilities, <span class="mono">https://models.dev/api.json</span>.</li>
+<li><a href="https://api.blockrun.ai/v1/models">BlockRun's live model feed</a> (<span class="mono">https://api.blockrun.ai/v1/models</span>); the same catalog as a web page: <a href="https://blockrun.ai/models">blockrun.ai/models</a>. BlockRun runs this site; its listing is one row, ranked by the same formula, never pinned.</li></ul>
 <h2>Scope</h2>
 <p>Open-weight chat models in these families: DeepSeek, Kimi, GLM, Qwen, MiniMax, gpt-oss, Gemma, Llama, Nemotron. A model gets a page when at least 3 providers list a paid price.</p>
 <h2>Matching rules</h2>
@@ -40,6 +41,19 @@
 <p class="mono">blended = (input% x input price + cacheRead% x cache-read price + output% x output price) / 100</p>
 <ul><li>Chat: 75% input, 0% cache read, 25% output.</li><li>Coding: 20% input, 70% cache read, 10% output.</li><li>Long output: 35% input, 0% cache read, 65% output.</li></ul>
 <p>Competition ranking on blended price (ties share a rank). Presets that need a cache-read price leave providers without one unranked. &#x27;Cheapest&#x27; marks rank 1 only, computed at build time.</p>
+<h2>Call recipes</h2>
+<ul><li>Every row carries `call`: the provider&#x27;s OpenAI-compatible base URL, the model id to send, and a conventional environment-variable name for the key.</li>
+<li>Base URLs come from models.dev&#x27;s provider record (`api`), used only when models.dev marks the provider OpenAI-compatible (`npm` @ai-sdk/openai-compatible) or the provider&#x27;s own docs say the same URL takes the OpenAI SDK (OpenRouter). Otherwise `call` is null; no URL is guessed.</li>
+<li>BlockRun paid rows use https://api.blockrun.ai/v1 with a BlockRun API key (https://blockrun.ai/docs/getting-started/enterprise-api). BlockRun&#x27;s free rows use the documented no-key route https://blockrun.ai/api/v1 (https://blockrun.ai/free).</li>
+<li>The env-var name is models.dev&#x27;s suggestion (or BLOCKRUN_API_KEY); any name works.</li></ul>
+<h2>Capabilities</h2>
+<ul><li>tools, vision and reasoning come from each provider&#x27;s own listing: models.dev&#x27;s tool_call, input modalities (image) and reasoning flags, or the vision and reasoning tags in BlockRun&#x27;s feed.</li>
+<li>A capability the listing does not state is null, and /api/v1/cheapest treats null as not met. BlockRun&#x27;s feed has no tools flag, so BlockRun rows never match needs=tools.</li></ul>
+<h2>Price changes</h2>
+<ul><li>Each build is compared with the previous build&#x27;s snapshot slice (data/price_state.json). A change is a provider row whose input, output or cache-read price differs, or a row added to or removed from the tables.</li>
+<li>Removed means removed from SavingRabbit&#x27;s tables: the provider dropped it, it stopped matching by id, or the model fell below the provider threshold.</li>
+<li>Dates are the build&#x27;s fetch time, not the moment the provider changed its price.</li></ul>
+<p>Feed: <a href="/prices/changes.atom">/prices/changes.atom</a> · JSON: <a href="/prices/changes.json">/prices/changes.json</a> · <span class="mono">GET https://savingrabbit.com/api/v1/changes?since=YYYY-MM-DD</span></p>
 <h2>Notes on providers</h2>
 <ul><li>Hugging Face routes language-model requests through OpenRouter (since 2026-11-16), so their listed prices can be identical. Both rows are kept.</li>
 <li>China-region official sites (Alibaba Cloud China, Moonshot AI China, MiniMax China, SiliconFlow China, Zhipu AI bigmodel.cn) are kept and labelled &#x27;China region&#x27;. Prices are in USD as models.dev lists them.</li>
@@ -61,8 +75,9 @@
 <p>Rebuilt daily. fetchedAt is when this site fetched the source, not when the provider changed its price.</p>
 </main>
 <footer><div class="wrap">
-<p>SavingRabbit is run by <a href="https://blockrun.ai">BlockRun</a>. Prices from <a href="https://models.dev">models.dev</a> (MIT) and <a href="https://api.blockrun.ai/v1/models">BlockRun's live model feed</a>, fetched 2026-12-08T02:02:53Z. Data version <span class="mono">7f143ba933014a44</span>.</p>
-<p>This page as <a href="/prices/methodology.md">Markdown</a> · <a href="/prices/methodology.json">JSON</a> · For agents: <a href="/llms.txt">llms.txt</a> · <a href="/prices/contract.json">contract.json</a> · <a href="/openapi.json">OpenAPI</a> · <a href="/.well-known/mcp.json">MCP server</a> · <a href="/.well-known/api-catalog">API catalog</a> · <a href="/prices/methodology/">Methodology</a></p>
+<p>SavingRabbit is run by <a href="https://blockrun.ai">BlockRun</a>. Prices from <a href="https://models.dev">models.dev</a> (MIT) and <a href="https://api.blockrun.ai/v1/models">BlockRun's live model feed</a>, fetched 2026-12-08T04:03:20Z. Data version <span class="mono">7f143ba933014a44</span>.</p>
+<p>Some of these models can be called through one API at <a href="https://blockrun.ai">blockrun.ai</a>.</p>
+<p>This page as <a href="/prices/methodology.md">Markdown</a> · <a href="/prices/methodology.json">JSON</a> · For agents: <a href="/llms.txt">llms.txt</a> · <a href="/SKILL.md">SKILL.md</a> · <a href="/prices/contract.json">contract.json</a> · <a href="/openapi.json">OpenAPI</a> · <a href="/.well-known/mcp.json">MCP server</a> · <a href="/.well-known/api-catalog">API catalog</a> · <a href="/prices/changes.atom">Price changes</a> · <a href="/prices/methodology/">Methodology</a></p>
 </div></footer>
 </body>
 </html>

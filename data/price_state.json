@@ -1,0 +1,5418 @@
+{
+"events":[],
+"fetchedAt":"2026-12-08T04:03:20Z",
+"pages":{
+"/prices/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"7f143ba933014a44"
+},
+"/prices/deepseek-v4-flash-0731/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"a5fee67dd115c49a"
+},
+"/prices/deepseek-v4-flash-vision-exp/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"8ec113b17a2bce37"
+},
+"/prices/deepseek-v4-flash/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"02bec34f49a9fd0b"
+},
+"/prices/deepseek-v4-pro-0813/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"4b72fc2bc4c5f744"
+},
+"/prices/deepseek-v4-pro/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"4046b901ecfff88d"
+},
+"/prices/deepseek-v4.1-flash-1017/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"953142b71c609305"
+},
+"/prices/deepseek-v4.1-flash/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"de21bcdbbacbb590"
+},
+"/prices/free/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"146235798ecf6295"
+},
+"/prices/gemma-2-27b-it/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"2b1534182f7ebad8"
+},
+"/prices/gemma-3-12b-it/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"8e1acc791a2e085c"
+},
+"/prices/gemma-3-27b-it/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"69c82e10d50d1ed3"
+},
+"/prices/gemma-3-4b-it/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"a41f75b410d88f85"
+},
+"/prices/gemma-4-26b-a4b-it/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"aec7721db5b11cd4"
+},
+"/prices/gemma-4-31b-it/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"b9e52f7b7417e252"
+},
+"/prices/glm-4.5-air/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"57e69660ce41746a"
+},
+"/prices/glm-4.5/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"59debb37496d3b37"
+},
+"/prices/glm-4.5v/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"f257bae8069750c2"
+},
+"/prices/glm-4.6/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"f93c8e220b4e788d"
+},
+"/prices/glm-4.6v/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"61a19a7ad57af9da"
+},
+"/prices/glm-4.7-flash/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"8f179a52c75ae6e3"
+},
+"/prices/glm-4.7-flashx/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"d86d07063a59ec66"
+},
+"/prices/glm-4.7/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"e1986fe548cf7c32"
+},
+"/prices/glm-5.1/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"218903539434ea13"
+},
+"/prices/glm-5.2/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"427920c6d88b651d"
+},
+"/prices/glm-5.3-flash/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"9dbbcaa327db6626"
+},
+"/prices/glm-5.3-flashx/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"34e5a5b658ec15b8"
+},
+"/prices/glm-5.3/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"9456b76c42c3ae3e"
+},
+"/prices/glm-5/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"3c6f6bfd4020dbda"
+},
+"/prices/gpt-oss-120b/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"88fbe7ea482a02ce"
+},
+"/prices/gpt-oss-20b/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"e1ba777e17ce375b"
+},
+"/prices/kimi-k2.5/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"301e0eedf5b2ccb0"
+},
+"/prices/kimi-k2.6/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"3bd5fb1b003f9260"
+},
+"/prices/kimi-k2.7-code-highspeed/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"3f2d82f24bad371d"
+},
+"/prices/kimi-k2.7-code/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"af6eeb3a439bdc9d"
+},
+"/prices/kimi-k3.1-pro-highspeed/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"0be556d31f45322c"
+},
+"/prices/kimi-k3.1-pro/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"4e9a1eaced03f45e"
+},
+"/prices/kimi-k3/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"d8f42ab557450f28"
+},
+"/prices/llama-3.1-70b-instruct/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"f97829fbcee163a5"
+},
+"/prices/llama-3.1-8b-instruct/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"dd136f8d12406067"
+},
+"/prices/llama-3.2-3b-instruct/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"97132157edfd7e0a"
+},
+"/prices/llama-3.3-70b-instruct/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"3a01b81c191e5217"
+},
+"/prices/llama-4-maverick-17b-instruct/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"4201e53d82c97b75"
+},
+"/prices/llama-4-scout-17b-instruct/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"50474e380c7218d7"
+},
+"/prices/minimax-m2.1/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"0779dbd08bba691e"
+},
+"/prices/minimax-m2.5/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"2adcc45c718a86d5"
+},
+"/prices/minimax-m2.7-highspeed/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"ac105e896705f0f3"
+},
+"/prices/minimax-m2.7/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"4fa3a34d407a83b5"
+},
+"/prices/minimax-m2/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"9a8326d607a0b222"
+},
+"/prices/minimax-m3.1-flash/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"b000112dae82f7b4"
+},
+"/prices/minimax-m3/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"270602e0dae76128"
+},
+"/prices/nemotron-3-nano-30b-a3b/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"250bee2663fff14e"
+},
+"/prices/nemotron-3-super-120b-a12b/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"39309bea41360e88"
+},
+"/prices/nemotron-3-ultra-550b-a55b/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"00603ee2b5ac077c"
+},
+"/prices/nemotron-3.5-lightning/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"ffdbb478b0605e81"
+},
+"/prices/nemotron-3.5-super-vl-120b-a12b/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"95f38102e4bd3574"
+},
+"/prices/qwen2.5-72b-instruct/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"00cf328eb407a647"
+},
+"/prices/qwen2.5-coder-32b-instruct/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"c53484f27426e6f3"
+},
+"/prices/qwen3-14b/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"2663b0dc2718eccf"
+},
+"/prices/qwen3-235b-a22b-instruct-2507/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"7ceeaa774d9890cb"
+},
+"/prices/qwen3-30b-a3b-instruct-2507/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"61242fc2e4cffd75"
+},
+"/prices/qwen3-30b-a3b/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"ac46e906c84dd1f2"
+},
+"/prices/qwen3-32b/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"c83c00aaf30b78b3"
+},
+"/prices/qwen3-coder-30b-a3b-instruct/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"fc02f587d9b4a0ca"
+},
+"/prices/qwen3-coder-480b-a35b-instruct/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"8d5a48363635d2f2"
+},
+"/prices/qwen3-coder-next/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"2ac6a5be8ad9c8cf"
+},
+"/prices/qwen3-next-80b-a3b-instruct/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"fee83d3179a01fbb"
+},
+"/prices/qwen3-vl-235b-a22b-instruct/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"1a4d6f4fe1f7958b"
+},
+"/prices/qwen3-vl-30b-a3b-instruct/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"0a1d3d25751d3429"
+},
+"/prices/qwen3-vl-8b-instruct/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"3a06f1742ec6dc2c"
+},
+"/prices/qwen3.5-122b-a10b/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"4672869665c776a5"
+},
+"/prices/qwen3.5-27b/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"64677f435b1adf74"
+},
+"/prices/qwen3.5-35b-a3b/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"ef740591c7df6f1f"
+},
+"/prices/qwen3.5-397b-a17b/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"6da1565fffa8ac9c"
+},
+"/prices/qwen3.5-9b/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"01c0031f2285b4b4"
+},
+"/prices/qwen3.6-27b/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"5397a4e2c9f5509d"
+},
+"/prices/qwen3.6-35b-a3b/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"c12d27c64b423327"
+},
+"/prices/qwen3.8-2.4t-a95b/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"7efbacaec0bb5258"
+},
+"/prices/qwen3.8-27b/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"f25aec15181179cf"
+},
+"/prices/qwen4-35b-a3b/":{
+"changedAt":"2026-12-08T04:03:20Z",
+"hash":"6e75b3b495324dac"
+}
+},
+"rows":{
+"deepseek-v4-flash-0731|alibaba":{
+"cacheRead":"0.044",
+"input":"0.44",
+"model":"DeepSeek V4 Flash 0731",
+"modelId":"deepseek-v4-flash-0731",
+"output":"1.32",
+"provider":"Alibaba Cloud"
+},
+"deepseek-v4-flash-0731|alibaba-cn":{
+"cacheRead":null,
+"input":"0.449149",
+"model":"DeepSeek V4 Flash 0731",
+"modelId":"deepseek-v4-flash-0731",
+"output":"1.347447",
+"provider":"Alibaba Cloud (China)"
+},
+"deepseek-v4-flash-0731|baseten":{
+"cacheRead":"0.028",
+"input":"0.13",
+"model":"DeepSeek V4 Flash 0731",
+"modelId":"deepseek-ai/DeepSeek-V4-Flash-0731",
+"output":"0.26",
+"provider":"Baseten"
+},
+"deepseek-v4-flash-0731|deepinfra":{
+"cacheRead":"0.015",
+"input":"0.06",
+"model":"DeepSeek V4 Flash 0731",
+"modelId":"deepseek-ai/DeepSeek-V4-Flash-0731",
+"output":"0.18",
+"provider":"DeepInfra"
+},
+"deepseek-v4-flash-0731|huggingface":{
+"cacheRead":"0.015",
+"input":"0.06",
+"model":"DeepSeek V4 Flash 0731",
+"modelId":"deepseek-ai/DeepSeek-V4-Flash-0731",
+"output":"0.18",
+"provider":"Hugging Face"
+},
+"deepseek-v4-flash-0731|nano-gpt":{
+"cacheRead":"0.015",
+"input":"0.06",
+"model":"DeepSeek V4 Flash 0731",
+"modelId":"deepseek/deepseek-v4-flash-0731",
+"output":"0.18",
+"provider":"NanoGPT"
+},
+"deepseek-v4-flash-0731|novita-ai":{
+"cacheRead":"0.028",
+"input":"0.44",
+"model":"DeepSeek V4 Flash 0731",
+"modelId":"deepseek/deepseek-v4-flash-0731",
+"output":"1.32",
+"provider":"Novita AI"
+},
+"deepseek-v4-flash-0731|openrouter":{
+"cacheRead":"0.015",
+"input":"0.06",
+"model":"DeepSeek V4 Flash 0731",
+"modelId":"deepseek/deepseek-v4-flash-0731",
+"output":"0.18",
+"provider":"OpenRouter"
+},
+"deepseek-v4-flash-0731|requesty":{
+"cacheRead":"0.07",
+"input":"0.28",
+"model":"DeepSeek V4 Flash 0731",
+"modelId":"deepseek-v4-flash-0731",
+"output":"0.56",
+"provider":"Requesty"
+},
+"deepseek-v4-flash-0731|siliconflow":{
+"cacheRead":"0.014",
+"input":"0.22",
+"model":"DeepSeek V4 Flash 0731",
+"modelId":"deepseek-ai/DeepSeek-V4-Flash-0731",
+"output":"0.66",
+"provider":"SiliconFlow"
+},
+"deepseek-v4-flash-0731|vercel":{
+"cacheRead":"0.028",
+"input":"0.13",
+"model":"DeepSeek V4 Flash 0731",
+"modelId":"deepseek/deepseek-v4-flash-0731",
+"output":"0.26",
+"provider":"Vercel AI Gateway"
+},
+"deepseek-v4-flash-vision-exp|aimlapi":{
+"cacheRead":"0.003",
+"input":"0.15",
+"model":"DeepSeek V4 Flash Vision Exp",
+"modelId":"deepseek/deepseek-v4-flash-vision-exp",
+"output":"0.6",
+"provider":"AI/ML API"
+},
+"deepseek-v4-flash-vision-exp|blockrun":{
+"cacheRead":"0.007",
+"input":"0.3",
+"model":"DeepSeek V4 Flash Vision Exp",
+"modelId":"deepseek/deepseek-v4-flash-vision-exp",
+"output":"1.2",
+"provider":"BlockRun"
+},
+"deepseek-v4-flash-vision-exp|deepinfra":{
+"cacheRead":"0.00686",
+"input":"0.2156",
+"model":"DeepSeek V4 Flash Vision Exp",
+"modelId":"deepseek-ai/DeepSeek-V4-Flash-Vision-Exp",
+"output":"0.6468",
+"provider":"DeepInfra"
+},
+"deepseek-v4-flash-vision-exp|huggingface":{
+"cacheRead":"0.00686",
+"input":"0.2156",
+"model":"DeepSeek V4 Flash Vision Exp",
+"modelId":"deepseek-ai/DeepSeek-V4-Flash-Vision-Exp",
+"output":"0.6468",
+"provider":"Hugging Face"
+},
+"deepseek-v4-flash-vision-exp|nano-gpt":{
+"cacheRead":"0.00686",
+"input":"0.238238",
+"model":"DeepSeek V4 Flash Vision Exp",
+"modelId":"deepseek/deepseek-v4-flash-vision-exp",
+"output":"0.714714",
+"provider":"NanoGPT"
+},
+"deepseek-v4-flash-vision-exp|openrouter":{
+"cacheRead":"0.00686",
+"input":"0.2156",
+"model":"DeepSeek V4 Flash Vision Exp",
+"modelId":"deepseek/deepseek-v4-flash-vision-exp",
+"output":"0.6468",
+"provider":"OpenRouter"
+},
+"deepseek-v4-flash-vision-exp|siliconflow":{
+"cacheRead":"0.028",
+"input":"0.44",
+"model":"DeepSeek V4 Flash Vision Exp",
+"modelId":"deepseek-ai/DeepSeek-V4-Flash-Vision-Exp",
+"output":"1.32",
+"provider":"SiliconFlow"
+},
+"deepseek-v4-flash-vision-exp|vercel":{
+"cacheRead":"0.0068",
+"input":"0.2156",
+"model":"DeepSeek V4 Flash Vision Exp",
+"modelId":"deepseek/deepseek-v4-flash-vision-exp",
+"output":"0.6468",
+"provider":"Vercel AI Gateway"
+},
+"deepseek-v4-flash|aimlapi":{
+"cacheRead":"0.003",
+"input":"0.15",
+"model":"DeepSeek V4 Flash",
+"modelId":"deepseek/deepseek-v4-flash",
+"output":"0.6",
+"provider":"AI/ML API"
+},
+"deepseek-v4-flash|azure":{
+"cacheRead":"0.028",
+"input":"0.19",
+"model":"DeepSeek V4 Flash",
+"modelId":"deepseek-v4-flash",
+"output":"0.51",
+"provider":"Azure"
+},
+"deepseek-v4-flash|deepinfra":{
+"cacheRead":"0.018",
+"input":"0.09",
+"model":"DeepSeek V4 Flash",
+"modelId":"deepseek-ai/DeepSeek-V4-Flash",
+"output":"0.18",
+"provider":"DeepInfra"
+},
+"deepseek-v4-flash|huggingface":{
+"cacheRead":"0.018",
+"input":"0.09",
+"model":"DeepSeek V4 Flash",
+"modelId":"deepseek-ai/DeepSeek-V4-Flash",
+"output":"0.18",
+"provider":"Hugging Face"
+},
+"deepseek-v4-flash|nano-gpt":{
+"cacheRead":"0.028",
+"input":"0.14",
+"model":"DeepSeek V4 Flash",
+"modelId":"deepseek/deepseek-v4-flash",
+"output":"0.28",
+"provider":"NanoGPT"
+},
+"deepseek-v4-flash|openrouter":{
+"cacheRead":"0.018",
+"input":"0.09",
+"model":"DeepSeek V4 Flash",
+"modelId":"deepseek/deepseek-v4-flash",
+"output":"0.18",
+"provider":"OpenRouter"
+},
+"deepseek-v4-flash|requesty":{
+"cacheRead":"0.07",
+"input":"0.28",
+"model":"DeepSeek V4 Flash",
+"modelId":"deepseek-v4-flash",
+"output":"0.56",
+"provider":"Requesty"
+},
+"deepseek-v4-flash|siliconflow":{
+"cacheRead":"0.028",
+"input":"0.13",
+"model":"DeepSeek V4 Flash",
+"modelId":"deepseek-ai/DeepSeek-V4-Flash",
+"output":"0.28",
+"provider":"SiliconFlow"
+},
+"deepseek-v4-flash|siliconflow-cn":{
+"cacheRead":"0.04483424",
+"input":"0.44834243",
+"model":"DeepSeek V4 Flash",
+"modelId":"deepseek-ai/DeepSeek-V4-Flash",
+"output":"1.3450273",
+"provider":"SiliconFlow (China)"
+},
+"deepseek-v4-flash|vercel":{
+"cacheRead":"0.028",
+"input":"0.13",
+"model":"DeepSeek V4 Flash",
+"modelId":"deepseek/deepseek-v4-flash",
+"output":"0.26",
+"provider":"Vercel AI Gateway"
+},
+"deepseek-v4-pro-0813|aimlapi":{
+"cacheRead":"0.37559",
+"input":"2.09484",
+"model":"vanchin/deepseek-v4-pro-0813",
+"modelId":"deepseek/deepseek-v4-pro-0813",
+"output":"6.28452",
+"provider":"AI/ML API"
+},
+"deepseek-v4-pro-0813|alibaba-cn":{
+"cacheRead":null,
+"input":"1.347178",
+"model":"vanchin/deepseek-v4-pro-0813",
+"modelId":"vanchin/deepseek-v4-pro-0813",
+"output":"4.041535",
+"provider":"Alibaba Cloud (China)"
+},
+"deepseek-v4-pro-0813|baseten":{
+"cacheRead":"0.132",
+"input":"1.32",
+"model":"vanchin/deepseek-v4-pro-0813",
+"modelId":"deepseek-ai/DeepSeek-V4-Pro-0813",
+"output":"3.96",
+"provider":"Baseten"
+},
+"deepseek-v4-pro-0813|deepinfra":{
+"cacheRead":"0.1",
+"input":"1.3",
+"model":"vanchin/deepseek-v4-pro-0813",
+"modelId":"deepseek-ai/DeepSeek-V4-Pro-0813",
+"output":"2.6",
+"provider":"DeepInfra"
+},
+"deepseek-v4-pro-0813|deepseek":{
+"cacheRead":"0.022",
+"input":"0.66",
+"model":"vanchin/deepseek-v4-pro-0813",
+"modelId":"deepseek-v4-pro",
+"output":"1.98",
+"provider":"DeepSeek"
+},
+"deepseek-v4-pro-0813|huggingface":{
+"cacheRead":"0.1",
+"input":"1.3",
+"model":"vanchin/deepseek-v4-pro-0813",
+"modelId":"deepseek-ai/DeepSeek-V4-Pro-0813",
+"output":"2.6",
+"provider":"Hugging Face"
+},
+"deepseek-v4-pro-0813|nano-gpt":{
+"cacheRead":"0.04",
+"input":"0.66",
+"model":"vanchin/deepseek-v4-pro-0813",
+"modelId":"deepseek/deepseek-v4-pro-0813",
+"output":"2.5",
+"provider":"NanoGPT"
+},
+"deepseek-v4-pro-0813|nebius":{
+"cacheRead":"0.04",
+"input":"1.32",
+"model":"vanchin/deepseek-v4-pro-0813",
+"modelId":"deepseek-ai/DeepSeek-V4-Pro-0813",
+"output":"3.96",
+"provider":"Nebius"
+},
+"deepseek-v4-pro-0813|novita-ai":{
+"cacheRead":"0.044",
+"input":"1.32",
+"model":"vanchin/deepseek-v4-pro-0813",
+"modelId":"deepseek/deepseek-v4-pro-0813",
+"output":"3.96",
+"provider":"Novita AI"
+},
+"deepseek-v4-pro-0813|openrouter":{
+"cacheRead":"0.3",
+"input":"0.3",
+"model":"vanchin/deepseek-v4-pro-0813",
+"modelId":"deepseek/deepseek-v4-pro-0813",
+"output":"4.4",
+"provider":"OpenRouter"
+},
+"deepseek-v4-pro-0813|requesty":{
+"cacheRead":"0.044",
+"input":"1.32",
+"model":"vanchin/deepseek-v4-pro-0813",
+"modelId":"deepseek-v4-pro-0813",
+"output":"3.96",
+"provider":"Requesty"
+},
+"deepseek-v4-pro-0813|siliconflow":{
+"cacheRead":"0.044",
+"input":"1.32",
+"model":"vanchin/deepseek-v4-pro-0813",
+"modelId":"deepseek-ai/DeepSeek-V4-Pro-0813",
+"output":"3.96",
+"provider":"SiliconFlow"
+},
+"deepseek-v4-pro-0813|togetherai":{
+"cacheRead":"0.13",
+"input":"1.32",
+"model":"vanchin/deepseek-v4-pro-0813",
+"modelId":"deepseek-ai/DeepSeek-V4-Pro-0813",
+"output":"3.96",
+"provider":"Together AI"
+},
+"deepseek-v4-pro-0813|vercel":{
+"cacheRead":"0.132",
+"input":"1.32",
+"model":"vanchin/deepseek-v4-pro-0813",
+"modelId":"deepseek/deepseek-v4-pro-0813",
+"output":"3.96",
+"provider":"Vercel AI Gateway"
+},
+"deepseek-v4-pro|aimlapi":{
+"cacheRead":"0.022",
+"input":"0.66",
+"model":"DeepSeek V4 Pro",
+"modelId":"deepseek/deepseek-v4-pro",
+"output":"1.98",
+"provider":"AI/ML API"
+},
+"deepseek-v4-pro|azure":{
+"cacheRead":"0.145",
+"input":"1.74",
+"model":"DeepSeek V4 Pro",
+"modelId":"deepseek-v4-pro",
+"output":"3.48",
+"provider":"Azure"
+},
+"deepseek-v4-pro|blockrun":{
+"cacheRead":"0.21",
+"input":"1.32",
+"model":"DeepSeek V4 Pro",
+"modelId":"deepseek/deepseek-v4-pro",
+"output":"3.96",
+"provider":"BlockRun"
+},
+"deepseek-v4-pro|deepinfra":{
+"cacheRead":"0.1",
+"input":"1.3",
+"model":"DeepSeek V4 Pro",
+"modelId":"deepseek-ai/DeepSeek-V4-Pro",
+"output":"2.6",
+"provider":"DeepInfra"
+},
+"deepseek-v4-pro|huggingface":{
+"cacheRead":"0.2",
+"input":"0.89",
+"model":"DeepSeek V4 Pro",
+"modelId":"deepseek-ai/DeepSeek-V4-Pro",
+"output":"1.5357",
+"provider":"Hugging Face"
+},
+"deepseek-v4-pro|novita-ai":{
+"cacheRead":"0.135",
+"input":"1.6",
+"model":"DeepSeek V4 Pro",
+"modelId":"deepseek/deepseek-v4-pro",
+"output":"3.2",
+"provider":"Novita AI"
+},
+"deepseek-v4-pro|openrouter":{
+"cacheRead":"0.2",
+"input":"0.89",
+"model":"DeepSeek V4 Pro",
+"modelId":"deepseek/deepseek-v4-pro",
+"output":"1.5069",
+"provider":"OpenRouter"
+},
+"deepseek-v4-pro|requesty":{
+"cacheRead":"0.044",
+"input":"1.32",
+"model":"DeepSeek V4 Pro",
+"modelId":"deepseek-v4-pro",
+"output":"3.96",
+"provider":"Requesty"
+},
+"deepseek-v4-pro|siliconflow":{
+"cacheRead":"0.135",
+"input":"1.50162",
+"model":"DeepSeek V4 Pro",
+"modelId":"deepseek-ai/DeepSeek-V4-Pro",
+"output":"3.135",
+"provider":"SiliconFlow"
+},
+"deepseek-v4-pro|siliconflow-cn":{
+"cacheRead":"0.14944748",
+"input":"1.79336973",
+"model":"DeepSeek V4 Pro",
+"modelId":"deepseek-ai/DeepSeek-V4-Pro",
+"output":"3.58673947",
+"provider":"SiliconFlow (China)"
+},
+"deepseek-v4-pro|vercel":{
+"cacheRead":"0.132",
+"input":"1.32",
+"model":"DeepSeek V4 Pro",
+"modelId":"deepseek/deepseek-v4-pro",
+"output":"3.96",
+"provider":"Vercel AI Gateway"
+},
+"deepseek-v4.1-flash-1017|baseten":{
+"cacheRead":"0.007",
+"input":"0.3",
+"model":"DeepSeek V4.1 Flash 1017",
+"modelId":"deepseek-ai/DeepSeek-V4.1-Flash-1017",
+"output":"1.2",
+"provider":"Baseten"
+},
+"deepseek-v4.1-flash-1017|deepinfra":{
+"cacheRead":"0.00294",
+"input":"0.098",
+"model":"DeepSeek V4.1 Flash 1017",
+"modelId":"deepseek-ai/DeepSeek-V4.1-Flash-1017",
+"output":"0.294",
+"provider":"DeepInfra"
+},
+"deepseek-v4.1-flash-1017|deepseek":{
+"cacheRead":"0.003",
+"input":"0.15",
+"model":"DeepSeek V4.1 Flash 1017",
+"modelId":"deepseek-flash",
+"output":"0.6",
+"provider":"DeepSeek"
+},
+"deepseek-v4.1-flash-1017|fireworks-ai":{
+"cacheRead":"0.006",
+"input":"0.3",
+"model":"DeepSeek V4.1 Flash 1017",
+"modelId":"accounts/fireworks/models/deepseek-v4p1-flash-1017",
+"output":"1.2",
+"provider":"Fireworks AI"
+},
+"deepseek-v4.1-flash-1017|google-vertex":{
+"cacheRead":"0.006",
+"input":"0.3",
+"model":"DeepSeek V4.1 Flash 1017",
+"modelId":"deepseek-ai/deepseek-v4.1-flash-1017-maas",
+"output":"1.2",
+"provider":"Google Vertex AI"
+},
+"deepseek-v4.1-flash-1017|huggingface":{
+"cacheRead":"0.001",
+"input":"0.02",
+"model":"DeepSeek V4.1 Flash 1017",
+"modelId":"deepseek-ai/DeepSeek-V4.1-Flash-1017",
+"output":"0.2",
+"provider":"Hugging Face"
+},
+"deepseek-v4.1-flash-1017|nebius":{
+"cacheRead":"0.006",
+"input":"0.3",
+"model":"DeepSeek V4.1 Flash 1017",
+"modelId":"deepseek-ai/DeepSeek-V4.1-Flash-1017",
+"output":"1.2",
+"provider":"Nebius"
+},
+"deepseek-v4.1-flash-1017|novita-ai":{
+"cacheRead":"0.006",
+"input":"0.3",
+"model":"DeepSeek V4.1 Flash 1017",
+"modelId":"deepseek/deepseek-v4.1-flash-1017",
+"output":"1.2",
+"provider":"Novita AI"
+},
+"deepseek-v4.1-flash-1017|openrouter":{
+"cacheRead":"0.001",
+"input":"0.02",
+"model":"DeepSeek V4.1 Flash 1017",
+"modelId":"deepseek/deepseek-v4.1-flash-1017",
+"output":"0.2",
+"provider":"OpenRouter"
+},
+"deepseek-v4.1-flash-1017|requesty":{
+"cacheRead":"0.03",
+"input":"0.35",
+"model":"DeepSeek V4.1 Flash 1017",
+"modelId":"deepseek-v4.1-flash-1017",
+"output":"1.32",
+"provider":"Requesty"
+},
+"deepseek-v4.1-flash-1017|togetherai":{
+"cacheRead":"0.006",
+"input":"0.3",
+"model":"DeepSeek V4.1 Flash 1017",
+"modelId":"deepseek-ai/DeepSeek-V4.1-Flash-1017",
+"output":"1.2",
+"provider":"Together AI"
+},
+"deepseek-v4.1-flash-1017|vercel":{
+"cacheRead":"0.007",
+"input":"0.3",
+"model":"DeepSeek V4.1 Flash 1017",
+"modelId":"deepseek/deepseek-v4.1-flash-1017",
+"output":"1.2",
+"provider":"Vercel AI Gateway"
+},
+"deepseek-v4.1-flash|aimlapi":{
+"cacheRead":"0.00135",
+"input":"0.0675",
+"model":"DeepSeek V4.1 Flash",
+"modelId":"deepseek/deepseek-v4.1-flash",
+"output":"0.27",
+"provider":"AI/ML API"
+},
+"deepseek-v4.1-flash|azure":{
+"cacheRead":"0.006",
+"input":"0.3",
+"model":"DeepSeek V4.1 Flash",
+"modelId":"deepseek-v4.1-flash",
+"output":"1.2",
+"provider":"Azure"
+},
+"deepseek-v4.1-flash|baseten":{
+"cacheRead":"0.007",
+"input":"0.3",
+"model":"DeepSeek V4.1 Flash",
+"modelId":"deepseek-ai/DeepSeek-V4.1-Flash",
+"output":"1.2",
+"provider":"Baseten"
+},
+"deepseek-v4.1-flash|blockrun":{
+"cacheRead":"0.006",
+"input":"0.14",
+"model":"DeepSeek V4.1 Flash",
+"modelId":"deepseek/deepseek-v4.1-flash",
+"output":"0.28",
+"provider":"BlockRun"
+},
+"deepseek-v4.1-flash|deepinfra":{
+"cacheRead":"0.0042",
+"input":"0.14",
+"model":"DeepSeek V4.1 Flash",
+"modelId":"deepseek-ai/DeepSeek-V4.1-Flash",
+"output":"0.42",
+"provider":"DeepInfra"
+},
+"deepseek-v4.1-flash|fireworks-ai":{
+"cacheRead":"0.006",
+"input":"0.3",
+"model":"DeepSeek V4.1 Flash",
+"modelId":"accounts/fireworks/models/deepseek-v4p1-flash",
+"output":"1.2",
+"provider":"Fireworks AI"
+},
+"deepseek-v4.1-flash|google-vertex":{
+"cacheRead":"0.03",
+"input":"0.3",
+"model":"DeepSeek V4.1 Flash",
+"modelId":"deepseek-ai/deepseek-v4.1-flash-maas",
+"output":"1.2",
+"provider":"Google Vertex AI"
+},
+"deepseek-v4.1-flash|huggingface":{
+"cacheRead":"0.018",
+"input":"0.0503",
+"model":"DeepSeek V4.1 Flash",
+"modelId":"deepseek-ai/DeepSeek-V4.1-Flash",
+"output":"0.48",
+"provider":"Hugging Face"
+},
+"deepseek-v4.1-flash|novita-ai":{
+"cacheRead":"0.006",
+"input":"0.3",
+"model":"DeepSeek V4.1 Flash",
+"modelId":"deepseek/deepseek-v4.1-flash",
+"output":"1.2",
+"provider":"Novita AI"
+},
+"deepseek-v4.1-flash|openrouter":{
+"cacheRead":"0.018",
+"input":"0.0503",
+"model":"DeepSeek V4.1 Flash",
+"modelId":"deepseek/deepseek-v4.1-flash",
+"output":"0.48",
+"provider":"OpenRouter"
+},
+"deepseek-v4.1-flash|requesty":{
+"cacheRead":"0.05",
+"input":"0.5",
+"model":"DeepSeek V4.1 Flash",
+"modelId":"deepseek-v4.1-flash",
+"output":"1.5",
+"provider":"Requesty"
+},
+"deepseek-v4.1-flash|togetherai":{
+"cacheRead":"0.006",
+"input":"0.3",
+"model":"DeepSeek V4.1 Flash",
+"modelId":"deepseek-ai/DeepSeek-V4.1-Flash",
+"output":"1.2",
+"provider":"Together AI"
+},
+"deepseek-v4.1-flash|vercel":{
+"cacheRead":"0.007",
+"input":"0.3",
+"model":"DeepSeek V4.1 Flash",
+"modelId":"deepseek/deepseek-v4.1-flash",
+"output":"1.2",
+"provider":"Vercel AI Gateway"
+},
+"gemma-2-27b-it|aimlapi":{
+"cacheRead":null,
+"input":"0.6877",
+"model":"Gemma 2 27B",
+"modelId":"google/gemma-2-27b-it",
+"output":"0.6877",
+"provider":"AI/ML API"
+},
+"gemma-2-27b-it|huggingface":{
+"cacheRead":null,
+"input":"0.65",
+"model":"Gemma 2 27B",
+"modelId":"google/gemma-2-27b-it",
+"output":"0.65",
+"provider":"Hugging Face"
+},
+"gemma-2-27b-it|openrouter":{
+"cacheRead":null,
+"input":"0.65",
+"model":"Gemma 2 27B",
+"modelId":"google/gemma-2-27b-it",
+"output":"0.65",
+"provider":"OpenRouter"
+},
+"gemma-3-12b-it|aimlapi":{
+"cacheRead":"0.04232",
+"input":"0.0529",
+"model":"Gemma 3 12B IT",
+"modelId":"google/gemma-3-12b-it",
+"output":"0.1587",
+"provider":"AI/ML API"
+},
+"gemma-3-12b-it|amazon-bedrock":{
+"cacheRead":null,
+"input":"0.09",
+"model":"Gemma 3 12B IT",
+"modelId":"google.gemma-3-12b-it",
+"output":"0.29",
+"provider":"Amazon Bedrock"
+},
+"gemma-3-12b-it|deepinfra":{
+"cacheRead":null,
+"input":"0.05",
+"model":"Gemma 3 12B IT",
+"modelId":"google/gemma-3-12b-it",
+"output":"0.15",
+"provider":"DeepInfra"
+},
+"gemma-3-12b-it|huggingface":{
+"cacheRead":null,
+"input":"0.05",
+"model":"Gemma 3 12B IT",
+"modelId":"google/gemma-3-12b-it",
+"output":"0.15",
+"provider":"Hugging Face"
+},
+"gemma-3-12b-it|nano-gpt":{
+"cacheRead":"0.136",
+"input":"0.272",
+"model":"Gemma 3 12B IT",
+"modelId":"unsloth/gemma-3-12b-it",
+"output":"0.272",
+"provider":"NanoGPT"
+},
+"gemma-3-12b-it|novita-ai":{
+"cacheRead":null,
+"input":"0.05",
+"model":"Gemma 3 12B IT",
+"modelId":"google/gemma-3-12b-it",
+"output":"0.1",
+"provider":"Novita AI"
+},
+"gemma-3-12b-it|openrouter":{
+"cacheRead":null,
+"input":"0.05",
+"model":"Gemma 3 12B IT",
+"modelId":"google/gemma-3-12b-it",
+"output":"0.15",
+"provider":"OpenRouter"
+},
+"gemma-3-27b-it|aimlapi":{
+"cacheRead":"0.07935",
+"input":"0.1587",
+"model":"Gemma 3 27B IT",
+"modelId":"google/gemma-3-27b-it",
+"output":"0.48668",
+"provider":"AI/ML API"
+},
+"gemma-3-27b-it|amazon-bedrock":{
+"cacheRead":null,
+"input":"0.23",
+"model":"Gemma 3 27B IT",
+"modelId":"google.gemma-3-27b-it",
+"output":"0.38",
+"provider":"Amazon Bedrock"
+},
+"gemma-3-27b-it|deepinfra":{
+"cacheRead":null,
+"input":"0.08",
+"model":"Gemma 3 27B IT",
+"modelId":"google/gemma-3-27b-it",
+"output":"0.16",
+"provider":"DeepInfra"
+},
+"gemma-3-27b-it|huggingface":{
+"cacheRead":null,
+"input":"0.08",
+"model":"Gemma 3 27B IT",
+"modelId":"google/gemma-3-27b-it",
+"output":"0.16",
+"provider":"Hugging Face"
+},
+"gemma-3-27b-it|nano-gpt":{
+"cacheRead":"0.1496",
+"input":"0.2992",
+"model":"Gemma 3 27B IT",
+"modelId":"unsloth/gemma-3-27b-it",
+"output":"0.2992",
+"provider":"NanoGPT"
+},
+"gemma-3-27b-it|nebius":{
+"cacheRead":"0.04",
+"input":"0.1",
+"model":"Gemma 3 27B IT",
+"modelId":"google/gemma-3-27b-it",
+"output":"0.3",
+"provider":"Nebius"
+},
+"gemma-3-27b-it|openrouter":{
+"cacheRead":null,
+"input":"0.08",
+"model":"Gemma 3 27B IT",
+"modelId":"google/gemma-3-27b-it",
+"output":"0.16",
+"provider":"OpenRouter"
+},
+"gemma-3-4b-it|aimlapi":{
+"cacheRead":"0.04232",
+"input":"0.0529",
+"model":"Gemma 3 4B IT",
+"modelId":"google/gemma-3-4b-it",
+"output":"0.1058",
+"provider":"AI/ML API"
+},
+"gemma-3-4b-it|amazon-bedrock":{
+"cacheRead":null,
+"input":"0.04",
+"model":"Gemma 3 4B IT",
+"modelId":"google.gemma-3-4b-it",
+"output":"0.08",
+"provider":"Amazon Bedrock"
+},
+"gemma-3-4b-it|deepinfra":{
+"cacheRead":null,
+"input":"0.05",
+"model":"Gemma 3 4B IT",
+"modelId":"google/gemma-3-4b-it",
+"output":"0.1",
+"provider":"DeepInfra"
+},
+"gemma-3-4b-it|huggingface":{
+"cacheRead":"0.02",
+"input":"0.04",
+"model":"Gemma 3 4B IT",
+"modelId":"google/gemma-3-4b-it",
+"output":"0.05",
+"provider":"Hugging Face"
+},
+"gemma-3-4b-it|nano-gpt":{
+"cacheRead":"0.1003",
+"input":"0.2006",
+"model":"Gemma 3 4B IT",
+"modelId":"unsloth/gemma-3-4b-it",
+"output":"0.2006",
+"provider":"NanoGPT"
+},
+"gemma-3-4b-it|openrouter":{
+"cacheRead":"0.02",
+"input":"0.04",
+"model":"Gemma 3 4B IT",
+"modelId":"google/gemma-3-4b-it",
+"output":"0.05",
+"provider":"OpenRouter"
+},
+"gemma-4-26b-a4b-it|aimlapi":{
+"cacheRead":"0.1058",
+"input":"0.1587",
+"model":"Gemma 4 26B A4B IT",
+"modelId":"google/gemma-4-26b-a4b-it",
+"output":"0.6348",
+"provider":"AI/ML API"
+},
+"gemma-4-26b-a4b-it|amazon-bedrock":{
+"cacheRead":null,
+"input":"0.13",
+"model":"Gemma 4 26B A4B IT",
+"modelId":"google.gemma-4-26b-a4b",
+"output":"0.4",
+"provider":"Amazon Bedrock"
+},
+"gemma-4-26b-a4b-it|deepinfra":{
+"cacheRead":null,
+"input":"0.07",
+"model":"Gemma 4 26B A4B IT",
+"modelId":"google/gemma-4-26B-A4B-it",
+"output":"0.34",
+"provider":"DeepInfra"
+},
+"gemma-4-26b-a4b-it|google-vertex":{
+"cacheRead":"0.015",
+"input":"0.15",
+"model":"Gemma 4 26B A4B IT",
+"modelId":"google/gemma-4-26b-a4b-it-maas",
+"output":"0.6",
+"provider":"Google Vertex AI"
+},
+"gemma-4-26b-a4b-it|huggingface":{
+"cacheRead":"0.03825",
+"input":"0.0765",
+"model":"Gemma 4 26B A4B IT",
+"modelId":"google/gemma-4-26B-A4B-it",
+"output":"0.2295",
+"provider":"Hugging Face"
+},
+"gemma-4-26b-a4b-it|nano-gpt":{
+"cacheRead":"0.0177",
+"input":"0.0354",
+"model":"Gemma 4 26B A4B IT",
+"modelId":"google/gemma-4-26b-a4b-it",
+"output":"0.0943",
+"provider":"NanoGPT"
+},
+"gemma-4-26b-a4b-it|openrouter":{
+"cacheRead":"0.0125",
+"input":"0.04455",
+"model":"Gemma 4 26B A4B IT",
+"modelId":"google/gemma-4-26b-a4b-it",
+"output":"0.16335",
+"provider":"OpenRouter"
+},
+"gemma-4-26b-a4b-it|requesty":{
+"cacheRead":"0.07",
+"input":"0.07",
+"model":"Gemma 4 26B A4B IT",
+"modelId":"gemma-4-26b-a4b-it",
+"output":"0.34",
+"provider":"Requesty"
+},
+"gemma-4-26b-a4b-it|siliconflow":{
+"cacheRead":"0.05",
+"input":"0.14",
+"model":"Gemma 4 26B A4B IT",
+"modelId":"google/gemma-4-26B-A4B-it",
+"output":"0.4",
+"provider":"SiliconFlow"
+},
+"gemma-4-26b-a4b-it|vercel":{
+"cacheRead":"0.015",
+"input":"0.15",
+"model":"Gemma 4 26B A4B IT",
+"modelId":"google/gemma-4-26b-a4b-it",
+"output":"0.6",
+"provider":"Vercel AI Gateway"
+},
+"gemma-4-31b-it|aimlapi":{
+"cacheRead":"0.2645",
+"input":"1.04742",
+"model":"Gemma 4 31B IT",
+"modelId":"google/gemma-4-31b-it",
+"output":"1.57642",
+"provider":"AI/ML API"
+},
+"gemma-4-31b-it|amazon-bedrock":{
+"cacheRead":null,
+"input":"0.14",
+"model":"Gemma 4 31B IT",
+"modelId":"google.gemma-4-31b",
+"output":"0.4",
+"provider":"Amazon Bedrock"
+},
+"gemma-4-31b-it|deepinfra":{
+"cacheRead":null,
+"input":"0.2",
+"model":"Gemma 4 31B IT",
+"modelId":"google/gemma-4-31B-it",
+"output":"0.4",
+"provider":"DeepInfra"
+},
+"gemma-4-31b-it|huggingface":{
+"cacheRead":"0.1",
+"input":"0.34",
+"model":"Gemma 4 31B IT",
+"modelId":"google/gemma-4-31B-it",
+"output":"0.1",
+"provider":"Hugging Face"
+},
+"gemma-4-31b-it|openrouter":{
+"cacheRead":null,
+"input":"0.2",
+"model":"Gemma 4 31B IT",
+"modelId":"google/gemma-4-31b-it",
+"output":"0.4",
+"provider":"OpenRouter"
+},
+"gemma-4-31b-it|siliconflow":{
+"cacheRead":"0.25",
+"input":"0.75",
+"model":"Gemma 4 31B IT",
+"modelId":"google/gemma-4-31B-it",
+"output":"1",
+"provider":"SiliconFlow"
+},
+"gemma-4-31b-it|vercel":{
+"cacheRead":null,
+"input":"0.14",
+"model":"Gemma 4 31B IT",
+"modelId":"google/gemma-4-31b-it",
+"output":"0.4",
+"provider":"Vercel AI Gateway"
+},
+"glm-4.5-air|nano-gpt":{
+"cacheRead":"0.025",
+"input":"0.13",
+"model":"GLM-4.5-Air",
+"modelId":"z-ai/GLM-4.5-Air",
+"output":"0.85",
+"provider":"NanoGPT"
+},
+"glm-4.5-air|novita-ai":{
+"cacheRead":"0.025",
+"input":"0.13",
+"model":"GLM-4.5-Air",
+"modelId":"zai-org/glm-4.5-air",
+"output":"0.85",
+"provider":"Novita AI"
+},
+"glm-4.5-air|openrouter":{
+"cacheRead":"0.03",
+"input":"0.2",
+"model":"GLM-4.5-Air",
+"modelId":"z-ai/glm-4.5-air",
+"output":"1.1",
+"provider":"OpenRouter"
+},
+"glm-4.5-air|siliconflow":{
+"cacheRead":null,
+"input":"0.14",
+"model":"GLM-4.5-Air",
+"modelId":"zai-org/GLM-4.5-Air",
+"output":"0.86",
+"provider":"SiliconFlow"
+},
+"glm-4.5-air|siliconflow-cn":{
+"cacheRead":null,
+"input":"0.14944748",
+"model":"GLM-4.5-Air",
+"modelId":"zai-org/GLM-4.5-Air",
+"output":"0.89668487",
+"provider":"SiliconFlow (China)"
+},
+"glm-4.5-air|vercel":{
+"cacheRead":"0.03",
+"input":"0.2",
+"model":"GLM-4.5-Air",
+"modelId":"zai/glm-4.5-air",
+"output":"1.1",
+"provider":"Vercel AI Gateway"
+},
+"glm-4.5-air|zai":{
+"cacheRead":"0.03",
+"input":"0.2",
+"model":"GLM-4.5-Air",
+"modelId":"glm-4.5-air",
+"output":"1.1",
+"provider":"Z.AI"
+},
+"glm-4.5-air|zhipuai":{
+"cacheRead":"0.0239",
+"input":"0.11952",
+"model":"GLM-4.5-Air",
+"modelId":"glm-4.5-air",
+"output":"0.89637",
+"provider":"Zhipu AI"
+},
+"glm-4.5v|aimlapi":{
+"cacheRead":"0.11638",
+"input":"0.6348",
+"model":"GLM-4.5V",
+"modelId":"z-ai/glm-4.5v",
+"output":"1.9044",
+"provider":"AI/ML API"
+},
+"glm-4.5v|nano-gpt":{
+"cacheRead":"0.11",
+"input":"0.6",
+"model":"GLM-4.5V",
+"modelId":"z-ai/glm-4.5v",
+"output":"1.8",
+"provider":"NanoGPT"
+},
+"glm-4.5v|openrouter":{
+"cacheRead":"0.11",
+"input":"0.6",
+"model":"GLM-4.5V",
+"modelId":"z-ai/glm-4.5v",
+"output":"1.8",
+"provider":"OpenRouter"
+},
+"glm-4.5v|vercel":{
+"cacheRead":"0.11",
+"input":"0.6",
+"model":"GLM-4.5V",
+"modelId":"zai/glm-4.5v",
+"output":"1.8",
+"provider":"Vercel AI Gateway"
+},
+"glm-4.5v|zai":{
+"cacheRead":"0.11",
+"input":"0.6",
+"model":"GLM-4.5V",
+"modelId":"glm-4.5v",
+"output":"1.8",
+"provider":"Z.AI"
+},
+"glm-4.5v|zhipuai":{
+"cacheRead":"0.05976",
+"input":"0.29879",
+"model":"GLM-4.5V",
+"modelId":"glm-4.5v",
+"output":"0.89637",
+"provider":"Zhipu AI"
+},
+"glm-4.5|nano-gpt":{
+"cacheRead":"0.11",
+"input":"0.6",
+"model":"GLM-4.5",
+"modelId":"z-ai/glm-4.5",
+"output":"2.2",
+"provider":"NanoGPT"
+},
+"glm-4.5|openrouter":{
+"cacheRead":"0.11",
+"input":"0.6",
+"model":"GLM-4.5",
+"modelId":"z-ai/glm-4.5",
+"output":"2.2",
+"provider":"OpenRouter"
+},
+"glm-4.5|vercel":{
+"cacheRead":"0.11",
+"input":"0.6",
+"model":"GLM-4.5",
+"modelId":"zai/glm-4.5",
+"output":"2.2",
+"provider":"Vercel AI Gateway"
+},
+"glm-4.5|zai":{
+"cacheRead":"0.11",
+"input":"0.6",
+"model":"GLM-4.5",
+"modelId":"glm-4.5",
+"output":"2.2",
+"provider":"Z.AI"
+},
+"glm-4.5|zhipuai":{
+"cacheRead":"0.11",
+"input":"0.6",
+"model":"GLM-4.5",
+"modelId":"glm-4.5",
+"output":"2.2",
+"provider":"Zhipu AI"
+},
+"glm-4.6v|aimlapi":{
+"cacheRead":"0.05819",
+"input":"0.3174",
+"model":"GLM-4.6V",
+"modelId":"z-ai/glm-4.6v",
+"output":"0.9522",
+"provider":"AI/ML API"
+},
+"glm-4.6v|nano-gpt":{
+"cacheRead":"0.055",
+"input":"0.3",
+"model":"GLM-4.6V",
+"modelId":"z-ai/glm-4.6v",
+"output":"0.9",
+"provider":"NanoGPT"
+},
+"glm-4.6v|openrouter":{
+"cacheRead":"0.05",
+"input":"0.3",
+"model":"GLM-4.6V",
+"modelId":"z-ai/glm-4.6v",
+"output":"0.9",
+"provider":"OpenRouter"
+},
+"glm-4.6v|zai":{
+"cacheRead":"0.05",
+"input":"0.3",
+"model":"GLM-4.6V",
+"modelId":"glm-4.6v",
+"output":"0.9",
+"provider":"Z.AI"
+},
+"glm-4.6v|zhipuai":{
+"cacheRead":"0.02988",
+"input":"0.1494",
+"model":"GLM-4.6V",
+"modelId":"glm-4.6v",
+"output":"0.44819",
+"provider":"Zhipu AI"
+},
+"glm-4.6|deepinfra":{
+"cacheRead":"0.1",
+"input":"0.5",
+"model":"GLM-4.6",
+"modelId":"zai-org/GLM-4.6",
+"output":"2",
+"provider":"DeepInfra"
+},
+"glm-4.6|huggingface":{
+"cacheRead":"0.1",
+"input":"0.5",
+"model":"GLM-4.6",
+"modelId":"zai-org/GLM-4.6",
+"output":"2",
+"provider":"Hugging Face"
+},
+"glm-4.6|nano-gpt":{
+"cacheRead":"0.11",
+"input":"0.55",
+"model":"GLM-4.6",
+"modelId":"z-ai/glm-4.6",
+"output":"2.2",
+"provider":"NanoGPT"
+},
+"glm-4.6|novita-ai":{
+"cacheRead":"0.11",
+"input":"0.55",
+"model":"GLM-4.6",
+"modelId":"zai-org/glm-4.6",
+"output":"2.2",
+"provider":"Novita AI"
+},
+"glm-4.6|openrouter":{
+"cacheRead":"0.1",
+"input":"0.5",
+"model":"GLM-4.6",
+"modelId":"z-ai/glm-4.6",
+"output":"2",
+"provider":"OpenRouter"
+},
+"glm-4.6|vercel":{
+"cacheRead":"0.11",
+"input":"0.6",
+"model":"GLM-4.6",
+"modelId":"zai/glm-4.6",
+"output":"2.2",
+"provider":"Vercel AI Gateway"
+},
+"glm-4.6|zai":{
+"cacheRead":"0.11",
+"input":"0.6",
+"model":"GLM-4.6",
+"modelId":"glm-4.6",
+"output":"2.2",
+"provider":"Z.AI"
+},
+"glm-4.6|zhipuai":{
+"cacheRead":"0.11",
+"input":"0.6",
+"model":"GLM-4.6",
+"modelId":"glm-4.6",
+"output":"2.2",
+"provider":"Zhipu AI"
+},
+"glm-4.7-flashx|vercel":{
+"cacheRead":"0.01",
+"input":"0.06",
+"model":"GLM-4.7-FlashX",
+"modelId":"zai/glm-4.7-flashx",
+"output":"0.4",
+"provider":"Vercel AI Gateway"
+},
+"glm-4.7-flashx|zai":{
+"cacheRead":"0.01",
+"input":"0.07",
+"model":"GLM-4.7-FlashX",
+"modelId":"glm-4.7-flashx",
+"output":"0.4",
+"provider":"Z.AI"
+},
+"glm-4.7-flashx|zhipuai":{
+"cacheRead":"0.01494",
+"input":"0.0747",
+"model":"GLM-4.7-FlashX",
+"modelId":"glm-4.7-flashx",
+"output":"0.44819",
+"provider":"Zhipu AI"
+},
+"glm-4.7-flash|aimlapi":{
+"cacheRead":"0.01058",
+"input":"0.13225",
+"model":"GLM 4.7 Flash",
+"modelId":"z-ai/glm-4.7-flash",
+"output":"0.529",
+"provider":"AI/ML API"
+},
+"glm-4.7-flash|amazon-bedrock":{
+"cacheRead":null,
+"input":"0.07",
+"model":"GLM 4.7 Flash",
+"modelId":"zai.glm-4.7-flash",
+"output":"0.4",
+"provider":"Amazon Bedrock"
+},
+"glm-4.7-flash|huggingface":{
+"cacheRead":null,
+"input":"0.0605",
+"model":"GLM 4.7 Flash",
+"modelId":"zai-org/GLM-4.7-Flash",
+"output":"0.4",
+"provider":"Hugging Face"
+},
+"glm-4.7-flash|nano-gpt":{
+"cacheRead":"0.0605",
+"input":"0.0605",
+"model":"GLM 4.7 Flash",
+"modelId":"z-ai/glm-4.7-flash",
+"output":"0.4",
+"provider":"NanoGPT"
+},
+"glm-4.7-flash|openrouter":{
+"cacheRead":null,
+"input":"0.0605",
+"model":"GLM 4.7 Flash",
+"modelId":"z-ai/glm-4.7-flash",
+"output":"0.4",
+"provider":"OpenRouter"
+},
+"glm-4.7-flash|vercel":{
+"cacheRead":null,
+"input":"0.07",
+"model":"GLM 4.7 Flash",
+"modelId":"zai/glm-4.7-flash",
+"output":"0.4",
+"provider":"Vercel AI Gateway"
+},
+"glm-4.7|amazon-bedrock":{
+"cacheRead":null,
+"input":"0.6",
+"model":"GLM-4.7",
+"modelId":"zai.glm-4.7",
+"output":"2.2",
+"provider":"Amazon Bedrock"
+},
+"glm-4.7|deepinfra":{
+"cacheRead":"0.08",
+"input":"0.4",
+"model":"GLM-4.7",
+"modelId":"zai-org/GLM-4.7",
+"output":"1.75",
+"provider":"DeepInfra"
+},
+"glm-4.7|huggingface":{
+"cacheRead":"0.08",
+"input":"0.4",
+"model":"GLM-4.7",
+"modelId":"zai-org/GLM-4.7",
+"output":"1.75",
+"provider":"Hugging Face"
+},
+"glm-4.7|nano-gpt":{
+"cacheRead":"0.08008",
+"input":"0.4004",
+"model":"GLM-4.7",
+"modelId":"z-ai/glm-4.7",
+"output":"1.9292",
+"provider":"NanoGPT"
+},
+"glm-4.7|novita-ai":{
+"cacheRead":"0.11",
+"input":"0.6",
+"model":"GLM-4.7",
+"modelId":"zai-org/glm-4.7",
+"output":"2.2",
+"provider":"Novita AI"
+},
+"glm-4.7|openrouter":{
+"cacheRead":"0.08",
+"input":"0.4",
+"model":"GLM-4.7",
+"modelId":"z-ai/glm-4.7",
+"output":"1.75",
+"provider":"OpenRouter"
+},
+"glm-4.7|vercel":{
+"cacheRead":null,
+"input":"0.6",
+"model":"GLM-4.7",
+"modelId":"zai/glm-4.7",
+"output":"2.2",
+"provider":"Vercel AI Gateway"
+},
+"glm-4.7|zai":{
+"cacheRead":"0.11",
+"input":"0.6",
+"model":"GLM-4.7",
+"modelId":"glm-4.7",
+"output":"2.2",
+"provider":"Z.AI"
+},
+"glm-4.7|zhipuai":{
+"cacheRead":"0.08964",
+"input":"0.44819",
+"model":"GLM-4.7",
+"modelId":"glm-4.7",
+"output":"2.09153",
+"provider":"Zhipu AI"
+},
+"glm-5.1|alibaba-cn":{
+"cacheRead":"0.165",
+"input":"0.825",
+"model":"GLM-5.1",
+"modelId":"glm-5.1",
+"output":"3.301",
+"provider":"Alibaba Cloud (China)"
+},
+"glm-5.1|blockrun":{
+"cacheRead":"0.26",
+"input":"1.4",
+"model":"GLM-5.1",
+"modelId":"zai/glm-5.1",
+"output":"4.4",
+"provider":"BlockRun"
+},
+"glm-5.1|novita-ai":{
+"cacheRead":"0.26",
+"input":"1.38",
+"model":"GLM-5.1",
+"modelId":"zai-org/glm-5.1",
+"output":"4.4",
+"provider":"Novita AI"
+},
+"glm-5.1|openrouter":{
+"cacheRead":"0.26",
+"input":"1.4",
+"model":"GLM-5.1",
+"modelId":"z-ai/glm-5.1",
+"output":"4.4",
+"provider":"OpenRouter"
+},
+"glm-5.1|requesty":{
+"cacheRead":"0.26",
+"input":"1.4",
+"model":"GLM-5.1",
+"modelId":"glm-5.1",
+"output":"4.4",
+"provider":"Requesty"
+},
+"glm-5.1|siliconflow":{
+"cacheRead":"0.6",
+"input":"1.19",
+"model":"GLM-5.1",
+"modelId":"zai-org/GLM-5.1",
+"output":"3.74",
+"provider":"SiliconFlow"
+},
+"glm-5.1|vercel":{
+"cacheRead":"0.26",
+"input":"1.4",
+"model":"GLM-5.1",
+"modelId":"zai/glm-5.1",
+"output":"4.4",
+"provider":"Vercel AI Gateway"
+},
+"glm-5.1|zai":{
+"cacheRead":"0.26",
+"input":"1.4",
+"model":"GLM-5.1",
+"modelId":"glm-5.1",
+"output":"4.4",
+"provider":"Z.AI"
+},
+"glm-5.1|zhipuai":{
+"cacheRead":"0.19421",
+"input":"0.89637",
+"model":"GLM-5.1",
+"modelId":"glm-5.1",
+"output":"3.58548",
+"provider":"Zhipu AI"
+},
+"glm-5.2|aimlapi":{
+"cacheRead":"0.075",
+"input":"0.31",
+"model":"GLM-5.2",
+"modelId":"zhipu/glm-5.2",
+"output":"2.4",
+"provider":"AI/ML API"
+},
+"glm-5.2|alibaba-cn":{
+"cacheRead":"0.275",
+"input":"1.1",
+"model":"GLM-5.2",
+"modelId":"glm-5.2",
+"output":"3.851",
+"provider":"Alibaba Cloud (China)"
+},
+"glm-5.2|baseten":{
+"cacheRead":"0.14",
+"input":"1.4",
+"model":"GLM-5.2",
+"modelId":"zai-org/GLM-5.2",
+"output":"4.4",
+"provider":"Baseten"
+},
+"glm-5.2|blockrun":{
+"cacheRead":"0.26",
+"input":"1.4",
+"model":"GLM-5.2",
+"modelId":"zai/glm-5.2",
+"output":"4.4",
+"provider":"BlockRun"
+},
+"glm-5.2|deepinfra":{
+"cacheRead":"0.105",
+"input":"0.5625",
+"model":"GLM-5.2",
+"modelId":"zai-org/GLM-5.2",
+"output":"1.8",
+"provider":"DeepInfra"
+},
+"glm-5.2|google-vertex":{
+"cacheRead":"0.14",
+"input":"1.4",
+"model":"GLM-5.2",
+"modelId":"zai-org/glm-5.2-maas",
+"output":"4.4",
+"provider":"Google Vertex AI"
+},
+"glm-5.2|huggingface":{
+"cacheRead":"0.105",
+"input":"0.5625",
+"model":"GLM-5.2",
+"modelId":"zai-org/GLM-5.2",
+"output":"1.8",
+"provider":"Hugging Face"
+},
+"glm-5.2|nebius":{
+"cacheRead":"0.14",
+"input":"1.4",
+"model":"GLM-5.2",
+"modelId":"zai-org/GLM-5.2",
+"output":"4.4",
+"provider":"Nebius"
+},
+"glm-5.2|novita-ai":{
+"cacheRead":"0.26",
+"input":"1.4",
+"model":"GLM-5.2",
+"modelId":"zai-org/glm-5.2",
+"output":"4.4",
+"provider":"Novita AI"
+},
+"glm-5.2|openrouter":{
+"cacheRead":"0.006",
+"input":"0.007",
+"model":"GLM-5.2",
+"modelId":"z-ai/glm-5.2",
+"output":"5.8",
+"provider":"OpenRouter"
+},
+"glm-5.2|requesty":{
+"cacheRead":"0.26",
+"input":"1.2",
+"model":"GLM-5.2",
+"modelId":"glm-5.2",
+"output":"4.2",
+"provider":"Requesty"
+},
+"glm-5.2|siliconflow":{
+"cacheRead":"0.26",
+"input":"1.302",
+"model":"GLM-5.2",
+"modelId":"zai-org/GLM-5.2",
+"output":"4.092",
+"provider":"SiliconFlow"
+},
+"glm-5.2|siliconflow-cn":{
+"cacheRead":"0.29889496",
+"input":"1.19557982",
+"model":"GLM-5.2",
+"modelId":"zai-org/GLM-5.2",
+"output":"4.18452938",
+"provider":"SiliconFlow (China)"
+},
+"glm-5.2|togetherai":{
+"cacheRead":"0.26",
+"input":"1.4",
+"model":"GLM-5.2",
+"modelId":"zai-org/GLM-5.2",
+"output":"4.4",
+"provider":"Together AI"
+},
+"glm-5.2|vercel":{
+"cacheRead":"0.14",
+"input":"1.4",
+"model":"GLM-5.2",
+"modelId":"zai/glm-5.2",
+"output":"4.4",
+"provider":"Vercel AI Gateway"
+},
+"glm-5.2|zai":{
+"cacheRead":"0.26",
+"input":"1.4",
+"model":"GLM-5.2",
+"modelId":"glm-5.2",
+"output":"4.4",
+"provider":"Z.AI"
+},
+"glm-5.2|zhipuai":{
+"cacheRead":"0.29879",
+"input":"1.19516",
+"model":"GLM-5.2",
+"modelId":"glm-5.2",
+"output":"4.18306",
+"provider":"Zhipu AI"
+},
+"glm-5.3-flashx|alibaba-cn":{
+"cacheRead":"0.085321",
+"input":"0.299373",
+"model":"GLM-5.3-FlashX",
+"modelId":"ZHIPU/GLM-5.3-FlashX",
+"output":"1.047805",
+"provider":"Alibaba Cloud (China)"
+},
+"glm-5.3-flashx|novita-ai":{
+"cacheRead":"0.075",
+"input":"0.37",
+"model":"GLM-5.3-FlashX",
+"modelId":"zai-org/glm-5.3-flashX",
+"output":"1.25",
+"provider":"Novita AI"
+},
+"glm-5.3-flashx|openrouter":{
+"cacheRead":"0.075",
+"input":"0.37",
+"model":"GLM-5.3-FlashX",
+"modelId":"z-ai/glm-5.3-flashx",
+"output":"1.25",
+"provider":"OpenRouter"
+},
+"glm-5.3-flashx|vercel":{
+"cacheRead":"0.075",
+"input":"0.37",
+"model":"GLM-5.3-FlashX",
+"modelId":"zai/glm-5.3-flashx",
+"output":"1.25",
+"provider":"Vercel AI Gateway"
+},
+"glm-5.3-flashx|zai":{
+"cacheRead":"0.075",
+"input":"0.37",
+"model":"GLM-5.3-FlashX",
+"modelId":"glm-5.3-flashx",
+"output":"1.25",
+"provider":"Z.AI"
+},
+"glm-5.3-flashx|zhipuai":{
+"cacheRead":"0.08516",
+"input":"0.29879",
+"model":"GLM-5.3-FlashX",
+"modelId":"glm-5.3-flashx",
+"output":"1.04577",
+"provider":"Zhipu AI"
+},
+"glm-5.3-flash|aimlapi":{
+"cacheRead":"0.024",
+"input":"0.12",
+"model":"GLM-5.3-Flash",
+"modelId":"z-ai/glm-5.3-flash",
+"output":"0.4",
+"provider":"AI/ML API"
+},
+"glm-5.3-flash|alibaba-cn":{
+"cacheRead":"0.034457",
+"input":"0.11985",
+"model":"GLM-5.3-Flash",
+"modelId":"ZHIPU/GLM-5.3-Flash",
+"output":"0.419476",
+"provider":"Alibaba Cloud (China)"
+},
+"glm-5.3-flash|azure":{
+"cacheRead":"0.038",
+"input":"0.188",
+"model":"GLM-5.3-Flash",
+"modelId":"fw-glm-5.3-flash",
+"output":"0.625",
+"provider":"Azure"
+},
+"glm-5.3-flash|baseten":{
+"cacheRead":"0.03",
+"input":"0.15",
+"model":"GLM-5.3-Flash",
+"modelId":"zai-org/GLM-5.3-Flash",
+"output":"0.5",
+"provider":"Baseten"
+},
+"glm-5.3-flash|blockrun":{
+"cacheRead":"0.03",
+"input":"0.15",
+"model":"GLM-5.3-Flash",
+"modelId":"zai/glm-5.3-flash",
+"output":"0.5",
+"provider":"BlockRun"
+},
+"glm-5.3-flash|deepinfra":{
+"cacheRead":"0.03",
+"input":"0.15",
+"model":"GLM-5.3-Flash",
+"modelId":"zai-org/GLM-5.3-Flash",
+"output":"0.5",
+"provider":"DeepInfra"
+},
+"glm-5.3-flash|fireworks-ai":{
+"cacheRead":"0.03",
+"input":"0.15",
+"model":"GLM-5.3-Flash",
+"modelId":"accounts/fireworks/models/glm-5p3-flash",
+"output":"0.5",
+"provider":"Fireworks AI"
+},
+"glm-5.3-flash|huggingface":{
+"cacheRead":"0.03",
+"input":"0.0399",
+"model":"GLM-5.3-Flash",
+"modelId":"zai-org/GLM-5.3-Flash",
+"output":"0.0784",
+"provider":"Hugging Face"
+},
+"glm-5.3-flash|nebius":{
+"cacheRead":"0.03",
+"input":"0.15",
+"model":"GLM-5.3-Flash",
+"modelId":"zai-org/GLM-5.3-Flash",
+"output":"0.5",
+"provider":"Nebius"
+},
+"glm-5.3-flash|novita-ai":{
+"cacheRead":"0.03",
+"input":"0.15",
+"model":"GLM-5.3-Flash",
+"modelId":"zai-org/glm-5.3-flash",
+"output":"0.5",
+"provider":"Novita AI"
+},
+"glm-5.3-flash|openrouter":{
+"cacheRead":"0.03",
+"input":"0.0399",
+"model":"GLM-5.3-Flash",
+"modelId":"z-ai/glm-5.3-flash",
+"output":"0.0784",
+"provider":"OpenRouter"
+},
+"glm-5.3-flash|requesty":{
+"cacheRead":"0.07",
+"input":"0.2",
+"model":"GLM-5.3-Flash",
+"modelId":"glm-5.3-flash",
+"output":"0.6",
+"provider":"Requesty"
+},
+"glm-5.3-flash|siliconflow":{
+"cacheRead":"0.03",
+"input":"0.15",
+"model":"GLM-5.3-Flash",
+"modelId":"zai-org/GLM-5.3-Flash",
+"output":"0.5",
+"provider":"SiliconFlow"
+},
+"glm-5.3-flash|siliconflow-cn":{
+"cacheRead":"0.034485",
+"input":"0.11994783",
+"model":"GLM-5.3-Flash",
+"modelId":"zai-org/GLM-5.3-Flash",
+"output":"0.41981742",
+"provider":"SiliconFlow (China)"
+},
+"glm-5.3-flash|togetherai":{
+"cacheRead":"0.03",
+"input":"0.15",
+"model":"GLM-5.3-Flash",
+"modelId":"zai-org/GLM-5.3-Flash",
+"output":"0.5",
+"provider":"Together AI"
+},
+"glm-5.3-flash|vercel":{
+"cacheRead":"0.03",
+"input":"0.15",
+"model":"GLM-5.3-Flash",
+"modelId":"zai/glm-5.3-flash",
+"output":"0.5",
+"provider":"Vercel AI Gateway"
+},
+"glm-5.3-flash|zai":{
+"cacheRead":"0.03",
+"input":"0.15",
+"model":"GLM-5.3-Flash",
+"modelId":"glm-5.3-flash",
+"output":"0.5",
+"provider":"Z.AI"
+},
+"glm-5.3-flash|zhipuai":{
+"cacheRead":"0.03436",
+"input":"0.11952",
+"model":"GLM-5.3-Flash",
+"modelId":"glm-5.3-flash",
+"output":"0.41831",
+"provider":"Zhipu AI"
+},
+"glm-5.3|aimlapi":{
+"cacheRead":"0.26",
+"input":"1.4",
+"model":"GLM-5.3",
+"modelId":"zhipu/glm-5.3",
+"output":"4.4",
+"provider":"AI/ML API"
+},
+"glm-5.3|alibaba":{
+"cacheRead":"0.26",
+"input":"1.4",
+"model":"GLM-5.3",
+"modelId":"ZHIPU/GLM-5.3",
+"output":"4.4",
+"provider":"Alibaba Cloud"
+},
+"glm-5.3|azure":{
+"cacheRead":"0.325",
+"input":"1.75",
+"model":"GLM-5.3",
+"modelId":"fw-glm-5.3",
+"output":"5.5",
+"provider":"Azure"
+},
+"glm-5.3|baseten":{
+"cacheRead":"0.14",
+"input":"1.4",
+"model":"GLM-5.3",
+"modelId":"zai-org/GLM-5.3",
+"output":"4.4",
+"provider":"Baseten"
+},
+"glm-5.3|blockrun":{
+"cacheRead":"0.26",
+"input":"1.4",
+"model":"GLM-5.3",
+"modelId":"zai/glm-5.3",
+"output":"4.4",
+"provider":"BlockRun"
+},
+"glm-5.3|deepinfra":{
+"cacheRead":"0.125",
+"input":"0.5625",
+"model":"GLM-5.3",
+"modelId":"zai-org/GLM-5.3",
+"output":"2.5",
+"provider":"DeepInfra"
+},
+"glm-5.3|fireworks-ai":{
+"cacheRead":"0.26",
+"input":"1.4",
+"model":"GLM-5.3",
+"modelId":"accounts/fireworks/models/glm-5p3",
+"output":"4.4",
+"provider":"Fireworks AI"
+},
+"glm-5.3|huggingface":{
+"cacheRead":null,
+"input":"0.0698",
+"model":"GLM-5.3",
+"modelId":"zai-org/GLM-5.3",
+"output":"1.32",
+"provider":"Hugging Face"
+},
+"glm-5.3|nebius":{
+"cacheRead":"0.26",
+"input":"1.4",
+"model":"GLM-5.3",
+"modelId":"zai-org/GLM-5.3",
+"output":"4.4",
+"provider":"Nebius"
+},
+"glm-5.3|novita-ai":{
+"cacheRead":"0.26",
+"input":"1.4",
+"model":"GLM-5.3",
+"modelId":"zai-org/glm-5.3",
+"output":"4.4",
+"provider":"Novita AI"
+},
+"glm-5.3|openrouter":{
+"cacheRead":"0.0689",
+"input":"0.0697",
+"model":"GLM-5.3",
+"modelId":"z-ai/glm-5.3",
+"output":"1.4",
+"provider":"OpenRouter"
+},
+"glm-5.3|requesty":{
+"cacheRead":"0.26",
+"input":"1.2",
+"model":"GLM-5.3",
+"modelId":"glm-5.3",
+"output":"4.2",
+"provider":"Requesty"
+},
+"glm-5.3|siliconflow":{
+"cacheRead":"0.26",
+"input":"1.4",
+"model":"GLM-5.3",
+"modelId":"zai-org/GLM-5.3",
+"output":"4.4",
+"provider":"SiliconFlow"
+},
+"glm-5.3|siliconflow-cn":{
+"cacheRead":"0.29986959",
+"input":"1.19947835",
+"model":"GLM-5.3",
+"modelId":"zai-org/GLM-5.3",
+"output":"4.19817421",
+"provider":"SiliconFlow (China)"
+},
+"glm-5.3|togetherai":{
+"cacheRead":"0.26",
+"input":"1.4",
+"model":"GLM-5.3",
+"modelId":"zai-org/GLM-5.3",
+"output":"4.4",
+"provider":"Together AI"
+},
+"glm-5.3|vercel":{
+"cacheRead":"0.14",
+"input":"1.4",
+"model":"GLM-5.3",
+"modelId":"zai/glm-5.3",
+"output":"4.4",
+"provider":"Vercel AI Gateway"
+},
+"glm-5.3|zai":{
+"cacheRead":"0.26",
+"input":"1.4",
+"model":"GLM-5.3",
+"modelId":"glm-5.3",
+"output":"4.4",
+"provider":"Z.AI"
+},
+"glm-5.3|zhipuai":{
+"cacheRead":"0.29879",
+"input":"1.19516",
+"model":"GLM-5.3",
+"modelId":"glm-5.3",
+"output":"4.18306",
+"provider":"Zhipu AI"
+},
+"glm-5|alibaba-cn":{
+"cacheRead":null,
+"input":"0.573",
+"model":"GLM-5",
+"modelId":"glm-5",
+"output":"2.58",
+"provider":"Alibaba Cloud (China)"
+},
+"glm-5|amazon-bedrock":{
+"cacheRead":null,
+"input":"1",
+"model":"GLM-5",
+"modelId":"zai.glm-5",
+"output":"3.2",
+"provider":"Amazon Bedrock"
+},
+"glm-5|blockrun":{
+"cacheRead":"0.2",
+"input":"1",
+"model":"GLM-5",
+"modelId":"zai/glm-5",
+"output":"3.2",
+"provider":"BlockRun"
+},
+"glm-5|huggingface":{
+"cacheRead":null,
+"input":"1",
+"model":"GLM-5",
+"modelId":"zai-org/GLM-5",
+"output":"3.2",
+"provider":"Hugging Face"
+},
+"glm-5|nano-gpt":{
+"cacheRead":"0.17",
+"input":"0.86",
+"model":"GLM-5",
+"modelId":"z-ai/glm-5",
+"output":"2.74",
+"provider":"NanoGPT"
+},
+"glm-5|novita-ai":{
+"cacheRead":"0.2",
+"input":"1",
+"model":"GLM-5",
+"modelId":"zai-org/glm-5",
+"output":"3.2",
+"provider":"Novita AI"
+},
+"glm-5|openrouter":{
+"cacheRead":"0.2",
+"input":"1",
+"model":"GLM-5",
+"modelId":"z-ai/glm-5",
+"output":"3.2",
+"provider":"OpenRouter"
+},
+"glm-5|siliconflow":{
+"cacheRead":"0.2",
+"input":"0.95",
+"model":"GLM-5",
+"modelId":"zai-org/GLM-5",
+"output":"2.55",
+"provider":"SiliconFlow"
+},
+"glm-5|vercel":{
+"cacheRead":null,
+"input":"1",
+"model":"GLM-5",
+"modelId":"zai/glm-5",
+"output":"3.2",
+"provider":"Vercel AI Gateway"
+},
+"glm-5|zai":{
+"cacheRead":"0.2",
+"input":"1",
+"model":"GLM-5",
+"modelId":"glm-5",
+"output":"3.2",
+"provider":"Z.AI"
+},
+"glm-5|zhipuai":{
+"cacheRead":"0.1494",
+"input":"0.59758",
+"model":"GLM-5",
+"modelId":"glm-5",
+"output":"2.68911",
+"provider":"Zhipu AI"
+},
+"gpt-oss-120b|aimlapi":{
+"cacheRead":"0.3703",
+"input":"0.3703",
+"model":"GPT OSS 120B",
+"modelId":"openai/gpt-oss-120b",
+"output":"1.0051",
+"provider":"AI/ML API"
+},
+"gpt-oss-120b|azure":{
+"cacheRead":null,
+"input":"0.15",
+"model":"GPT OSS 120B",
+"modelId":"gpt-oss-120b",
+"output":"0.6",
+"provider":"Azure"
+},
+"gpt-oss-120b|baseten":{
+"cacheRead":"0.1",
+"input":"0.1",
+"model":"GPT OSS 120B",
+"modelId":"openai/gpt-oss-120b",
+"output":"0.5",
+"provider":"Baseten"
+},
+"gpt-oss-120b|deepinfra":{
+"cacheRead":"0.0185",
+"input":"0.037",
+"model":"GPT OSS 120B",
+"modelId":"openai/gpt-oss-120b",
+"output":"0.17",
+"provider":"DeepInfra"
+},
+"gpt-oss-120b|google-vertex":{
+"cacheRead":null,
+"input":"0.09",
+"model":"GPT OSS 120B",
+"modelId":"openai/gpt-oss-120b-maas",
+"output":"0.36",
+"provider":"Google Vertex AI"
+},
+"gpt-oss-120b|groq":{
+"cacheRead":"0.17",
+"input":"0.33",
+"model":"GPT OSS 120B",
+"modelId":"openai/gpt-oss-120b",
+"output":"0.71",
+"provider":"Groq"
+},
+"gpt-oss-120b|huggingface":{
+"cacheRead":"0.03",
+"input":"0.03",
+"model":"GPT OSS 120B",
+"modelId":"openai/gpt-oss-120b",
+"output":"0.15",
+"provider":"Hugging Face"
+},
+"gpt-oss-120b|nebius":{
+"cacheRead":"0.1",
+"input":"0.15",
+"model":"GPT OSS 120B",
+"modelId":"openai/gpt-oss-120b",
+"output":"0.6",
+"provider":"Nebius"
+},
+"gpt-oss-120b|openrouter":{
+"cacheRead":null,
+"input":"0.09",
+"model":"GPT OSS 120B",
+"modelId":"openai/gpt-oss-120b",
+"output":"0.36",
+"provider":"OpenRouter"
+},
+"gpt-oss-120b|siliconflow":{
+"cacheRead":null,
+"input":"0.05",
+"model":"GPT OSS 120B",
+"modelId":"openai/gpt-oss-120b",
+"output":"0.45",
+"provider":"SiliconFlow"
+},
+"gpt-oss-120b|togetherai":{
+"cacheRead":null,
+"input":"0.15",
+"model":"GPT OSS 120B",
+"modelId":"openai/gpt-oss-120b",
+"output":"0.6",
+"provider":"Together AI"
+},
+"gpt-oss-120b|vercel":{
+"cacheRead":"0.1",
+"input":"0.1",
+"model":"GPT OSS 120B",
+"modelId":"openai/gpt-oss-120b",
+"output":"0.5",
+"provider":"Vercel AI Gateway"
+},
+"gpt-oss-20b|aimlapi":{
+"cacheRead":"0.039675",
+"input":"0.07935",
+"model":"GPT OSS 20B",
+"modelId":"openai/gpt-oss-20b",
+"output":"0.3174",
+"provider":"AI/ML API"
+},
+"gpt-oss-20b|deepinfra":{
+"cacheRead":"0.015",
+"input":"0.03",
+"model":"GPT OSS 20B",
+"modelId":"openai/gpt-oss-20b",
+"output":"0.14",
+"provider":"DeepInfra"
+},
+"gpt-oss-20b|groq":{
+"cacheRead":"0.09",
+"input":"0.17",
+"model":"GPT OSS 20B",
+"modelId":"openai/gpt-oss-20b",
+"output":"0.36",
+"provider":"Groq"
+},
+"gpt-oss-20b|huggingface":{
+"cacheRead":"0.009",
+"input":"0.018",
+"model":"GPT OSS 20B",
+"modelId":"openai/gpt-oss-20b",
+"output":"0.09",
+"provider":"Hugging Face"
+},
+"gpt-oss-20b|nano-gpt":{
+"cacheRead":"0.015",
+"input":"0.03",
+"model":"GPT OSS 20B",
+"modelId":"openai/gpt-oss-20b",
+"output":"0.14",
+"provider":"NanoGPT"
+},
+"gpt-oss-20b|openrouter":{
+"cacheRead":"0.03",
+"input":"0.03",
+"model":"GPT OSS 20B",
+"modelId":"openai/gpt-oss-20b",
+"output":"0.13",
+"provider":"OpenRouter"
+},
+"gpt-oss-20b|siliconflow":{
+"cacheRead":null,
+"input":"0.04",
+"model":"GPT OSS 20B",
+"modelId":"openai/gpt-oss-20b",
+"output":"0.18",
+"provider":"SiliconFlow"
+},
+"gpt-oss-20b|vercel":{
+"cacheRead":null,
+"input":"0.03",
+"model":"GPT OSS 20B",
+"modelId":"openai/gpt-oss-20b",
+"output":"0.14",
+"provider":"Vercel AI Gateway"
+},
+"kimi-k2.5|alibaba-cn":{
+"cacheRead":"0.1148",
+"input":"0.574",
+"model":"Kimi K2.5",
+"modelId":"kimi-k2.5",
+"output":"3.011",
+"provider":"Alibaba Cloud (China)"
+},
+"kimi-k2.5|amazon-bedrock":{
+"cacheRead":null,
+"input":"0.6",
+"model":"Kimi K2.5",
+"modelId":"moonshotai.kimi-k2.5",
+"output":"3",
+"provider":"Amazon Bedrock"
+},
+"kimi-k2.5|azure":{
+"cacheRead":"0.1",
+"input":"0.6",
+"model":"Kimi K2.5",
+"modelId":"kimi-k2.5",
+"output":"3",
+"provider":"Azure"
+},
+"kimi-k2.5|huggingface":{
+"cacheRead":null,
+"input":"0.6",
+"model":"Kimi K2.5",
+"modelId":"moonshotai/Kimi-K2.5",
+"output":"3",
+"provider":"Hugging Face"
+},
+"kimi-k2.5|nano-gpt":{
+"cacheRead":"0.0912",
+"input":"0.557",
+"model":"Kimi K2.5",
+"modelId":"moonshotai/kimi-k2.5",
+"output":"2.832",
+"provider":"NanoGPT"
+},
+"kimi-k2.5|openrouter":{
+"cacheRead":"0.15",
+"input":"0.5",
+"model":"Kimi K2.5",
+"modelId":"moonshotai/kimi-k2.5",
+"output":"2.5",
+"provider":"OpenRouter"
+},
+"kimi-k2.5|requesty":{
+"cacheRead":"0.72",
+"input":"0.72",
+"model":"Kimi K2.5",
+"modelId":"kimi-k2.5@eu",
+"output":"3.6",
+"provider":"Requesty"
+},
+"kimi-k2.5|siliconflow":{
+"cacheRead":"0.07",
+"input":"0.45",
+"model":"Kimi K2.5",
+"modelId":"moonshotai/Kimi-K2.5",
+"output":"2.25",
+"provider":"SiliconFlow"
+},
+"kimi-k2.5|vercel":{
+"cacheRead":null,
+"input":"0.6",
+"model":"Kimi K2.5",
+"modelId":"moonshotai/kimi-k2.5",
+"output":"3",
+"provider":"Vercel AI Gateway"
+},
+"kimi-k2.6|alibaba-cn":{
+"cacheRead":"0.1858",
+"input":"0.929",
+"model":"Kimi K2.6",
+"modelId":"kimi-k2.6",
+"output":"3.858",
+"provider":"Alibaba Cloud (China)"
+},
+"kimi-k2.6|azure":{
+"cacheRead":"0.16",
+"input":"0.95",
+"model":"Kimi K2.6",
+"modelId":"kimi-k2.6",
+"output":"4",
+"provider":"Azure"
+},
+"kimi-k2.6|deepinfra":{
+"cacheRead":"0.15",
+"input":"0.75",
+"model":"Kimi K2.6",
+"modelId":"moonshotai/Kimi-K2.6",
+"output":"3.5",
+"provider":"DeepInfra"
+},
+"kimi-k2.6|huggingface":{
+"cacheRead":"0.114",
+"input":"0.57",
+"model":"Kimi K2.6",
+"modelId":"moonshotai/Kimi-K2.6",
+"output":"2.4",
+"provider":"Hugging Face"
+},
+"kimi-k2.6|moonshotai":{
+"cacheRead":"0.16",
+"input":"0.95",
+"model":"Kimi K2.6",
+"modelId":"kimi-k2.6",
+"output":"4",
+"provider":"Moonshot AI"
+},
+"kimi-k2.6|moonshotai-cn":{
+"cacheRead":"0.1643",
+"input":"0.9711",
+"model":"Kimi K2.6",
+"modelId":"kimi-k2.6",
+"output":"4.0337",
+"provider":"Moonshot AI (China)"
+},
+"kimi-k2.6|novita-ai":{
+"cacheRead":"0.16",
+"input":"0.8",
+"model":"Kimi K2.6",
+"modelId":"moonshotai/kimi-k2.6",
+"output":"3.4",
+"provider":"Novita AI"
+},
+"kimi-k2.6|openrouter":{
+"cacheRead":"0.16",
+"input":"0.95",
+"model":"Kimi K2.6",
+"modelId":"moonshotai/kimi-k2.6",
+"output":"4",
+"provider":"OpenRouter"
+},
+"kimi-k2.6|requesty":{
+"cacheRead":"0.16",
+"input":"0.95",
+"model":"Kimi K2.6",
+"modelId":"kimi-k2.6",
+"output":"4",
+"provider":"Requesty"
+},
+"kimi-k2.6|siliconflow":{
+"cacheRead":"0.14",
+"input":"0.77",
+"model":"Kimi K2.6",
+"modelId":"moonshotai/Kimi-K2.6",
+"output":"3.4",
+"provider":"SiliconFlow"
+},
+"kimi-k2.6|siliconflow-cn":{
+"cacheRead":"0.16439223",
+"input":"0.97140861",
+"model":"Kimi K2.6",
+"modelId":"Pro/moonshotai/Kimi-K2.6",
+"output":"4.0350819",
+"provider":"SiliconFlow (China)"
+},
+"kimi-k2.6|vercel":{
+"cacheRead":"0.16",
+"input":"0.95",
+"model":"Kimi K2.6",
+"modelId":"moonshotai/kimi-k2.6",
+"output":"4",
+"provider":"Vercel AI Gateway"
+},
+"kimi-k2.7-code-highspeed|moonshotai":{
+"cacheRead":"0.38",
+"input":"1.9",
+"model":"Kimi K2.7 Code HighSpeed",
+"modelId":"kimi-k2.7-code-highspeed",
+"output":"8",
+"provider":"Moonshot AI"
+},
+"kimi-k2.7-code-highspeed|moonshotai-cn":{
+"cacheRead":"0.3884",
+"input":"1.9421",
+"model":"Kimi K2.7 Code HighSpeed",
+"modelId":"kimi-k2.7-code-highspeed",
+"output":"8.0673",
+"provider":"Moonshot AI (China)"
+},
+"kimi-k2.7-code-highspeed|nano-gpt":{
+"cacheRead":"0.38",
+"input":"1.9",
+"model":"Kimi K2.7 Code HighSpeed",
+"modelId":"moonshotai/kimi-k2.7-code-highspeed",
+"output":"8",
+"provider":"NanoGPT"
+},
+"kimi-k2.7-code-highspeed|vercel":{
+"cacheRead":"0.38",
+"input":"1.9",
+"model":"Kimi K2.7 Code HighSpeed",
+"modelId":"moonshotai/kimi-k2.7-code-highspeed",
+"output":"8",
+"provider":"Vercel AI Gateway"
+},
+"kimi-k2.7-code|azure":{
+"cacheRead":"0.19",
+"input":"0.95",
+"model":"Kimi K2.7 Code",
+"modelId":"kimi-k2.7-code",
+"output":"4",
+"provider":"Azure"
+},
+"kimi-k2.7-code|huggingface":{
+"cacheRead":"0.12",
+"input":"0.6",
+"model":"Kimi K2.7 Code",
+"modelId":"moonshotai/Kimi-K2.7-Code",
+"output":"3",
+"provider":"Hugging Face"
+},
+"kimi-k2.7-code|moonshotai":{
+"cacheRead":"0.19",
+"input":"0.95",
+"model":"Kimi K2.7 Code",
+"modelId":"kimi-k2.7-code",
+"output":"4",
+"provider":"Moonshot AI"
+},
+"kimi-k2.7-code|moonshotai-cn":{
+"cacheRead":"0.1942",
+"input":"0.9711",
+"model":"Kimi K2.7 Code",
+"modelId":"kimi-k2.7-code",
+"output":"4.0337",
+"provider":"Moonshot AI (China)"
+},
+"kimi-k2.7-code|nano-gpt":{
+"cacheRead":"0.12",
+"input":"0.6",
+"model":"Kimi K2.7 Code",
+"modelId":"moonshotai/kimi-k2.7-code",
+"output":"3",
+"provider":"NanoGPT"
+},
+"kimi-k2.7-code|novita-ai":{
+"cacheRead":"0.19",
+"input":"0.95",
+"model":"Kimi K2.7 Code",
+"modelId":"moonshotai/kimi-k2.7-code",
+"output":"4",
+"provider":"Novita AI"
+},
+"kimi-k2.7-code|openrouter":{
+"cacheRead":"0.15",
+"input":"0.63",
+"model":"Kimi K2.7 Code",
+"modelId":"moonshotai/kimi-k2.7-code",
+"output":"3.5",
+"provider":"OpenRouter"
+},
+"kimi-k2.7-code|requesty":{
+"cacheRead":"0.19",
+"input":"0.95",
+"model":"Kimi K2.7 Code",
+"modelId":"kimi-k2.7-code",
+"output":"4",
+"provider":"Requesty"
+},
+"kimi-k2.7-code|siliconflow":{
+"cacheRead":"0.17993",
+"input":"0.85916",
+"model":"Kimi K2.7 Code",
+"modelId":"moonshotai/Kimi-K2.7-Code",
+"output":"3.8",
+"provider":"SiliconFlow"
+},
+"kimi-k2.7-code|siliconflow-cn":{
+"cacheRead":"0.19491523",
+"input":"0.97457616",
+"model":"Kimi K2.7 Code",
+"modelId":"moonshotai/Kimi-K2.7-Code",
+"output":"4.04823942",
+"provider":"SiliconFlow (China)"
+},
+"kimi-k2.7-code|vercel":{
+"cacheRead":"0.19",
+"input":"0.95",
+"model":"Kimi K2.7 Code",
+"modelId":"moonshotai/kimi-k2.7-code",
+"output":"4",
+"provider":"Vercel AI Gateway"
+},
+"kimi-k3.1-pro-highspeed|alibaba-cn":{
+"cacheRead":"0.194757",
+"input":"3.895136",
+"model":"Kimi K3.1 Pro Highspeed",
+"modelId":"kimi/kimi-k3.1-pro-highspeed",
+"output":"20.374556",
+"provider":"Alibaba Cloud (China)"
+},
+"kimi-k3.1-pro-highspeed|moonshotai":{
+"cacheRead":"0.2",
+"input":"4",
+"model":"Kimi K3.1 Pro Highspeed",
+"modelId":"kimi-k3.1-pro-highspeed",
+"output":"20",
+"provider":"Moonshot AI"
+},
+"kimi-k3.1-pro-highspeed|moonshotai-cn":{
+"cacheRead":"0.1944",
+"input":"3.8874",
+"model":"Kimi K3.1 Pro Highspeed",
+"modelId":"kimi-k3.1-pro-highspeed",
+"output":"20.3342",
+"provider":"Moonshot AI (China)"
+},
+"kimi-k3.1-pro-highspeed|nano-gpt":{
+"cacheRead":"0.2",
+"input":"4",
+"model":"Kimi K3.1 Pro Highspeed",
+"modelId":"moonshotai/kimi-k3.1-pro-highspeed",
+"output":"20",
+"provider":"NanoGPT"
+},
+"kimi-k3.1-pro-highspeed|novita-ai":{
+"cacheRead":"0.2",
+"input":"4",
+"model":"Kimi K3.1 Pro Highspeed",
+"modelId":"moonshotai/kimi-k3.1-pro-highspeed",
+"output":"20",
+"provider":"Novita AI"
+},
+"kimi-k3.1-pro-highspeed|requesty":{
+"cacheRead":"0.2",
+"input":"4",
+"model":"Kimi K3.1 Pro Highspeed",
+"modelId":"kimi-k3.1-pro-highspeed",
+"output":"20",
+"provider":"Requesty"
+},
+"kimi-k3.1-pro-highspeed|vercel":{
+"cacheRead":"0.2",
+"input":"4",
+"model":"Kimi K3.1 Pro Highspeed",
+"modelId":"moonshotai/kimi-k3.1-pro-highspeed",
+"output":"20",
+"provider":"Vercel AI Gateway"
+},
+"kimi-k3.1-pro|alibaba":{
+"cacheRead":"0.2",
+"input":"2",
+"model":"Kimi K3.1 Pro",
+"modelId":"kimi-k3.1-pro",
+"output":"10",
+"provider":"Alibaba Cloud"
+},
+"kimi-k3.1-pro|azure":{
+"cacheRead":"0.23",
+"input":"2.3",
+"model":"Kimi K3.1 Pro",
+"modelId":"kimi-k3.1-pro",
+"output":"11.5",
+"provider":"Azure"
+},
+"kimi-k3.1-pro|baseten":{
+"cacheRead":"0.2",
+"input":"2",
+"model":"Kimi K3.1 Pro",
+"modelId":"moonshotai/Kimi-K3.1-Pro",
+"output":"10",
+"provider":"Baseten"
+},
+"kimi-k3.1-pro|blockrun":{
+"cacheRead":"0.2",
+"input":"2",
+"model":"Kimi K3.1 Pro",
+"modelId":"moonshot/kimi-k3.1-pro",
+"output":"10",
+"provider":"BlockRun"
+},
+"kimi-k3.1-pro|deepinfra":{
+"cacheRead":"0.19",
+"input":"1.9",
+"model":"Kimi K3.1 Pro",
+"modelId":"moonshotai/Kimi-K3.1-Pro",
+"output":"9.5",
+"provider":"DeepInfra"
+},
+"kimi-k3.1-pro|fireworks-ai":{
+"cacheRead":"0.2",
+"input":"2",
+"model":"Kimi K3.1 Pro",
+"modelId":"accounts/fireworks/models/kimi-k3p1-pro",
+"output":"10",
+"provider":"Fireworks AI"
+},
+"kimi-k3.1-pro|huggingface":{
+"cacheRead":"0.18",
+"input":"0.253",
+"model":"Kimi K3.1 Pro",
+"modelId":"moonshotai/Kimi-K3.1-Pro",
+"output":"8.1",
+"provider":"Hugging Face"
+},
+"kimi-k3.1-pro|moonshotai":{
+"cacheRead":"0.2",
+"input":"2",
+"model":"Kimi K3.1 Pro",
+"modelId":"kimi-k3.1-pro",
+"output":"10",
+"provider":"Moonshot AI"
+},
+"kimi-k3.1-pro|moonshotai-cn":{
+"cacheRead":"0.1944",
+"input":"1.9437",
+"model":"Kimi K3.1 Pro",
+"modelId":"kimi-k3.1-pro",
+"output":"10.1671",
+"provider":"Moonshot AI (China)"
+},
+"kimi-k3.1-pro|nebius":{
+"cacheRead":"0.2",
+"input":"2",
+"model":"Kimi K3.1 Pro",
+"modelId":"moonshotai/Kimi-K3.1-Pro",
+"output":"10",
+"provider":"Nebius"
+},
+"kimi-k3.1-pro|novita-ai":{
+"cacheRead":"0.2",
+"input":"2",
+"model":"Kimi K3.1 Pro",
+"modelId":"moonshotai/kimi-k3.1-pro",
+"output":"10",
+"provider":"Novita AI"
+},
+"kimi-k3.1-pro|openrouter":{
+"cacheRead":"0.18",
+"input":"0.253",
+"model":"Kimi K3.1 Pro",
+"modelId":"moonshotai/kimi-k3.1-pro",
+"output":"8.1",
+"provider":"OpenRouter"
+},
+"kimi-k3.1-pro|requesty":{
+"cacheRead":"0.2",
+"input":"2",
+"model":"Kimi K3.1 Pro",
+"modelId":"kimi-k3.1-pro",
+"output":"10",
+"provider":"Requesty"
+},
+"kimi-k3.1-pro|togetherai":{
+"cacheRead":"0.2",
+"input":"2",
+"model":"Kimi K3.1 Pro",
+"modelId":"moonshotai/Kimi-K3.1-Pro",
+"output":"10",
+"provider":"Together AI"
+},
+"kimi-k3.1-pro|vercel":{
+"cacheRead":"0.2",
+"input":"2",
+"model":"Kimi K3.1 Pro",
+"modelId":"moonshotai/kimi-k3.1-pro",
+"output":"10",
+"provider":"Vercel AI Gateway"
+},
+"kimi-k3|aimlapi":{
+"cacheRead":"0.2",
+"input":"0.6",
+"model":"Kimi K3",
+"modelId":"moonshot/kimi-k3",
+"output":"15",
+"provider":"AI/ML API"
+},
+"kimi-k3|alibaba":{
+"cacheRead":"0.3",
+"input":"3",
+"model":"Kimi K3",
+"modelId":"kimi-k3",
+"output":"15",
+"provider":"Alibaba Cloud"
+},
+"kimi-k3|azure":{
+"cacheRead":"0.3",
+"input":"3",
+"model":"Kimi K3",
+"modelId":"fw-kimi-k3",
+"output":"15",
+"provider":"Azure"
+},
+"kimi-k3|baseten":{
+"cacheRead":"0.3",
+"input":"3",
+"model":"Kimi K3",
+"modelId":"moonshotai/Kimi-K3",
+"output":"15",
+"provider":"Baseten"
+},
+"kimi-k3|deepinfra":{
+"cacheRead":"0.285",
+"input":"2.85",
+"model":"Kimi K3",
+"modelId":"moonshotai/Kimi-K3",
+"output":"14.25",
+"provider":"DeepInfra"
+},
+"kimi-k3|fireworks-ai":{
+"cacheRead":"0.3",
+"input":"3",
+"model":"Kimi K3",
+"modelId":"accounts/fireworks/models/kimi-k3",
+"output":"15",
+"provider":"Fireworks AI"
+},
+"kimi-k3|huggingface":{
+"cacheRead":"0.13",
+"input":"0.276",
+"model":"Kimi K3",
+"modelId":"moonshotai/Kimi-K3",
+"output":"9.6",
+"provider":"Hugging Face"
+},
+"kimi-k3|moonshotai":{
+"cacheRead":"0.3",
+"input":"3",
+"model":"Kimi K3",
+"modelId":"kimi-k3",
+"output":"15",
+"provider":"Moonshot AI"
+},
+"kimi-k3|moonshotai-cn":{
+"cacheRead":"0.2988",
+"input":"2.9879",
+"model":"Kimi K3",
+"modelId":"kimi-k3",
+"output":"14.9395",
+"provider":"Moonshot AI (China)"
+},
+"kimi-k3|nebius":{
+"cacheRead":"0.3",
+"input":"3",
+"model":"Kimi K3",
+"modelId":"moonshotai/Kimi-K3",
+"output":"15",
+"provider":"Nebius"
+},
+"kimi-k3|novita-ai":{
+"cacheRead":"0.3",
+"input":"3",
+"model":"Kimi K3",
+"modelId":"moonshotai/kimi-k3",
+"output":"15",
+"provider":"Novita AI"
+},
+"kimi-k3|openrouter":{
+"cacheRead":"0.182",
+"input":"0.192",
+"model":"Kimi K3",
+"modelId":"moonshotai/kimi-k3",
+"output":"15.9",
+"provider":"OpenRouter"
+},
+"kimi-k3|requesty":{
+"cacheRead":"0.3",
+"input":"3",
+"model":"Kimi K3",
+"modelId":"kimi-k3",
+"output":"15",
+"provider":"Requesty"
+},
+"kimi-k3|siliconflow":{
+"cacheRead":"0.27",
+"input":"2.7",
+"model":"Kimi K3",
+"modelId":"moonshotai/Kimi-K3",
+"output":"13.5",
+"provider":"SiliconFlow"
+},
+"kimi-k3|togetherai":{
+"cacheRead":"0.3",
+"input":"3",
+"model":"Kimi K3",
+"modelId":"moonshotai/Kimi-K3",
+"output":"15",
+"provider":"Together AI"
+},
+"kimi-k3|vercel":{
+"cacheRead":"0.3",
+"input":"3",
+"model":"Kimi K3",
+"modelId":"moonshotai/kimi-k3",
+"output":"15",
+"provider":"Vercel AI Gateway"
+},
+"llama-3.1-70b-instruct|amazon-bedrock":{
+"cacheRead":null,
+"input":"0.72",
+"model":"Llama 3.1 70B Instruct",
+"modelId":"meta.llama3-1-70b-instruct-v1:0",
+"output":"0.72",
+"provider":"Amazon Bedrock"
+},
+"llama-3.1-70b-instruct|huggingface":{
+"cacheRead":null,
+"input":"0.72",
+"model":"Llama 3.1 70B Instruct",
+"modelId":"meta-llama/Llama-3.1-70B-Instruct",
+"output":"0.72",
+"provider":"Hugging Face"
+},
+"llama-3.1-70b-instruct|openrouter":{
+"cacheRead":null,
+"input":"0.72",
+"model":"Llama 3.1 70B Instruct",
+"modelId":"meta-llama/llama-3.1-70b-instruct",
+"output":"0.72",
+"provider":"OpenRouter"
+},
+"llama-3.1-70b-instruct|vercel":{
+"cacheRead":null,
+"input":"0.72",
+"model":"Llama 3.1 70B Instruct",
+"modelId":"meta/llama-3.1-70b",
+"output":"0.72",
+"provider":"Vercel AI Gateway"
+},
+"llama-3.1-8b-instruct|amazon-bedrock":{
+"cacheRead":null,
+"input":"0.22",
+"model":"Llama-3.1-8B-Instruct",
+"modelId":"meta.llama3-1-8b-instruct-v1:0",
+"output":"0.22",
+"provider":"Amazon Bedrock"
+},
+"llama-3.1-8b-instruct|deepinfra":{
+"cacheRead":null,
+"input":"0.02",
+"model":"Llama-3.1-8B-Instruct",
+"modelId":"meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo",
+"output":"0.04",
+"provider":"DeepInfra"
+},
+"llama-3.1-8b-instruct|groq":{
+"cacheRead":null,
+"input":"0.05",
+"model":"Llama-3.1-8B-Instruct",
+"modelId":"llama-3.1-8b-instant",
+"output":"0.08",
+"provider":"Groq"
+},
+"llama-3.1-8b-instruct|huggingface":{
+"cacheRead":null,
+"input":"0.02",
+"model":"Llama-3.1-8B-Instruct",
+"modelId":"meta-llama/Llama-3.1-8B-Instruct",
+"output":"0.04",
+"provider":"Hugging Face"
+},
+"llama-3.1-8b-instruct|nano-gpt":{
+"cacheRead":"0.01",
+"input":"0.02",
+"model":"Llama-3.1-8B-Instruct",
+"modelId":"meta-llama/llama-3.1-8b-instruct",
+"output":"0.04",
+"provider":"NanoGPT"
+},
+"llama-3.1-8b-instruct|novita-ai":{
+"cacheRead":null,
+"input":"0.02",
+"model":"Llama-3.1-8B-Instruct",
+"modelId":"meta-llama/llama-3.1-8b-instruct",
+"output":"0.05",
+"provider":"Novita AI"
+},
+"llama-3.1-8b-instruct|openrouter":{
+"cacheRead":"0.025",
+"input":"0.05",
+"model":"Llama-3.1-8B-Instruct",
+"modelId":"meta-llama/llama-3.1-8b-instruct",
+"output":"0.08",
+"provider":"OpenRouter"
+},
+"llama-3.1-8b-instruct|vercel":{
+"cacheRead":null,
+"input":"0.22",
+"model":"Llama-3.1-8B-Instruct",
+"modelId":"meta/llama-3.1-8b",
+"output":"0.22",
+"provider":"Vercel AI Gateway"
+},
+"llama-3.2-3b-instruct|huggingface":{
+"cacheRead":null,
+"input":"0.05",
+"model":"Llama 3.2 3B Instruct",
+"modelId":"meta-llama/Llama-3.2-3B-Instruct",
+"output":"0.33",
+"provider":"Hugging Face"
+},
+"llama-3.2-3b-instruct|nano-gpt":{
+"cacheRead":"0.025",
+"input":"0.05",
+"model":"Llama 3.2 3B Instruct",
+"modelId":"meta-llama/llama-3.2-3b-instruct",
+"output":"0.33",
+"provider":"NanoGPT"
+},
+"llama-3.2-3b-instruct|openrouter":{
+"cacheRead":null,
+"input":"0.05",
+"model":"Llama 3.2 3B Instruct",
+"modelId":"meta-llama/llama-3.2-3b-instruct",
+"output":"0.33",
+"provider":"OpenRouter"
+},
+"llama-3.3-70b-instruct|aimlapi":{
+"cacheRead":null,
+"input":"0.76176",
+"model":"Llama-3.3-70B-Instruct",
+"modelId":"meta-llama/Llama-3.3-70B-Instruct-Turbo",
+"output":"2.383674",
+"provider":"AI/ML API"
+},
+"llama-3.3-70b-instruct|amazon-bedrock":{
+"cacheRead":null,
+"input":"0.72",
+"model":"Llama-3.3-70B-Instruct",
+"modelId":"meta.llama3-3-70b-instruct-v1:0",
+"output":"0.72",
+"provider":"Amazon Bedrock"
+},
+"llama-3.3-70b-instruct|azure":{
+"cacheRead":null,
+"input":"0.71",
+"model":"Llama-3.3-70B-Instruct",
+"modelId":"llama-3.3-70b-instruct",
+"output":"0.71",
+"provider":"Azure"
+},
+"llama-3.3-70b-instruct|deepinfra":{
+"cacheRead":null,
+"input":"0.1",
+"model":"Llama-3.3-70B-Instruct",
+"modelId":"meta-llama/Llama-3.3-70B-Instruct-Turbo",
+"output":"0.32",
+"provider":"DeepInfra"
+},
+"llama-3.3-70b-instruct|groq":{
+"cacheRead":null,
+"input":"0.59",
+"model":"Llama-3.3-70B-Instruct",
+"modelId":"llama-3.3-70b-versatile",
+"output":"0.79",
+"provider":"Groq"
+},
+"llama-3.3-70b-instruct|huggingface":{
+"cacheRead":null,
+"input":"0.1",
+"model":"Llama-3.3-70B-Instruct",
+"modelId":"meta-llama/Llama-3.3-70B-Instruct",
+"output":"0.32",
+"provider":"Hugging Face"
+},
+"llama-3.3-70b-instruct|nano-gpt":{
+"cacheRead":"0.1",
+"input":"0.1",
+"model":"Llama-3.3-70B-Instruct",
+"modelId":"meta-llama/llama-3.3-70b-instruct",
+"output":"0.32",
+"provider":"NanoGPT"
+},
+"llama-3.3-70b-instruct|openrouter":{
+"cacheRead":"0.295",
+"input":"0.59",
+"model":"Llama-3.3-70B-Instruct",
+"modelId":"meta-llama/llama-3.3-70b-instruct",
+"output":"0.79",
+"provider":"OpenRouter"
+},
+"llama-3.3-70b-instruct|vercel":{
+"cacheRead":null,
+"input":"0.72",
+"model":"Llama-3.3-70B-Instruct",
+"modelId":"meta/llama-3.3-70b",
+"output":"0.72",
+"provider":"Vercel AI Gateway"
+},
+"llama-4-maverick-17b-instruct|amazon-bedrock":{
+"cacheRead":null,
+"input":"0.24",
+"model":"Llama 4 Maverick",
+"modelId":"meta.llama4-maverick-17b-instruct-v1:0",
+"output":"0.97",
+"provider":"Amazon Bedrock"
+},
+"llama-4-maverick-17b-instruct|google-vertex":{
+"cacheRead":null,
+"input":"0.35",
+"model":"Llama 4 Maverick",
+"modelId":"meta/llama-4-maverick-17b-128e-instruct-maas",
+"output":"1.15",
+"provider":"Google Vertex AI"
+},
+"llama-4-maverick-17b-instruct|huggingface":{
+"cacheRead":"0.17",
+"input":"0.35",
+"model":"Llama 4 Maverick",
+"modelId":"meta-llama/Llama-4-Maverick-17B-128E-Instruct",
+"output":"1",
+"provider":"Hugging Face"
+},
+"llama-4-maverick-17b-instruct|nano-gpt":{
+"cacheRead":"0.17",
+"input":"0.35",
+"model":"Llama 4 Maverick",
+"modelId":"meta-llama/llama-4-maverick",
+"output":"1",
+"provider":"NanoGPT"
+},
+"llama-4-maverick-17b-instruct|openrouter":{
+"cacheRead":"0.17",
+"input":"0.35",
+"model":"Llama 4 Maverick",
+"modelId":"meta-llama/llama-4-maverick",
+"output":"1",
+"provider":"OpenRouter"
+},
+"llama-4-maverick-17b-instruct|vercel":{
+"cacheRead":null,
+"input":"0.24",
+"model":"Llama 4 Maverick",
+"modelId":"meta/llama-4-maverick",
+"output":"0.97",
+"provider":"Vercel AI Gateway"
+},
+"llama-4-scout-17b-instruct|amazon-bedrock":{
+"cacheRead":null,
+"input":"0.17",
+"model":"Llama 4 Scout 17B Instruct",
+"modelId":"meta.llama4-scout-17b-instruct-v1:0",
+"output":"0.66",
+"provider":"Amazon Bedrock"
+},
+"llama-4-scout-17b-instruct|deepinfra":{
+"cacheRead":null,
+"input":"0.1",
+"model":"Llama 4 Scout 17B Instruct",
+"modelId":"meta-llama/Llama-4-Scout-17B-16E-Instruct",
+"output":"0.3",
+"provider":"DeepInfra"
+},
+"llama-4-scout-17b-instruct|google-vertex":{
+"cacheRead":null,
+"input":"0.25",
+"model":"Llama 4 Scout 17B Instruct",
+"modelId":"meta/llama-4-scout-17b-16e-instruct-maas",
+"output":"0.7",
+"provider":"Google Vertex AI"
+},
+"llama-4-scout-17b-instruct|huggingface":{
+"cacheRead":null,
+"input":"0.1",
+"model":"Llama 4 Scout 17B Instruct",
+"modelId":"meta-llama/Llama-4-Scout-17B-16E-Instruct",
+"output":"0.3",
+"provider":"Hugging Face"
+},
+"llama-4-scout-17b-instruct|nano-gpt":{
+"cacheRead":"0.0425",
+"input":"0.085",
+"model":"Llama 4 Scout 17B Instruct",
+"modelId":"meta-llama/llama-4-scout",
+"output":"0.46",
+"provider":"NanoGPT"
+},
+"llama-4-scout-17b-instruct|novita-ai":{
+"cacheRead":null,
+"input":"0.18",
+"model":"Llama 4 Scout 17B Instruct",
+"modelId":"meta-llama/llama-4-scout-17b-16e-instruct",
+"output":"0.59",
+"provider":"Novita AI"
+},
+"llama-4-scout-17b-instruct|openrouter":{
+"cacheRead":null,
+"input":"0.1",
+"model":"Llama 4 Scout 17B Instruct",
+"modelId":"meta-llama/llama-4-scout",
+"output":"0.3",
+"provider":"OpenRouter"
+},
+"llama-4-scout-17b-instruct|vercel":{
+"cacheRead":null,
+"input":"0.17",
+"model":"Llama 4 Scout 17B Instruct",
+"modelId":"meta/llama-4-scout",
+"output":"0.66",
+"provider":"Vercel AI Gateway"
+},
+"minimax-m2.1|alibaba-cn":{
+"cacheRead":"0.031461",
+"input":"0.314607",
+"model":"MiniMax-M2.1",
+"modelId":"MiniMax/MiniMax-M2.1",
+"output":"1.258428",
+"provider":"Alibaba Cloud (China)"
+},
+"minimax-m2.1|amazon-bedrock":{
+"cacheRead":null,
+"input":"0.3",
+"model":"MiniMax-M2.1",
+"modelId":"minimax.minimax-m2.1",
+"output":"1.2",
+"provider":"Amazon Bedrock"
+},
+"minimax-m2.1|minimax":{
+"cacheRead":"0.03",
+"input":"0.3",
+"model":"MiniMax-M2.1",
+"modelId":"MiniMax-M2.1",
+"output":"1.2",
+"provider":"MiniMax"
+},
+"minimax-m2.1|minimax-cn":{
+"cacheRead":"0.0314",
+"input":"0.3137",
+"model":"MiniMax-M2.1",
+"modelId":"MiniMax-M2.1",
+"output":"1.2549",
+"provider":"MiniMax (China)"
+},
+"minimax-m2.1|nano-gpt":{
+"cacheRead":"0.165",
+"input":"0.33",
+"model":"MiniMax-M2.1",
+"modelId":"minimax/minimax-m2.1",
+"output":"1.32",
+"provider":"NanoGPT"
+},
+"minimax-m2.1|vercel":{
+"cacheRead":"0.15",
+"input":"0.3",
+"model":"MiniMax-M2.1",
+"modelId":"minimax/minimax-m2.1",
+"output":"1.2",
+"provider":"Vercel AI Gateway"
+},
+"minimax-m2.5|alibaba-cn":{
+"cacheRead":null,
+"input":"0.3",
+"model":"MiniMax-M2.5",
+"modelId":"MiniMax-M2.5",
+"output":"1.2",
+"provider":"Alibaba Cloud (China)"
+},
+"minimax-m2.5|amazon-bedrock":{
+"cacheRead":null,
+"input":"0.3",
+"model":"MiniMax-M2.5",
+"modelId":"minimax.minimax-m2.5",
+"output":"1.2",
+"provider":"Amazon Bedrock"
+},
+"minimax-m2.5|huggingface":{
+"cacheRead":"0.06",
+"input":"0.3",
+"model":"MiniMax-M2.5",
+"modelId":"MiniMaxAI/MiniMax-M2.5",
+"output":"1.2",
+"provider":"Hugging Face"
+},
+"minimax-m2.5|minimax":{
+"cacheRead":"0.03",
+"input":"0.3",
+"model":"MiniMax-M2.5",
+"modelId":"MiniMax-M2.5",
+"output":"1.2",
+"provider":"MiniMax"
+},
+"minimax-m2.5|minimax-cn":{
+"cacheRead":"0.0314",
+"input":"0.3137",
+"model":"MiniMax-M2.5",
+"modelId":"MiniMax-M2.5",
+"output":"1.2549",
+"provider":"MiniMax (China)"
+},
+"minimax-m2.5|nano-gpt":{
+"cacheRead":"0.06",
+"input":"0.3",
+"model":"MiniMax-M2.5",
+"modelId":"minimax/minimax-m2.5",
+"output":"1.2",
+"provider":"NanoGPT"
+},
+"minimax-m2.5|novita-ai":{
+"cacheRead":"0.03",
+"input":"0.3",
+"model":"MiniMax-M2.5",
+"modelId":"minimax/minimax-m2.5",
+"output":"1.2",
+"provider":"Novita AI"
+},
+"minimax-m2.5|openrouter":{
+"cacheRead":"0.06",
+"input":"0.3",
+"model":"MiniMax-M2.5",
+"modelId":"minimax/minimax-m2.5",
+"output":"1.2",
+"provider":"OpenRouter"
+},
+"minimax-m2.5|siliconflow":{
+"cacheRead":"0.03",
+"input":"0.3",
+"model":"MiniMax-M2.5",
+"modelId":"MiniMaxAI/MiniMax-M2.5",
+"output":"1.2",
+"provider":"SiliconFlow"
+},
+"minimax-m2.5|vercel":{
+"cacheRead":null,
+"input":"0.3",
+"model":"MiniMax-M2.5",
+"modelId":"minimax/minimax-m2.5",
+"output":"1.2",
+"provider":"Vercel AI Gateway"
+},
+"minimax-m2.7-highspeed|minimax":{
+"cacheRead":"0.06",
+"input":"0.6",
+"model":"MiniMax-M2.7-highspeed",
+"modelId":"MiniMax-M2.7-highspeed",
+"output":"2.4",
+"provider":"MiniMax"
+},
+"minimax-m2.7-highspeed|minimax-cn":{
+"cacheRead":"0.0627",
+"input":"0.6275",
+"model":"MiniMax-M2.7-highspeed",
+"modelId":"MiniMax-M2.7-highspeed",
+"output":"2.5098",
+"provider":"MiniMax (China)"
+},
+"minimax-m2.7-highspeed|novita-ai":{
+"cacheRead":"0.06",
+"input":"0.6",
+"model":"MiniMax-M2.7-highspeed",
+"modelId":"minimax/minimax-m2.7-highspeed",
+"output":"2.4",
+"provider":"Novita AI"
+},
+"minimax-m2.7|alibaba-cn":{
+"cacheRead":"0.063026",
+"input":"0.31513",
+"model":"MiniMax-M2.7",
+"modelId":"MiniMax/MiniMax-M2.7",
+"output":"1.260521",
+"provider":"Alibaba Cloud (China)"
+},
+"minimax-m2.7|huggingface":{
+"cacheRead":null,
+"input":"0.6",
+"model":"MiniMax-M2.7",
+"modelId":"MiniMaxAI/MiniMax-M2.7",
+"output":"1.8",
+"provider":"Hugging Face"
+},
+"minimax-m2.7|minimax":{
+"cacheRead":"0.06",
+"input":"0.3",
+"model":"MiniMax-M2.7",
+"modelId":"MiniMax-M2.7",
+"output":"1.2",
+"provider":"MiniMax"
+},
+"minimax-m2.7|minimax-cn":{
+"cacheRead":"0.0627",
+"input":"0.3137",
+"model":"MiniMax-M2.7",
+"modelId":"MiniMax-M2.7",
+"output":"1.2549",
+"provider":"MiniMax (China)"
+},
+"minimax-m2.7|nano-gpt":{
+"cacheRead":"0.32715",
+"input":"0.6543",
+"model":"MiniMax-M2.7",
+"modelId":"minimax/minimax-m2.7",
+"output":"2.7625",
+"provider":"NanoGPT"
+},
+"minimax-m2.7|novita-ai":{
+"cacheRead":"0.06",
+"input":"0.3",
+"model":"MiniMax-M2.7",
+"modelId":"minimax/minimax-m2.7",
+"output":"1.2",
+"provider":"Novita AI"
+},
+"minimax-m2.7|openrouter":{
+"cacheRead":null,
+"input":"0.6",
+"model":"MiniMax-M2.7",
+"modelId":"minimax/minimax-m2.7",
+"output":"1.8",
+"provider":"OpenRouter"
+},
+"minimax-m2.7|vercel":{
+"cacheRead":"0.06",
+"input":"0.3",
+"model":"MiniMax-M2.7",
+"modelId":"minimax/minimax-m2.7",
+"output":"1.2",
+"provider":"Vercel AI Gateway"
+},
+"minimax-m2|amazon-bedrock":{
+"cacheRead":null,
+"input":"0.3",
+"model":"MiniMax-M2",
+"modelId":"minimax.minimax-m2",
+"output":"1.2",
+"provider":"Amazon Bedrock"
+},
+"minimax-m2|minimax":{
+"cacheRead":null,
+"input":"0.3",
+"model":"MiniMax-M2",
+"modelId":"MiniMax-M2",
+"output":"1.2",
+"provider":"MiniMax"
+},
+"minimax-m2|minimax-cn":{
+"cacheRead":"0.0314",
+"input":"0.3137",
+"model":"MiniMax-M2",
+"modelId":"MiniMax-M2",
+"output":"1.2549",
+"provider":"MiniMax (China)"
+},
+"minimax-m2|nano-gpt":{
+"cacheRead":"0.085",
+"input":"0.17",
+"model":"MiniMax-M2",
+"modelId":"minimax/minimax-m2",
+"output":"1.53",
+"provider":"NanoGPT"
+},
+"minimax-m3.1-flash|alibaba-cn":{
+"cacheRead":"0.014981",
+"input":"0.149813",
+"model":"MiniMax-M3.1-Flash",
+"modelId":"MiniMax/MiniMax-M3.1-Flash",
+"output":"0.599252",
+"provider":"Alibaba Cloud (China)"
+},
+"minimax-m3.1-flash|fireworks-ai":{
+"cacheRead":"0.015",
+"input":"0.15",
+"model":"MiniMax-M3.1-Flash",
+"modelId":"accounts/fireworks/models/minimax-m3p1-flash",
+"output":"0.6",
+"provider":"Fireworks AI"
+},
+"minimax-m3.1-flash|huggingface":{
+"cacheRead":"0.013125",
+"input":"0.13125",
+"model":"MiniMax-M3.1-Flash",
+"modelId":"MiniMaxAI/MiniMax-M3.1-Flash",
+"output":"0.525",
+"provider":"Hugging Face"
+},
+"minimax-m3.1-flash|minimax":{
+"cacheRead":"0.015",
+"input":"0.15",
+"model":"MiniMax-M3.1-Flash",
+"modelId":"MiniMax-M3.1-Flash",
+"output":"0.6",
+"provider":"MiniMax"
+},
+"minimax-m3.1-flash|minimax-cn":{
+"cacheRead":"0.0149",
+"input":"0.1494",
+"model":"MiniMax-M3.1-Flash",
+"modelId":"MiniMax-M3.1-Flash",
+"output":"0.5976",
+"provider":"MiniMax (China)"
+},
+"minimax-m3.1-flash|nano-gpt":{
+"cacheRead":"0.015",
+"input":"0.15",
+"model":"MiniMax-M3.1-Flash",
+"modelId":"minimax/minimax-m3.1-flash",
+"output":"0.6",
+"provider":"NanoGPT"
+},
+"minimax-m3.1-flash|nebius":{
+"cacheRead":"0.015",
+"input":"0.15",
+"model":"MiniMax-M3.1-Flash",
+"modelId":"MiniMaxAI/MiniMax-M3.1-Flash",
+"output":"0.6",
+"provider":"Nebius"
+},
+"minimax-m3.1-flash|novita-ai":{
+"cacheRead":"0.015",
+"input":"0.15",
+"model":"MiniMax-M3.1-Flash",
+"modelId":"minimax/minimax-m3.1-flash",
+"output":"0.6",
+"provider":"Novita AI"
+},
+"minimax-m3.1-flash|openrouter":{
+"cacheRead":"0.0075",
+"input":"0.075",
+"model":"MiniMax-M3.1-Flash",
+"modelId":"minimax/minimax-m3.1-flash",
+"output":"0.3",
+"provider":"OpenRouter"
+},
+"minimax-m3.1-flash|requesty":{
+"cacheRead":"0.07",
+"input":"0.3",
+"model":"MiniMax-M3.1-Flash",
+"modelId":"minimax-m3.1-flash",
+"output":"1.2",
+"provider":"Requesty"
+},
+"minimax-m3.1-flash|togetherai":{
+"cacheRead":"0.015",
+"input":"0.15",
+"model":"MiniMax-M3.1-Flash",
+"modelId":"MiniMaxAI/MiniMax-M3.1-Flash",
+"output":"0.6",
+"provider":"Together AI"
+},
+"minimax-m3.1-flash|vercel":{
+"cacheRead":"0.015",
+"input":"0.15",
+"model":"MiniMax-M3.1-Flash",
+"modelId":"minimax/minimax-m3.1-flash",
+"output":"0.6",
+"provider":"Vercel AI Gateway"
+},
+"minimax-m3|alibaba-cn":{
+"cacheRead":"0.062921",
+"input":"0.314607",
+"model":"MiniMax-M3",
+"modelId":"MiniMax/MiniMax-M3",
+"output":"1.258428",
+"provider":"Alibaba Cloud (China)"
+},
+"minimax-m3|blockrun":{
+"cacheRead":null,
+"input":"0.3",
+"model":"MiniMax-M3",
+"modelId":"minimax/minimax-m3",
+"output":"1.2",
+"provider":"BlockRun"
+},
+"minimax-m3|deepinfra":{
+"cacheRead":"0.056",
+"input":"0.28",
+"model":"MiniMax-M3",
+"modelId":"MiniMaxAI/MiniMax-M3",
+"output":"1.1",
+"provider":"DeepInfra"
+},
+"minimax-m3|fireworks-ai":{
+"cacheRead":"0.06",
+"input":"0.3",
+"model":"MiniMax-M3",
+"modelId":"accounts/fireworks/models/minimax-m3",
+"output":"1.2",
+"provider":"Fireworks AI"
+},
+"minimax-m3|huggingface":{
+"cacheRead":"0.05",
+"input":"0.23",
+"model":"MiniMax-M3",
+"modelId":"MiniMaxAI/MiniMax-M3",
+"output":"0.96",
+"provider":"Hugging Face"
+},
+"minimax-m3|minimax":{
+"cacheRead":"0.06",
+"input":"0.3",
+"model":"MiniMax-M3",
+"modelId":"MiniMax-M3",
+"output":"1.2",
+"provider":"MiniMax"
+},
+"minimax-m3|minimax-cn":{
+"cacheRead":"0.0627",
+"input":"0.3137",
+"model":"MiniMax-M3",
+"modelId":"MiniMax-M3",
+"output":"1.2549",
+"provider":"MiniMax (China)"
+},
+"minimax-m3|nano-gpt":{
+"cacheRead":"0.06",
+"input":"0.3",
+"model":"MiniMax-M3",
+"modelId":"minimax/minimax-m3",
+"output":"1.2",
+"provider":"NanoGPT"
+},
+"minimax-m3|nebius":{
+"cacheRead":"0.06",
+"input":"0.3",
+"model":"MiniMax-M3",
+"modelId":"MiniMaxAI/MiniMax-M3",
+"output":"1.2",
+"provider":"Nebius"
+},
+"minimax-m3|novita-ai":{
+"cacheRead":"0.06",
+"input":"0.3",
+"model":"MiniMax-M3",
+"modelId":"minimax/minimax-m3",
+"output":"1.2",
+"provider":"Novita AI"
+},
+"minimax-m3|openrouter":{
+"cacheRead":"0.06",
+"input":"0.3",
+"model":"MiniMax-M3",
+"modelId":"minimax/minimax-m3",
+"output":"1.2",
+"provider":"OpenRouter"
+},
+"minimax-m3|requesty":{
+"cacheRead":"0.06",
+"input":"0.3",
+"model":"MiniMax-M3",
+"modelId":"minimax-m3",
+"output":"1.2",
+"provider":"Requesty"
+},
+"minimax-m3|siliconflow":{
+"cacheRead":"0.06",
+"input":"0.3",
+"model":"MiniMax-M3",
+"modelId":"MiniMaxAI/MiniMax-M3",
+"output":"1.2",
+"provider":"SiliconFlow"
+},
+"minimax-m3|vercel":{
+"cacheRead":"0.06",
+"input":"0.3",
+"model":"MiniMax-M3",
+"modelId":"minimax/minimax-m3",
+"output":"1.2",
+"provider":"Vercel AI Gateway"
+},
+"nemotron-3-nano-30b-a3b|amazon-bedrock":{
+"cacheRead":null,
+"input":"0.06",
+"model":"Nemotron 3 Nano 30B A3B",
+"modelId":"nvidia.nemotron-nano-3-30b",
+"output":"0.24",
+"provider":"Amazon Bedrock"
+},
+"nemotron-3-nano-30b-a3b|huggingface":{
+"cacheRead":"0.012",
+"input":"0.06",
+"model":"Nemotron 3 Nano 30B A3B",
+"modelId":"nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
+"output":"0.24",
+"provider":"Hugging Face"
+},
+"nemotron-3-nano-30b-a3b|nano-gpt":{
+"cacheRead":"0.012",
+"input":"0.06",
+"model":"Nemotron 3 Nano 30B A3B",
+"modelId":"nvidia/nemotron-3-nano-30b-a3b",
+"output":"0.24",
+"provider":"NanoGPT"
+},
+"nemotron-3-nano-30b-a3b|nebius":{
+"cacheRead":"0.012",
+"input":"0.06",
+"model":"Nemotron 3 Nano 30B A3B",
+"modelId":"nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B",
+"output":"0.24",
+"provider":"Nebius"
+},
+"nemotron-3-nano-30b-a3b|openrouter":{
+"cacheRead":"0.012",
+"input":"0.06",
+"model":"Nemotron 3 Nano 30B A3B",
+"modelId":"nvidia/nemotron-3-nano-30b-a3b",
+"output":"0.24",
+"provider":"OpenRouter"
+},
+"nemotron-3-super-120b-a12b|amazon-bedrock":{
+"cacheRead":null,
+"input":"0.15",
+"model":"Nemotron 3 Super 120B A12B",
+"modelId":"nvidia.nemotron-super-3-120b",
+"output":"0.65",
+"provider":"Amazon Bedrock"
+},
+"nemotron-3-super-120b-a12b|deepinfra":{
+"cacheRead":null,
+"input":"0.075",
+"model":"Nemotron 3 Super 120B A12B",
+"modelId":"nvidia/NVIDIA-Nemotron-3-Super-120B-A12B",
+"output":"0.4",
+"provider":"DeepInfra"
+},
+"nemotron-3-super-120b-a12b|huggingface":{
+"cacheRead":null,
+"input":"0.075",
+"model":"Nemotron 3 Super 120B A12B",
+"modelId":"nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-FP8",
+"output":"0.4",
+"provider":"Hugging Face"
+},
+"nemotron-3-super-120b-a12b|nano-gpt":{
+"cacheRead":"0.025",
+"input":"0.05",
+"model":"Nemotron 3 Super 120B A12B",
+"modelId":"nvidia/nemotron-3-super-120b-a12b",
+"output":"0.25",
+"provider":"NanoGPT"
+},
+"nemotron-3-super-120b-a12b|nebius":{
+"cacheRead":"0.06",
+"input":"0.3",
+"model":"Nemotron 3 Super 120B A12B",
+"modelId":"nvidia/nemotron-3-super-120b-a12b",
+"output":"0.9",
+"provider":"Nebius"
+},
+"nemotron-3-super-120b-a12b|openrouter":{
+"cacheRead":null,
+"input":"0.075",
+"model":"Nemotron 3 Super 120B A12B",
+"modelId":"nvidia/nemotron-3-super-120b-a12b",
+"output":"0.4",
+"provider":"OpenRouter"
+},
+"nemotron-3-super-120b-a12b|requesty":{
+"cacheRead":null,
+"input":"0.1",
+"model":"Nemotron 3 Super 120B A12B",
+"modelId":"nvidia-nemotron-3-super-120b-a12b",
+"output":"0.5",
+"provider":"Requesty"
+},
+"nemotron-3-super-120b-a12b|vercel":{
+"cacheRead":null,
+"input":"0.15",
+"model":"Nemotron 3 Super 120B A12B",
+"modelId":"nvidia/nemotron-3-super-120b-a12b",
+"output":"0.65",
+"provider":"Vercel AI Gateway"
+},
+"nemotron-3-ultra-550b-a55b|azure":{
+"cacheRead":"0.13",
+"input":"0.66",
+"model":"Nemotron 3 Ultra 550B A55B",
+"modelId":"fw-nemotron-3-ultra-nvfp4",
+"output":"2.64",
+"provider":"Azure"
+},
+"nemotron-3-ultra-550b-a55b|baseten":{
+"cacheRead":"0.12",
+"input":"0.6",
+"model":"Nemotron 3 Ultra 550B A55B",
+"modelId":"nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B",
+"output":"2.4",
+"provider":"Baseten"
+},
+"nemotron-3-ultra-550b-a55b|deepinfra":{
+"cacheRead":"0.1",
+"input":"0.5",
+"model":"Nemotron 3 Ultra 550B A55B",
+"modelId":"nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B",
+"output":"2.2",
+"provider":"DeepInfra"
+},
+"nemotron-3-ultra-550b-a55b|fireworks-ai":{
+"cacheRead":"0.12",
+"input":"0.6",
+"model":"Nemotron 3 Ultra 550B A55B",
+"modelId":"accounts/fireworks/models/nemotron-3-ultra-nvfp4",
+"output":"2.4",
+"provider":"Fireworks AI"
+},
+"nemotron-3-ultra-550b-a55b|huggingface":{
+"cacheRead":"0.1",
+"input":"0.5",
+"model":"Nemotron 3 Ultra 550B A55B",
+"modelId":"nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16",
+"output":"2.2",
+"provider":"Hugging Face"
+},
+"nemotron-3-ultra-550b-a55b|nano-gpt":{
+"cacheRead":"0.15",
+"input":"0.5",
+"model":"Nemotron 3 Ultra 550B A55B",
+"modelId":"nvidia/nemotron-3-ultra-550b-a55b",
+"output":"2.5",
+"provider":"NanoGPT"
+},
+"nemotron-3-ultra-550b-a55b|nebius":{
+"cacheRead":"0.12",
+"input":"1",
+"model":"Nemotron 3 Ultra 550B A55B",
+"modelId":"nvidia/Nemotron-3-Ultra-550b-a55b",
+"output":"3",
+"provider":"Nebius"
+},
+"nemotron-3-ultra-550b-a55b|openrouter":{
+"cacheRead":"0.1",
+"input":"0.25",
+"model":"Nemotron 3 Ultra 550B A55B",
+"modelId":"nvidia/nemotron-3-ultra-550b-a55b",
+"output":"2",
+"provider":"OpenRouter"
+},
+"nemotron-3-ultra-550b-a55b|requesty":{
+"cacheRead":null,
+"input":"0.5",
+"model":"Nemotron 3 Ultra 550B A55B",
+"modelId":"nvidia-nemotron-3-ultra",
+"output":"2.5",
+"provider":"Requesty"
+},
+"nemotron-3-ultra-550b-a55b|vercel":{
+"cacheRead":"0.12",
+"input":"0.6",
+"model":"Nemotron 3 Ultra 550B A55B",
+"modelId":"nvidia/nemotron-3-ultra-550b-a55b",
+"output":"2.4",
+"provider":"Vercel AI Gateway"
+},
+"nemotron-3.5-lightning|azure":{
+"cacheRead":"0.01",
+"input":"0.06",
+"model":"Nemotron 3.5 Lightning 30B A3B",
+"modelId":"fw-nemotron-lightning-3.5-30b-a3b",
+"output":"0.22",
+"provider":"Azure"
+},
+"nemotron-3.5-lightning|deepinfra":{
+"cacheRead":"0.03",
+"input":"0.06",
+"model":"Nemotron 3.5 Lightning 30B A3B",
+"modelId":"nvidia/NVIDIA-Nemotron-3.5-Lightning",
+"output":"0.16",
+"provider":"DeepInfra"
+},
+"nemotron-3.5-lightning|fireworks-ai":{
+"cacheRead":"0.01",
+"input":"0.05",
+"model":"Nemotron 3.5 Lightning 30B A3B",
+"modelId":"accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b",
+"output":"0.2",
+"provider":"Fireworks AI"
+},
+"nemotron-3.5-lightning|huggingface":{
+"cacheRead":"0.03",
+"input":"0.06",
+"model":"Nemotron 3.5 Lightning 30B A3B",
+"modelId":"nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+"output":"0.16",
+"provider":"Hugging Face"
+},
+"nemotron-3.5-lightning|nano-gpt":{
+"cacheRead":"0.01",
+"input":"0.05",
+"model":"Nemotron 3.5 Lightning 30B A3B",
+"modelId":"nvidia/nemotron-3.5-lightning",
+"output":"0.2",
+"provider":"NanoGPT"
+},
+"nemotron-3.5-lightning|nebius":{
+"cacheRead":"0.03",
+"input":"0.06",
+"model":"Nemotron 3.5 Lightning 30B A3B",
+"modelId":"nvidia/Nemotron-3_5-Lightning",
+"output":"0.24",
+"provider":"Nebius"
+},
+"nemotron-3.5-lightning|openrouter":{
+"cacheRead":"0.03",
+"input":"0.06",
+"model":"Nemotron 3.5 Lightning 30B A3B",
+"modelId":"nvidia/nemotron-3.5-lightning",
+"output":"0.16",
+"provider":"OpenRouter"
+},
+"nemotron-3.5-lightning|vercel":{
+"cacheRead":"0.03",
+"input":"0.06",
+"model":"Nemotron 3.5 Lightning 30B A3B",
+"modelId":"nvidia/nemotron-3.5-lightning",
+"output":"0.16",
+"provider":"Vercel AI Gateway"
+},
+"nemotron-3.5-super-vl-120b-a12b|baseten":{
+"cacheRead":"0.04",
+"input":"0.2",
+"model":"Nemotron 3.5 Super VL 120B A12B",
+"modelId":"nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B",
+"output":"0.5",
+"provider":"Baseten"
+},
+"nemotron-3.5-super-vl-120b-a12b|deepinfra":{
+"cacheRead":"0.02",
+"input":"0.15",
+"model":"Nemotron 3.5 Super VL 120B A12B",
+"modelId":"nvidia/NVIDIA-Nemotron-3.5-Super-VL",
+"output":"0.5",
+"provider":"DeepInfra"
+},
+"nemotron-3.5-super-vl-120b-a12b|huggingface":{
+"cacheRead":"0.08",
+"input":"0.1",
+"model":"Nemotron 3.5 Super VL 120B A12B",
+"modelId":"nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16",
+"output":"0.4",
+"provider":"Hugging Face"
+},
+"nemotron-3.5-super-vl-120b-a12b|nano-gpt":{
+"cacheRead":"0.02",
+"input":"0.15",
+"model":"Nemotron 3.5 Super VL 120B A12B",
+"modelId":"nvidia/nemotron-3.5-super-vl",
+"output":"0.5",
+"provider":"NanoGPT"
+},
+"nemotron-3.5-super-vl-120b-a12b|nebius":{
+"cacheRead":"0.06",
+"input":"0.3",
+"model":"Nemotron 3.5 Super VL 120B A12B",
+"modelId":"nvidia/Nemotron-3.5-Super-VL",
+"output":"0.9",
+"provider":"Nebius"
+},
+"nemotron-3.5-super-vl-120b-a12b|openrouter":{
+"cacheRead":"0.02",
+"input":"0.15",
+"model":"Nemotron 3.5 Super VL 120B A12B",
+"modelId":"nvidia/nemotron-3.5-super-vl",
+"output":"0.47",
+"provider":"OpenRouter"
+},
+"nemotron-3.5-super-vl-120b-a12b|togetherai":{
+"cacheRead":"0.02",
+"input":"0.15",
+"model":"Nemotron 3.5 Super VL 120B A12B",
+"modelId":"nvidia/NVIDIA-Nemotron-3.5-Super-VL",
+"output":"0.5",
+"provider":"Together AI"
+},
+"nemotron-3.5-super-vl-120b-a12b|vercel":{
+"cacheRead":"0.04",
+"input":"0.2",
+"model":"Nemotron 3.5 Super VL 120B A12B",
+"modelId":"nvidia/nemotron-3.5-super-vl",
+"output":"0.5",
+"provider":"Vercel AI Gateway"
+},
+"qwen2.5-72b-instruct|deepinfra":{
+"cacheRead":null,
+"input":"0.36",
+"model":"Qwen2.5 72B Instruct",
+"modelId":"Qwen/Qwen2.5-72B-Instruct",
+"output":"0.4",
+"provider":"DeepInfra"
+},
+"qwen2.5-72b-instruct|huggingface":{
+"cacheRead":null,
+"input":"0.36",
+"model":"Qwen2.5 72B Instruct",
+"modelId":"Qwen/Qwen2.5-72B-Instruct",
+"output":"0.4",
+"provider":"Hugging Face"
+},
+"qwen2.5-72b-instruct|openrouter":{
+"cacheRead":null,
+"input":"0.36",
+"model":"Qwen2.5 72B Instruct",
+"modelId":"qwen/qwen-2.5-72b-instruct",
+"output":"0.4",
+"provider":"OpenRouter"
+},
+"qwen2.5-72b-instruct|siliconflow":{
+"cacheRead":null,
+"input":"0.59",
+"model":"Qwen2.5 72B Instruct",
+"modelId":"Qwen/Qwen2.5-72B-Instruct",
+"output":"0.59",
+"provider":"SiliconFlow"
+},
+"qwen2.5-72b-instruct|siliconflow-cn":{
+"cacheRead":null,
+"input":"0.61721808",
+"model":"Qwen2.5 72B Instruct",
+"modelId":"Qwen/Qwen2.5-72B-Instruct",
+"output":"0.61721808",
+"provider":"SiliconFlow (China)"
+},
+"qwen2.5-coder-32b-instruct|huggingface":{
+"cacheRead":null,
+"input":"0.66",
+"model":"Qwen2.5-Coder-32B-Instruct",
+"modelId":"Qwen/Qwen2.5-Coder-32B-Instruct",
+"output":"1",
+"provider":"Hugging Face"
+},
+"qwen2.5-coder-32b-instruct|nano-gpt":{
+"cacheRead":"0.1003",
+"input":"0.2006",
+"model":"Qwen2.5-Coder-32B-Instruct",
+"modelId":"qwen/qwen2.5-coder-32b-instruct",
+"output":"0.2006",
+"provider":"NanoGPT"
+},
+"qwen2.5-coder-32b-instruct|openrouter":{
+"cacheRead":null,
+"input":"0.66",
+"model":"Qwen2.5-Coder-32B-Instruct",
+"modelId":"qwen/qwen-2.5-coder-32b-instruct",
+"output":"1",
+"provider":"OpenRouter"
+},
+"qwen3-14b|deepinfra":{
+"cacheRead":null,
+"input":"0.12",
+"model":"Qwen3 14B",
+"modelId":"Qwen/Qwen3-14B",
+"output":"0.24",
+"provider":"DeepInfra"
+},
+"qwen3-14b|huggingface":{
+"cacheRead":null,
+"input":"0.12",
+"model":"Qwen3 14B",
+"modelId":"Qwen/Qwen3-14B",
+"output":"0.24",
+"provider":"Hugging Face"
+},
+"qwen3-14b|nano-gpt":{
+"cacheRead":"0.04",
+"input":"0.08",
+"model":"Qwen3 14B",
+"modelId":"qwen/qwen3-14b",
+"output":"0.24",
+"provider":"NanoGPT"
+},
+"qwen3-14b|openrouter":{
+"cacheRead":null,
+"input":"0.12",
+"model":"Qwen3 14B",
+"modelId":"qwen/qwen3-14b",
+"output":"0.24",
+"provider":"OpenRouter"
+},
+"qwen3-14b|siliconflow":{
+"cacheRead":null,
+"input":"0.07",
+"model":"Qwen3 14B",
+"modelId":"Qwen/Qwen3-14B",
+"output":"0.28",
+"provider":"SiliconFlow"
+},
+"qwen3-14b|siliconflow-cn":{
+"cacheRead":null,
+"input":"0.07472374",
+"model":"Qwen3 14B",
+"modelId":"Qwen/Qwen3-14B",
+"output":"0.29889496",
+"provider":"SiliconFlow (China)"
+},
+"qwen3-14b|vercel":{
+"cacheRead":null,
+"input":"0.12",
+"model":"Qwen3 14B",
+"modelId":"alibaba/qwen-3-14b",
+"output":"0.24",
+"provider":"Vercel AI Gateway"
+},
+"qwen3-235b-a22b-instruct-2507|amazon-bedrock":{
+"cacheRead":null,
+"input":"0.22",
+"model":"Qwen3 235B-A22B Instruct 2507",
+"modelId":"qwen.qwen3-235b-a22b-2507-v1:0",
+"output":"0.88",
+"provider":"Amazon Bedrock"
+},
+"qwen3-235b-a22b-instruct-2507|deepinfra":{
+"cacheRead":null,
+"input":"0.09",
+"model":"Qwen3 235B-A22B Instruct 2507",
+"modelId":"Qwen/Qwen3-235B-A22B-Instruct-2507",
+"output":"0.55",
+"provider":"DeepInfra"
+},
+"qwen3-235b-a22b-instruct-2507|huggingface":{
+"cacheRead":null,
+"input":"0.09",
+"model":"Qwen3 235B-A22B Instruct 2507",
+"modelId":"Qwen/Qwen3-235B-A22B-Instruct-2507",
+"output":"0.55",
+"provider":"Hugging Face"
+},
+"qwen3-235b-a22b-instruct-2507|nano-gpt":{
+"cacheRead":"0.047475",
+"input":"0.09495",
+"model":"Qwen3 235B-A22B Instruct 2507",
+"modelId":"qwen/qwen3-235b-a22b-instruct-2507",
+"output":"0.58025",
+"provider":"NanoGPT"
+},
+"qwen3-235b-a22b-instruct-2507|openrouter":{
+"cacheRead":"0.05",
+"input":"0.14",
+"model":"Qwen3 235B-A22B Instruct 2507",
+"modelId":"qwen/qwen3-235b-a22b-2507",
+"output":"0.8",
+"provider":"OpenRouter"
+},
+"qwen3-30b-a3b-instruct-2507|huggingface":{
+"cacheRead":"0.1",
+"input":"0.1",
+"model":"Qwen3 30B-A3B Instruct 2507",
+"modelId":"Qwen/Qwen3-30B-A3B-Instruct-2507",
+"output":"0.3",
+"provider":"Hugging Face"
+},
+"qwen3-30b-a3b-instruct-2507|nano-gpt":{
+"cacheRead":"0.1",
+"input":"0.2",
+"model":"Qwen3 30B-A3B Instruct 2507",
+"modelId":"qwen/qwen3-30b-a3b-instruct-2507",
+"output":"0.5",
+"provider":"NanoGPT"
+},
+"qwen3-30b-a3b-instruct-2507|nebius":{
+"cacheRead":"0.1",
+"input":"0.1",
+"model":"Qwen3 30B-A3B Instruct 2507",
+"modelId":"Qwen/Qwen3-30B-A3B-Instruct-2507",
+"output":"0.3",
+"provider":"Nebius"
+},
+"qwen3-30b-a3b-instruct-2507|openrouter":{
+"cacheRead":"0.1",
+"input":"0.1",
+"model":"Qwen3 30B-A3B Instruct 2507",
+"modelId":"qwen/qwen3-30b-a3b-instruct-2507",
+"output":"0.3",
+"provider":"OpenRouter"
+},
+"qwen3-30b-a3b-instruct-2507|siliconflow":{
+"cacheRead":null,
+"input":"0.09",
+"model":"Qwen3 30B-A3B Instruct 2507",
+"modelId":"Qwen/Qwen3-30B-A3B-Instruct-2507",
+"output":"0.3",
+"provider":"SiliconFlow"
+},
+"qwen3-30b-a3b-instruct-2507|siliconflow-cn":{
+"cacheRead":null,
+"input":"0.10461323",
+"model":"Qwen3 30B-A3B Instruct 2507",
+"modelId":"Qwen/Qwen3-30B-A3B-Instruct-2507",
+"output":"0.41845294",
+"provider":"SiliconFlow (China)"
+},
+"qwen3-30b-a3b|deepinfra":{
+"cacheRead":null,
+"input":"0.12",
+"model":"Qwen3 30B A3B",
+"modelId":"Qwen/Qwen3-30B-A3B",
+"output":"0.5",
+"provider":"DeepInfra"
+},
+"qwen3-30b-a3b|huggingface":{
+"cacheRead":null,
+"input":"0.12",
+"model":"Qwen3 30B A3B",
+"modelId":"Qwen/Qwen3-30B-A3B",
+"output":"0.5",
+"provider":"Hugging Face"
+},
+"qwen3-30b-a3b|nano-gpt":{
+"cacheRead":"0.12",
+"input":"0.12",
+"model":"Qwen3 30B A3B",
+"modelId":"qwen/qwen3-30b-a3b",
+"output":"0.5",
+"provider":"NanoGPT"
+},
+"qwen3-30b-a3b|openrouter":{
+"cacheRead":null,
+"input":"0.12",
+"model":"Qwen3 30B A3B",
+"modelId":"qwen/qwen3-30b-a3b",
+"output":"0.5",
+"provider":"OpenRouter"
+},
+"qwen3-30b-a3b|vercel":{
+"cacheRead":null,
+"input":"0.12",
+"model":"Qwen3 30B A3B",
+"modelId":"alibaba/qwen-3-30b",
+"output":"0.5",
+"provider":"Vercel AI Gateway"
+},
+"qwen3-32b|amazon-bedrock":{
+"cacheRead":null,
+"input":"0.15",
+"model":"Qwen3 32B",
+"modelId":"qwen.qwen3-32b-v1:0",
+"output":"0.6",
+"provider":"Amazon Bedrock"
+},
+"qwen3-32b|deepinfra":{
+"cacheRead":null,
+"input":"0.08",
+"model":"Qwen3 32B",
+"modelId":"Qwen/Qwen3-32B",
+"output":"0.28",
+"provider":"DeepInfra"
+},
+"qwen3-32b|huggingface":{
+"cacheRead":null,
+"input":"0.08",
+"model":"Qwen3 32B",
+"modelId":"Qwen/Qwen3-32B",
+"output":"0.28",
+"provider":"Hugging Face"
+},
+"qwen3-32b|nano-gpt":{
+"cacheRead":"0.08",
+"input":"0.08",
+"model":"Qwen3 32B",
+"modelId":"qwen/qwen3-32b",
+"output":"0.28",
+"provider":"NanoGPT"
+},
+"qwen3-32b|openrouter":{
+"cacheRead":null,
+"input":"0.08",
+"model":"Qwen3 32B",
+"modelId":"qwen/qwen3-32b",
+"output":"0.28",
+"provider":"OpenRouter"
+},
+"qwen3-32b|siliconflow":{
+"cacheRead":null,
+"input":"0.14",
+"model":"Qwen3 32B",
+"modelId":"Qwen/Qwen3-32B",
+"output":"0.57",
+"provider":"SiliconFlow"
+},
+"qwen3-32b|siliconflow-cn":{
+"cacheRead":null,
+"input":"0.14944748",
+"model":"Qwen3 32B",
+"modelId":"Qwen/Qwen3-32B",
+"output":"0.59778991",
+"provider":"SiliconFlow (China)"
+},
+"qwen3-32b|vercel":{
+"cacheRead":null,
+"input":"0.15",
+"model":"Qwen3 32B",
+"modelId":"alibaba/qwen-3-32b",
+"output":"0.6",
+"provider":"Vercel AI Gateway"
+},
+"qwen3-coder-30b-a3b-instruct|amazon-bedrock":{
+"cacheRead":null,
+"input":"0.15",
+"model":"Qwen3-Coder 30B-A3B Instruct",
+"modelId":"qwen.qwen3-coder-30b-a3b-v1:0",
+"output":"0.6",
+"provider":"Amazon Bedrock"
+},
+"qwen3-coder-30b-a3b-instruct|huggingface":{
+"cacheRead":null,
+"input":"0.15",
+"model":"Qwen3-Coder 30B-A3B Instruct",
+"modelId":"Qwen/Qwen3-Coder-30B-A3B-Instruct",
+"output":"0.6",
+"provider":"Hugging Face"
+},
+"qwen3-coder-30b-a3b-instruct|nano-gpt":{
+"cacheRead":"0.05",
+"input":"0.1",
+"model":"Qwen3-Coder 30B-A3B Instruct",
+"modelId":"qwen/qwen3-coder-30b-a3b-instruct",
+"output":"0.4",
+"provider":"NanoGPT"
+},
+"qwen3-coder-30b-a3b-instruct|openrouter":{
+"cacheRead":null,
+"input":"0.07",
+"model":"Qwen3-Coder 30B-A3B Instruct",
+"modelId":"qwen/qwen3-coder-30b-a3b-instruct",
+"output":"0.28",
+"provider":"OpenRouter"
+},
+"qwen3-coder-30b-a3b-instruct|siliconflow":{
+"cacheRead":null,
+"input":"0.07",
+"model":"Qwen3-Coder 30B-A3B Instruct",
+"modelId":"Qwen/Qwen3-Coder-30B-A3B-Instruct",
+"output":"0.28",
+"provider":"SiliconFlow"
+},
+"qwen3-coder-30b-a3b-instruct|vercel":{
+"cacheRead":null,
+"input":"0.15",
+"model":"Qwen3-Coder 30B-A3B Instruct",
+"modelId":"alibaba/qwen3-coder-30b-a3b",
+"output":"0.6",
+"provider":"Vercel AI Gateway"
+},
+"qwen3-coder-480b-a35b-instruct|amazon-bedrock":{
+"cacheRead":null,
+"input":"0.45",
+"model":"Qwen3-Coder 480B-A35B Instruct",
+"modelId":"qwen.qwen3-coder-480b-a35b-v1:0",
+"output":"1.8",
+"provider":"Amazon Bedrock"
+},
+"qwen3-coder-480b-a35b-instruct|deepinfra":{
+"cacheRead":"0.1",
+"input":"0.3",
+"model":"Qwen3-Coder 480B-A35B Instruct",
+"modelId":"Qwen/Qwen3-Coder-480B-A35B-Instruct-Turbo",
+"output":"1",
+"provider":"DeepInfra"
+},
+"qwen3-coder-480b-a35b-instruct|huggingface":{
+"cacheRead":"0.1",
+"input":"0.3",
+"model":"Qwen3-Coder 480B-A35B Instruct",
+"modelId":"Qwen/Qwen3-Coder-480B-A35B-Instruct",
+"output":"1",
+"provider":"Hugging Face"
+},
+"qwen3-coder-480b-a35b-instruct|nano-gpt":{
+"cacheRead":"0.1",
+"input":"0.3",
+"model":"Qwen3-Coder 480B-A35B Instruct",
+"modelId":"qwen/qwen3-coder",
+"output":"1",
+"provider":"NanoGPT"
+},
+"qwen3-coder-480b-a35b-instruct|openrouter":{
+"cacheRead":"0.1",
+"input":"0.3",
+"model":"Qwen3-Coder 480B-A35B Instruct",
+"modelId":"qwen/qwen3-coder",
+"output":"1",
+"provider":"OpenRouter"
+},
+"qwen3-coder-480b-a35b-instruct|siliconflow":{
+"cacheRead":null,
+"input":"0.25",
+"model":"Qwen3-Coder 480B-A35B Instruct",
+"modelId":"Qwen/Qwen3-Coder-480B-A35B-Instruct",
+"output":"1",
+"provider":"SiliconFlow"
+},
+"qwen3-coder-next|amazon-bedrock":{
+"cacheRead":null,
+"input":"0.5",
+"model":"Qwen3 Coder Next",
+"modelId":"qwen.qwen3-coder-next",
+"output":"1.2",
+"provider":"Amazon Bedrock"
+},
+"qwen3-coder-next|huggingface":{
+"cacheRead":"0.07",
+"input":"0.12",
+"model":"Qwen3 Coder Next",
+"modelId":"Qwen/Qwen3-Coder-Next",
+"output":"0.8",
+"provider":"Hugging Face"
+},
+"qwen3-coder-next|nano-gpt":{
+"cacheRead":"0.07",
+"input":"0.12",
+"model":"Qwen3 Coder Next",
+"modelId":"qwen/qwen3-coder-next",
+"output":"0.8",
+"provider":"NanoGPT"
+},
+"qwen3-coder-next|openrouter":{
+"cacheRead":"0.07",
+"input":"0.12",
+"model":"Qwen3 Coder Next",
+"modelId":"qwen/qwen3-coder-next",
+"output":"0.8",
+"provider":"OpenRouter"
+},
+"qwen3-coder-next|vercel":{
+"cacheRead":null,
+"input":"0.5",
+"model":"Qwen3 Coder Next",
+"modelId":"alibaba/qwen3-coder-next",
+"output":"1.2",
+"provider":"Vercel AI Gateway"
+},
+"qwen3-next-80b-a3b-instruct|aimlapi":{
+"cacheRead":null,
+"input":"0.1587",
+"model":"Qwen3-Next 80B-A3B Instruct",
+"modelId":"alibaba/qwen3-next-80b-a3b-instruct",
+"output":"1.2696",
+"provider":"AI/ML API"
+},
+"qwen3-next-80b-a3b-instruct|amazon-bedrock":{
+"cacheRead":null,
+"input":"0.15",
+"model":"Qwen3-Next 80B-A3B Instruct",
+"modelId":"qwen.qwen3-next-80b-a3b",
+"output":"1.2",
+"provider":"Amazon Bedrock"
+},
+"qwen3-next-80b-a3b-instruct|deepinfra":{
+"cacheRead":null,
+"input":"0.09",
+"model":"Qwen3-Next 80B-A3B Instruct",
+"modelId":"Qwen/Qwen3-Next-80B-A3B-Instruct",
+"output":"1.1",
+"provider":"DeepInfra"
+},
+"qwen3-next-80b-a3b-instruct|huggingface":{
+"cacheRead":null,
+"input":"0.09",
+"model":"Qwen3-Next 80B-A3B Instruct",
+"modelId":"Qwen/Qwen3-Next-80B-A3B-Instruct",
+"output":"1.1",
+"provider":"Hugging Face"
+},
+"qwen3-next-80b-a3b-instruct|nano-gpt":{
+"cacheRead":"0.09",
+"input":"0.09",
+"model":"Qwen3-Next 80B-A3B Instruct",
+"modelId":"qwen/qwen3-next-80b-a3b-instruct",
+"output":"1.1",
+"provider":"NanoGPT"
+},
+"qwen3-next-80b-a3b-instruct|openrouter":{
+"cacheRead":"0.07",
+"input":"0.1",
+"model":"Qwen3-Next 80B-A3B Instruct",
+"modelId":"qwen/qwen3-next-80b-a3b-instruct",
+"output":"1.1",
+"provider":"OpenRouter"
+},
+"qwen3-next-80b-a3b-instruct|vercel":{
+"cacheRead":null,
+"input":"0.09",
+"model":"Qwen3-Next 80B-A3B Instruct",
+"modelId":"alibaba/qwen3-next-80b-a3b-instruct",
+"output":"1.1",
+"provider":"Vercel AI Gateway"
+},
+"qwen3-vl-235b-a22b-instruct|amazon-bedrock":{
+"cacheRead":null,
+"input":"0.53",
+"model":"Qwen3 VL 235B A22B Instruct",
+"modelId":"qwen.qwen3-vl-235b-a22b",
+"output":"2.66",
+"provider":"Amazon Bedrock"
+},
+"qwen3-vl-235b-a22b-instruct|deepinfra":{
+"cacheRead":"0.11",
+"input":"0.2",
+"model":"Qwen3 VL 235B A22B Instruct",
+"modelId":"Qwen/Qwen3-VL-235B-A22B-Instruct",
+"output":"0.88",
+"provider":"DeepInfra"
+},
+"qwen3-vl-235b-a22b-instruct|huggingface":{
+"cacheRead":"0.11",
+"input":"0.2",
+"model":"Qwen3 VL 235B A22B Instruct",
+"modelId":"Qwen/Qwen3-VL-235B-A22B-Instruct",
+"output":"0.88",
+"provider":"Hugging Face"
+},
+"qwen3-vl-235b-a22b-instruct|nano-gpt":{
+"cacheRead":"0.15",
+"input":"0.3",
+"model":"Qwen3 VL 235B A22B Instruct",
+"modelId":"qwen/qwen3-vl-235b-a22b-instruct",
+"output":"1.9",
+"provider":"NanoGPT"
+},
+"qwen3-vl-235b-a22b-instruct|openrouter":{
+"cacheRead":"0.1",
+"input":"0.21",
+"model":"Qwen3 VL 235B A22B Instruct",
+"modelId":"qwen/qwen3-vl-235b-a22b-instruct",
+"output":"1.9",
+"provider":"OpenRouter"
+},
+"qwen3-vl-30b-a3b-instruct|deepinfra":{
+"cacheRead":null,
+"input":"0.15",
+"model":"Qwen3 VL 30B A3B Instruct",
+"modelId":"Qwen/Qwen3-VL-30B-A3B-Instruct",
+"output":"0.6",
+"provider":"DeepInfra"
+},
+"qwen3-vl-30b-a3b-instruct|huggingface":{
+"cacheRead":null,
+"input":"0.15",
+"model":"Qwen3 VL 30B A3B Instruct",
+"modelId":"Qwen/Qwen3-VL-30B-A3B-Instruct",
+"output":"0.6",
+"provider":"Hugging Face"
+},
+"qwen3-vl-30b-a3b-instruct|novita-ai":{
+"cacheRead":null,
+"input":"0.2",
+"model":"Qwen3 VL 30B A3B Instruct",
+"modelId":"qwen/qwen3-vl-30b-a3b-instruct",
+"output":"0.7",
+"provider":"Novita AI"
+},
+"qwen3-vl-30b-a3b-instruct|openrouter":{
+"cacheRead":null,
+"input":"0.15",
+"model":"Qwen3 VL 30B A3B Instruct",
+"modelId":"qwen/qwen3-vl-30b-a3b-instruct",
+"output":"0.6",
+"provider":"OpenRouter"
+},
+"qwen3-vl-30b-a3b-instruct|siliconflow":{
+"cacheRead":null,
+"input":"0.29",
+"model":"Qwen3 VL 30B A3B Instruct",
+"modelId":"Qwen/Qwen3-VL-30B-A3B-Instruct",
+"output":"1",
+"provider":"SiliconFlow"
+},
+"qwen3-vl-30b-a3b-instruct|siliconflow-cn":{
+"cacheRead":null,
+"input":"0.10461323",
+"model":"Qwen3 VL 30B A3B Instruct",
+"modelId":"Qwen/Qwen3-VL-30B-A3B-Instruct",
+"output":"0.41845294",
+"provider":"SiliconFlow (China)"
+},
+"qwen3-vl-8b-instruct|huggingface":{
+"cacheRead":"0.12",
+"input":"0.25",
+"model":"Qwen3 VL 8B Instruct",
+"modelId":"Qwen/Qwen3-VL-8B-Instruct",
+"output":"0.75",
+"provider":"Hugging Face"
+},
+"qwen3-vl-8b-instruct|openrouter":{
+"cacheRead":"0.12",
+"input":"0.25",
+"model":"Qwen3 VL 8B Instruct",
+"modelId":"qwen/qwen3-vl-8b-instruct",
+"output":"0.75",
+"provider":"OpenRouter"
+},
+"qwen3-vl-8b-instruct|siliconflow":{
+"cacheRead":null,
+"input":"0.18",
+"model":"Qwen3 VL 8B Instruct",
+"modelId":"Qwen/Qwen3-VL-8B-Instruct",
+"output":"0.68",
+"provider":"SiliconFlow"
+},
+"qwen3-vl-8b-instruct|siliconflow-cn":{
+"cacheRead":null,
+"input":"0.07472374",
+"model":"Qwen3 VL 8B Instruct",
+"modelId":"Qwen/Qwen3-VL-8B-Instruct",
+"output":"0.29889496",
+"provider":"SiliconFlow (China)"
+},
+"qwen3.5-122b-a10b|alibaba":{
+"cacheRead":null,
+"input":"0.4",
+"model":"Qwen3.5 122B-A10B",
+"modelId":"qwen3.5-122b-a10b",
+"output":"3.2",
+"provider":"Alibaba Cloud"
+},
+"qwen3.5-122b-a10b|alibaba-cn":{
+"cacheRead":null,
+"input":"0.119773",
+"model":"Qwen3.5 122B-A10B",
+"modelId":"qwen3.5-122b-a10b",
+"output":"0.958184",
+"provider":"Alibaba Cloud (China)"
+},
+"qwen3.5-122b-a10b|nano-gpt":{
+"cacheRead":"0.2",
+"input":"0.4",
+"model":"Qwen3.5 122B-A10B",
+"modelId":"qwen/qwen3.5-122b-a10b",
+"output":"3.2",
+"provider":"NanoGPT"
+},
+"qwen3.5-122b-a10b|novita-ai":{
+"cacheRead":null,
+"input":"0.4",
+"model":"Qwen3.5 122B-A10B",
+"modelId":"qwen/qwen3.5-122b-a10b",
+"output":"3.2",
+"provider":"Novita AI"
+},
+"qwen3.5-122b-a10b|openrouter":{
+"cacheRead":null,
+"input":"0.26",
+"model":"Qwen3.5 122B-A10B",
+"modelId":"qwen/qwen3.5-122b-a10b",
+"output":"2.08",
+"provider":"OpenRouter"
+},
+"qwen3.5-122b-a10b|siliconflow":{
+"cacheRead":null,
+"input":"0.26",
+"model":"Qwen3.5 122B-A10B",
+"modelId":"Qwen/Qwen3.5-122B-A10B",
+"output":"2.08",
+"provider":"SiliconFlow"
+},
+"qwen3.5-27b|alibaba":{
+"cacheRead":null,
+"input":"0.3",
+"model":"Qwen3.5 27B",
+"modelId":"qwen3.5-27b",
+"output":"2.4",
+"provider":"Alibaba Cloud"
+},
+"qwen3.5-27b|alibaba-cn":{
+"cacheRead":null,
+"input":"0.08983",
+"model":"Qwen3.5 27B",
+"modelId":"qwen3.5-27b",
+"output":"0.718638",
+"provider":"Alibaba Cloud (China)"
+},
+"qwen3.5-27b|deepinfra":{
+"cacheRead":null,
+"input":"0.26",
+"model":"Qwen3.5 27B",
+"modelId":"Qwen/Qwen3.5-27B",
+"output":"2.6",
+"provider":"DeepInfra"
+},
+"qwen3.5-27b|huggingface":{
+"cacheRead":null,
+"input":"0.26",
+"model":"Qwen3.5 27B",
+"modelId":"Qwen/Qwen3.5-27B",
+"output":"2.6",
+"provider":"Hugging Face"
+},
+"qwen3.5-27b|nano-gpt":{
+"cacheRead":"0.018",
+"input":"0.18",
+"model":"Qwen3.5 27B",
+"modelId":"qwen/qwen3.5-27b",
+"output":"1.5",
+"provider":"NanoGPT"
+},
+"qwen3.5-27b|novita-ai":{
+"cacheRead":null,
+"input":"0.3",
+"model":"Qwen3.5 27B",
+"modelId":"qwen/qwen3.5-27b",
+"output":"2.4",
+"provider":"Novita AI"
+},
+"qwen3.5-27b|openrouter":{
+"cacheRead":null,
+"input":"0.26",
+"model":"Qwen3.5 27B",
+"modelId":"qwen/qwen3.5-27b",
+"output":"2.6",
+"provider":"OpenRouter"
+},
+"qwen3.5-27b|requesty":{
+"cacheRead":null,
+"input":"0.26",
+"model":"Qwen3.5 27B",
+"modelId":"qwen3.5-27b",
+"output":"2.6",
+"provider":"Requesty"
+},
+"qwen3.5-27b|siliconflow":{
+"cacheRead":null,
+"input":"0.25",
+"model":"Qwen3.5 27B",
+"modelId":"Qwen/Qwen3.5-27B",
+"output":"2",
+"provider":"SiliconFlow"
+},
+"qwen3.5-27b|siliconflow-cn":{
+"cacheRead":null,
+"input":"0.08966849",
+"model":"Qwen3.5 27B",
+"modelId":"Qwen/Qwen3.5-27B",
+"output":"0.71734789",
+"provider":"SiliconFlow (China)"
+},
+"qwen3.5-35b-a3b|alibaba":{
+"cacheRead":null,
+"input":"0.25",
+"model":"Qwen3.5 35B-A3B",
+"modelId":"qwen3.5-35b-a3b",
+"output":"2",
+"provider":"Alibaba Cloud"
+},
+"qwen3.5-35b-a3b|alibaba-cn":{
+"cacheRead":null,
+"input":"0.059887",
+"model":"Qwen3.5 35B-A3B",
+"modelId":"qwen3.5-35b-a3b",
+"output":"0.479092",
+"provider":"Alibaba Cloud (China)"
+},
+"qwen3.5-35b-a3b|deepinfra":{
+"cacheRead":"0.05",
+"input":"0.14",
+"model":"Qwen3.5 35B-A3B",
+"modelId":"Qwen/Qwen3.5-35B-A3B",
+"output":"1",
+"provider":"DeepInfra"
+},
+"qwen3.5-35b-a3b|huggingface":{
+"cacheRead":"0.05",
+"input":"0.14",
+"model":"Qwen3.5 35B-A3B",
+"modelId":"Qwen/Qwen3.5-35B-A3B",
+"output":"1",
+"provider":"Hugging Face"
+},
+"qwen3.5-35b-a3b|nano-gpt":{
+"cacheRead":"0.05",
+"input":"0.14",
+"model":"Qwen3.5 35B-A3B",
+"modelId":"qwen/qwen3.5-35b-a3b",
+"output":"1",
+"provider":"NanoGPT"
+},
+"qwen3.5-35b-a3b|novita-ai":{
+"cacheRead":null,
+"input":"0.25",
+"model":"Qwen3.5 35B-A3B",
+"modelId":"qwen/qwen3.5-35b-a3b",
+"output":"2",
+"provider":"Novita AI"
+},
+"qwen3.5-35b-a3b|openrouter":{
+"cacheRead":"0.05",
+"input":"0.14",
+"model":"Qwen3.5 35B-A3B",
+"modelId":"qwen/qwen3.5-35b-a3b",
+"output":"1",
+"provider":"OpenRouter"
+},
+"qwen3.5-35b-a3b|requesty":{
+"cacheRead":"0.05",
+"input":"0.14",
+"model":"Qwen3.5 35B-A3B",
+"modelId":"qwen3.5-35b-a3b",
+"output":"1",
+"provider":"Requesty"
+},
+"qwen3.5-35b-a3b|siliconflow":{
+"cacheRead":"0.15",
+"input":"0.24",
+"model":"Qwen3.5 35B-A3B",
+"modelId":"Qwen/Qwen3.5-35B-A3B",
+"output":"1.8",
+"provider":"SiliconFlow"
+},
+"qwen3.5-35b-a3b|siliconflow-cn":{
+"cacheRead":null,
+"input":"0.05977899",
+"model":"Qwen3.5 35B-A3B",
+"modelId":"Qwen/Qwen3.5-35B-A3B",
+"output":"0.47823193",
+"provider":"SiliconFlow (China)"
+},
+"qwen3.5-397b-a17b|alibaba":{
+"cacheRead":null,
+"input":"0.6",
+"model":"Qwen3.5 397B-A17B",
+"modelId":"qwen3.5-397b-a17b",
+"output":"3.6",
+"provider":"Alibaba Cloud"
+},
+"qwen3.5-397b-a17b|alibaba-cn":{
+"cacheRead":null,
+"input":"0.172",
+"model":"Qwen3.5 397B-A17B",
+"modelId":"qwen3.5-397b-a17b",
+"output":"1.032",
+"provider":"Alibaba Cloud (China)"
+},
+"qwen3.5-397b-a17b|deepinfra":{
+"cacheRead":"0.22",
+"input":"0.45",
+"model":"Qwen3.5 397B-A17B",
+"modelId":"Qwen/Qwen3.5-397B-A17B",
+"output":"3",
+"provider":"DeepInfra"
+},
+"qwen3.5-397b-a17b|huggingface":{
+"cacheRead":"0.22",
+"input":"0.45",
+"model":"Qwen3.5 397B-A17B",
+"modelId":"Qwen/Qwen3.5-397B-A17B",
+"output":"3",
+"provider":"Hugging Face"
+},
+"qwen3.5-397b-a17b|nano-gpt":{
+"cacheRead":"0.22",
+"input":"0.45",
+"model":"Qwen3.5 397B-A17B",
+"modelId":"qwen/qwen3.5-397b-a17b",
+"output":"3",
+"provider":"NanoGPT"
+},
+"qwen3.5-397b-a17b|novita-ai":{
+"cacheRead":null,
+"input":"0.6",
+"model":"Qwen3.5 397B-A17B",
+"modelId":"qwen/qwen3.5-397b-a17b",
+"output":"3.6",
+"provider":"Novita AI"
+},
+"qwen3.5-397b-a17b|openrouter":{
+"cacheRead":"0.3",
+"input":"0.5",
+"model":"Qwen3.5 397B-A17B",
+"modelId":"qwen/qwen3.5-397b-a17b",
+"output":"3.6",
+"provider":"OpenRouter"
+},
+"qwen3.5-397b-a17b|siliconflow":{
+"cacheRead":null,
+"input":"0.39",
+"model":"Qwen3.5 397B-A17B",
+"modelId":"Qwen/Qwen3.5-397B-A17B",
+"output":"2.34",
+"provider":"SiliconFlow"
+},
+"qwen3.5-9b|deepinfra":{
+"cacheRead":null,
+"input":"0.1",
+"model":"Qwen3.5 9B",
+"modelId":"Qwen/Qwen3.5-9B",
+"output":"0.15",
+"provider":"DeepInfra"
+},
+"qwen3.5-9b|huggingface":{
+"cacheRead":"0.0765",
+"input":"0.085",
+"model":"Qwen3.5 9B",
+"modelId":"Qwen/Qwen3.5-9B",
+"output":"0.125",
+"provider":"Hugging Face"
+},
+"qwen3.5-9b|nano-gpt":{
+"cacheRead":"0.05",
+"input":"0.1",
+"model":"Qwen3.5 9B",
+"modelId":"qwen/qwen3.5-9b",
+"output":"0.15",
+"provider":"NanoGPT"
+},
+"qwen3.5-9b|openrouter":{
+"cacheRead":"0.075",
+"input":"0.083",
+"model":"Qwen3.5 9B",
+"modelId":"qwen/qwen3.5-9b",
+"output":"0.122",
+"provider":"OpenRouter"
+},
+"qwen3.5-9b|siliconflow":{
+"cacheRead":null,
+"input":"0.1",
+"model":"Qwen3.5 9B",
+"modelId":"Qwen/Qwen3.5-9B",
+"output":"0.15",
+"provider":"SiliconFlow"
+},
+"qwen3.5-9b|siliconflow-cn":{
+"cacheRead":null,
+"input":"0.07472374",
+"model":"Qwen3.5 9B",
+"modelId":"Qwen/Qwen3.5-9B",
+"output":"0.59778991",
+"provider":"SiliconFlow (China)"
+},
+"qwen3.5-9b|togetherai":{
+"cacheRead":null,
+"input":"0.17",
+"model":"Qwen3.5 9B",
+"modelId":"Qwen/Qwen3.5-9B",
+"output":"0.25",
+"provider":"Together AI"
+},
+"qwen3.6-27b|alibaba":{
+"cacheRead":null,
+"input":"0.6",
+"model":"Qwen3.6 27B",
+"modelId":"qwen3.6-27b",
+"output":"3.6",
+"provider":"Alibaba Cloud"
+},
+"qwen3.6-27b|alibaba-cn":{
+"cacheRead":null,
+"input":"0.449149",
+"model":"Qwen3.6 27B",
+"modelId":"qwen3.6-27b",
+"output":"2.694894",
+"provider":"Alibaba Cloud (China)"
+},
+"qwen3.6-27b|deepinfra":{
+"cacheRead":null,
+"input":"0.32",
+"model":"Qwen3.6 27B",
+"modelId":"Qwen/Qwen3.6-27B",
+"output":"3.2",
+"provider":"DeepInfra"
+},
+"qwen3.6-27b|huggingface":{
+"cacheRead":null,
+"input":"0.32",
+"model":"Qwen3.6 27B",
+"modelId":"Qwen/Qwen3.6-27B",
+"output":"3.2",
+"provider":"Hugging Face"
+},
+"qwen3.6-27b|openrouter":{
+"cacheRead":"0.025",
+"input":"0.25",
+"model":"Qwen3.6 27B",
+"modelId":"qwen/qwen3.6-27b",
+"output":"2.43",
+"provider":"OpenRouter"
+},
+"qwen3.6-27b|siliconflow":{
+"cacheRead":null,
+"input":"0.3",
+"model":"Qwen3.6 27B",
+"modelId":"Qwen/Qwen3.6-27B",
+"output":"3.2",
+"provider":"SiliconFlow"
+},
+"qwen3.6-27b|siliconflow-cn":{
+"cacheRead":null,
+"input":"0.44980438",
+"model":"Qwen3.6 27B",
+"modelId":"Qwen/Qwen3.6-27B",
+"output":"2.69882628",
+"provider":"SiliconFlow (China)"
+},
+"qwen3.6-27b|vercel":{
+"cacheRead":null,
+"input":"0.6",
+"model":"Qwen3.6 27B",
+"modelId":"alibaba/qwen3.6-27b",
+"output":"3.6",
+"provider":"Vercel AI Gateway"
+},
+"qwen3.6-35b-a3b|alibaba":{
+"cacheRead":null,
+"input":"0.375",
+"model":"Qwen3.6 35B-A3B",
+"modelId":"qwen3.6-35b-a3b",
+"output":"2.25",
+"provider":"Alibaba Cloud"
+},
+"qwen3.6-35b-a3b|alibaba-cn":{
+"cacheRead":null,
+"input":"0.269489",
+"model":"Qwen3.6 35B-A3B",
+"modelId":"qwen3.6-35b-a3b",
+"output":"1.616936",
+"provider":"Alibaba Cloud (China)"
+},
+"qwen3.6-35b-a3b|deepinfra":{
+"cacheRead":"0.1",
+"input":"0.1",
+"model":"Qwen3.6 35B-A3B",
+"modelId":"Qwen/Qwen3.6-35B-A3B",
+"output":"0.95",
+"provider":"DeepInfra"
+},
+"qwen3.6-35b-a3b|huggingface":{
+"cacheRead":"0.035",
+"input":"0.1",
+"model":"Qwen3.6 35B-A3B",
+"modelId":"Qwen/Qwen3.6-35B-A3B",
+"output":"0.89",
+"provider":"Hugging Face"
+},
+"qwen3.6-35b-a3b|novita-ai":{
+"cacheRead":null,
+"input":"0.248",
+"model":"Qwen3.6 35B-A3B",
+"modelId":"qwen/qwen3.6-35b-a3b",
+"output":"1.485",
+"provider":"Novita AI"
+},
+"qwen3.6-35b-a3b|openrouter":{
+"cacheRead":"0.108",
+"input":"0.12",
+"model":"Qwen3.6 35B-A3B",
+"modelId":"qwen/qwen3.6-35b-a3b",
+"output":"0.9",
+"provider":"OpenRouter"
+},
+"qwen3.6-35b-a3b|siliconflow":{
+"cacheRead":"0.15",
+"input":"0.24",
+"model":"Qwen3.6 35B-A3B",
+"modelId":"Qwen/Qwen3.6-35B-A3B",
+"output":"1.8",
+"provider":"SiliconFlow"
+},
+"qwen3.6-35b-a3b|siliconflow-cn":{
+"cacheRead":null,
+"input":"0.26900546",
+"model":"Qwen3.6 35B-A3B",
+"modelId":"Qwen/Qwen3.6-35B-A3B",
+"output":"1.61403276",
+"provider":"SiliconFlow (China)"
+},
+"qwen3.6-35b-a3b|vercel":{
+"cacheRead":null,
+"input":"0.375",
+"model":"Qwen3.6 35B-A3B",
+"modelId":"alibaba/qwen3.6-35b-a3b",
+"output":"2.25",
+"provider":"Vercel AI Gateway"
+},
+"qwen3.8-2.4t-a95b|aimlapi":{
+"cacheRead":"0.529",
+"input":"2.645",
+"model":"Qwen3.8 2.4T A95B",
+"modelId":"alibaba/qwen3.8-2.4t-a95b",
+"output":"6.6125",
+"provider":"AI/ML API"
+},
+"qwen3.8-2.4t-a95b|fireworks-ai":{
+"cacheRead":"0.25",
+"input":"2",
+"model":"Qwen3.8 2.4T A95B",
+"modelId":"accounts/fireworks/models/qwen3p8-2p4t-a95b",
+"output":"6",
+"provider":"Fireworks AI"
+},
+"qwen3.8-2.4t-a95b|huggingface":{
+"cacheRead":"0.25",
+"input":"2",
+"model":"Qwen3.8 2.4T A95B",
+"modelId":"Qwen/Qwen3.8-2.4T-A95B",
+"output":"6",
+"provider":"Hugging Face"
+},
+"qwen3.8-2.4t-a95b|novita-ai":{
+"cacheRead":"0.25",
+"input":"2",
+"model":"Qwen3.8 2.4T A95B",
+"modelId":"qwen/qwen3.8-2.4t-a95b",
+"output":"6",
+"provider":"Novita AI"
+},
+"qwen3.8-2.4t-a95b|openrouter":{
+"cacheRead":"0.25",
+"input":"2",
+"model":"Qwen3.8 2.4T A95B",
+"modelId":"qwen/qwen3.8-2.4t-a95b",
+"output":"6",
+"provider":"OpenRouter"
+},
+"qwen3.8-2.4t-a95b|requesty":{
+"cacheRead":"0.2",
+"input":"2",
+"model":"Qwen3.8 2.4T A95B",
+"modelId":"qwen3.8-2.4T-A95B",
+"output":"6",
+"provider":"Requesty"
+},
+"qwen3.8-2.4t-a95b|siliconflow":{
+"cacheRead":"0.25",
+"input":"2",
+"model":"Qwen3.8 2.4T A95B",
+"modelId":"Qwen/Qwen3.8-2.4T-A95B",
+"output":"6",
+"provider":"SiliconFlow"
+},
+"qwen3.8-2.4t-a95b|vercel":{
+"cacheRead":"0.25",
+"input":"2",
+"model":"Qwen3.8 2.4T A95B",
+"modelId":"alibaba/qwen3.8-2.4t-a95b",
+"output":"6",
+"provider":"Vercel AI Gateway"
+},
+"qwen3.8-27b|aimlapi":{
+"cacheRead":null,
+"input":"0.4761",
+"model":"Qwen3.8 27B",
+"modelId":"alibaba/qwen3.8-27b",
+"output":"3.3856",
+"provider":"AI/ML API"
+},
+"qwen3.8-27b|deepinfra":{
+"cacheRead":"0.0375",
+"input":"0.15",
+"model":"Qwen3.8 27B",
+"modelId":"Qwen/Qwen3.8-27B",
+"output":"1.875",
+"provider":"DeepInfra"
+},
+"qwen3.8-27b|groq":{
+"cacheRead":null,
+"input":"0.8",
+"model":"Qwen3.8 27B",
+"modelId":"qwen/qwen3.8-27b",
+"output":"4",
+"provider":"Groq"
+},
+"qwen3.8-27b|huggingface":{
+"cacheRead":"0.018",
+"input":"0.04",
+"model":"Qwen3.8 27B",
+"modelId":"Qwen/Qwen3.8-27B",
+"output":"1.35",
+"provider":"Hugging Face"
+},
+"qwen3.8-27b|nebius":{
+"cacheRead":"0.1",
+"input":"0.45",
+"model":"Qwen3.8 27B",
+"modelId":"Qwen/Qwen3.8-27B",
+"output":"3",
+"provider":"Nebius"
+},
+"qwen3.8-27b|novita-ai":{
+"cacheRead":"0.085",
+"input":"0.42",
+"model":"Qwen3.8 27B",
+"modelId":"qwen/qwen3.8-27b",
+"output":"3",
+"provider":"Novita AI"
+},
+"qwen3.8-27b|openrouter":{
+"cacheRead":"0.059",
+"input":"0.06",
+"model":"Qwen3.8 27B",
+"modelId":"qwen/qwen3.8-27b",
+"output":"1.96",
+"provider":"OpenRouter"
+},
+"qwen3.8-27b|siliconflow-cn":{
+"cacheRead":null,
+"input":"0.44980438",
+"model":"Qwen3.8 27B",
+"modelId":"Qwen/Qwen3.8-27B",
+"output":"1.79921752",
+"provider":"SiliconFlow (China)"
+},
+"qwen3.8-27b|vercel":{
+"cacheRead":"0.1",
+"input":"0.5",
+"model":"Qwen3.8 27B",
+"modelId":"alibaba/qwen3.8-27b",
+"output":"3",
+"provider":"Vercel AI Gateway"
+},
+"qwen4-35b-a3b|alibaba":{
+"cacheRead":"0.003",
+"input":"0.06",
+"model":"Qwen4 35B-A3B",
+"modelId":"qwen4-35b-a3b",
+"output":"0.36",
+"provider":"Alibaba Cloud"
+},
+"qwen4-35b-a3b|alibaba-cn":{
+"cacheRead":"0.002997",
+"input":"0.059939",
+"model":"Qwen4 35B-A3B",
+"modelId":"qwen4-35b-a3b",
+"output":"0.359633",
+"provider":"Alibaba Cloud (China)"
+},
+"qwen4-35b-a3b|huggingface":{
+"cacheRead":null,
+"input":"0.04",
+"model":"Qwen4 35B-A3B",
+"modelId":"Qwen/Qwen4-35B-A3B",
+"output":"0.3",
+"provider":"Hugging Face"
+},
+"qwen4-35b-a3b|nano-gpt":{
+"cacheRead":"0.01",
+"input":"0.0225",
+"model":"Qwen4 35B-A3B",
+"modelId":"qwen/qwen4-35b-a3b",
+"output":"0.15",
+"provider":"NanoGPT"
+},
+"qwen4-35b-a3b|novita-ai":{
+"cacheRead":"0.02",
+"input":"0.057",
+"model":"Qwen4 35B-A3B",
+"modelId":"qwen/qwen4-35b-a3b",
+"output":"0.339",
+"provider":"Novita AI"
+},
+"qwen4-35b-a3b|openrouter":{
+"cacheRead":"0.003",
+"input":"0.06",
+"model":"Qwen4 35B-A3B",
+"modelId":"qwen/qwen4-35b-a3b",
+"output":"0.36",
+"provider":"OpenRouter"
+},
+"qwen4-35b-a3b|vercel":{
+"cacheRead":"0.003",
+"input":"0.06",
+"model":"Qwen4 35B-A3B",
+"modelId":"alibaba/qwen4-35b-a3b",
+"output":"0.36",
+"provider":"Vercel AI Gateway"
+}
+},
+"trackingSince":"2026-12-08T02:02:53Z",
+"version":"7f143ba933014a44"
+}

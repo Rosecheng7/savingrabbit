@@ -2,7 +2,7 @@
  "schema": "savingrabbit.methodology/v1",
  "version": {
   "id": "7f143ba933014a44",
-  "fetchedAt": "2026-12-08T02:02:53Z"
+  "fetchedAt": "2026-12-08T04:03:20Z"
  },
  "sources": [
   {
@@ -232,6 +232,21 @@
    "every provider not on the list above"
   ]
  },
+ "callRecipes": [
+  "Every row carries `call`: the provider's OpenAI-compatible base URL, the model id to send, and a conventional environment-variable name for the key.",
+  "Base URLs come from models.dev's provider record (`api`), used only when models.dev marks the provider OpenAI-compatible (`npm` @ai-sdk/openai-compatible) or the provider's own docs say the same URL takes the OpenAI SDK (OpenRouter). Otherwise `call` is null; no URL is guessed.",
+  "BlockRun paid rows use https://api.blockrun.ai/v1 with a BlockRun API key (https://blockrun.ai/docs/getting-started/enterprise-api). BlockRun's free rows use the documented no-key route https://blockrun.ai/api/v1 (https://blockrun.ai/free).",
+  "The env-var name is models.dev's suggestion (or BLOCKRUN_API_KEY); any name works."
+ ],
+ "capabilities": [
+  "tools, vision and reasoning come from each provider's own listing: models.dev's tool_call, input modalities (image) and reasoning flags, or the vision and reasoning tags in BlockRun's feed.",
+  "A capability the listing does not state is null, and /api/v1/cheapest treats null as not met. BlockRun's feed has no tools flag, so BlockRun rows never match needs=tools."
+ ],
+ "changes": [
+  "Each build is compared with the previous build's snapshot slice (data/price_state.json). A change is a provider row whose input, output or cache-read price differs, or a row added to or removed from the tables.",
+  "Removed means removed from SavingRabbit's tables: the provider dropped it, it stopped matching by id, or the model fell below the provider threshold.",
+  "Dates are the build's fetch time, not the moment the provider changed its price."
+ ],
  "notes": [
   "Hugging Face routes language-model requests through OpenRouter (since 2026-11-16), so their listed prices can be identical. Both rows are kept.",
   "China-region official sites (Alibaba Cloud China, Moonshot AI China, MiniMax China, SiliconFlow China, Zhipu AI bigmodel.cn) are kept and labelled 'China region'. Prices are in USD as models.dev lists them.",

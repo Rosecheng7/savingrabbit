@@ -83,7 +83,7 @@ As of 2026-12-08, 78 open-weight models (DeepSeek, Kimi, GLM, Qwen, MiniMax, gpt
 | [Nemotron 3.5 Lightning 30B A3B](https://savingrabbit.com/prices/nemotron-3.5-lightning/) | Nemotron | DeepInfra, Hugging Face, OpenRouter and Vercel AI Gateway | $0.06 | $0.16 | $0.03 | 8 |
 | [Nemotron 3.5 Super VL 120B A12B](https://savingrabbit.com/prices/nemotron-3.5-super-vl-120b-a12b/) | Nemotron | Hugging Face | $0.1 | $0.4 | $0.08 | 8 |
 
-Whole dataset: https://savingrabbit.com/prices.json · Query: `GET https://savingrabbit.com/api/v1/prices?model=<name>` · Methodology: https://savingrabbit.com/prices/methodology/
+https://savingrabbit.com/prices.json · `GET https://savingrabbit.com/api/v1/cheapest?needs=tools&min_context=128000` · `GET https://savingrabbit.com/api/v1/prices?model=<name>` · https://savingrabbit.com/prices/methodology/
 ---
-Web page: https://savingrabbit.com/prices/ · This page as JSON: https://savingrabbit.com/prices.json · Data version: 7f143ba933014a44 · Prices as of: 2026-12-08T02:02:53Z
+Web page: https://savingrabbit.com/prices/ · This page as JSON: https://savingrabbit.com/prices.json · Data version: 7f143ba933014a44 · Prices as of: 2026-12-08T04:03:20Z
 SavingRabbit is run by BlockRun. Price data: models.dev (MIT) and https://api.blockrun.ai/v1/models.

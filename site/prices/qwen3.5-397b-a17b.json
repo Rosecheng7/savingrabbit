@@ -2,10 +2,10 @@
  "schema": "savingrabbit.model-prices/v1",
  "version": {
   "id": "7f143ba933014a44",
-  "fetchedAt": "2026-12-08T02:02:53Z",
+  "fetchedAt": "2026-12-08T04:03:20Z",
   "sources": {
-   "models.dev": "2026-12-08T02:02:53Z",
-   "blockrun": "2026-12-08T02:03:09Z"
+   "models.dev": "2026-12-08T04:03:20Z",
+   "blockrun": "2026-12-08T04:03:26Z"
   }
  },
  "unit": "USD_PER_1M_TOKENS",
@@ -29,6 +29,7 @@
    "label": "Long output"
   }
  },
+ "dateModified": "2026-12-08T04:03:20Z",
  "model": {
   "slug": "qwen3.5-397b-a17b",
   "canonicalId": "alibaba/qwen3.5-397b-a17b",
@@ -73,10 +74,23 @@
     "contextWindow": 262144,
     "isBlockRun": false,
     "region": "CN",
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+     "model": "qwen3.5-397b-a17b",
+     "apiKeyEnv": "DASHSCOPE_API_KEY",
+     "auth": "bearer",
+     "docs": "https://www.alibabacloud.com/help/en/model-studio/models",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://www.alibabacloud.com/help/en/model-studio/models",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -100,10 +114,23 @@
     "contextWindow": 262144,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": false
+    },
+    "call": {
+     "baseUrl": "https://api.siliconflow.com/v1",
+     "model": "Qwen/Qwen3.5-397B-A17B",
+     "apiKeyEnv": "SILICONFLOW_API_KEY",
+     "auth": "bearer",
+     "docs": "https://cloud.siliconflow.com/models",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://cloud.siliconflow.com/models",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -127,10 +154,16 @@
     "contextWindow": 262144,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": null,
     "source": {
      "dataset": "models.dev",
      "url": "https://deepinfra.com/models",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -154,10 +187,23 @@
     "contextWindow": 262144,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://router.huggingface.co/v1",
+     "model": "Qwen/Qwen3.5-397B-A17B",
+     "apiKeyEnv": "HF_TOKEN",
+     "auth": "bearer",
+     "docs": "https://huggingface.co/docs/inference-providers",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://huggingface.co/docs/inference-providers",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -181,10 +227,23 @@
     "contextWindow": 262144,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": false
+    },
+    "call": {
+     "baseUrl": "https://nano-gpt.com/api/v1",
+     "model": "qwen/qwen3.5-397b-a17b",
+     "apiKeyEnv": "NANO_GPT_API_KEY",
+     "auth": "bearer",
+     "docs": "https://docs.nano-gpt.com",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://docs.nano-gpt.com",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -208,10 +267,23 @@
     "contextWindow": 262144,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://openrouter.ai/api/v1",
+     "model": "qwen/qwen3.5-397b-a17b",
+     "apiKeyEnv": "OPENROUTER_API_KEY",
+     "auth": "bearer",
+     "docs": "https://openrouter.ai/docs/quickstart#using-the-openai-sdk",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://openrouter.ai/models",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -235,10 +307,23 @@
     "contextWindow": 262144,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+     "model": "qwen3.5-397b-a17b",
+     "apiKeyEnv": "DASHSCOPE_API_KEY",
+     "auth": "bearer",
+     "docs": "https://www.alibabacloud.com/help/en/model-studio/models",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://www.alibabacloud.com/help/en/model-studio/models",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -262,10 +347,23 @@
     "contextWindow": 262144,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://api.novita.ai/openai",
+     "model": "qwen/qwen3.5-397b-a17b",
+     "apiKeyEnv": "NOVITA_API_KEY",
+     "auth": "bearer",
+     "docs": "https://novita.ai/docs/guides/introduction",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://novita.ai/docs/guides/introduction",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    }
   ],

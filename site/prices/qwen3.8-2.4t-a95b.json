@@ -2,10 +2,10 @@
  "schema": "savingrabbit.model-prices/v1",
  "version": {
   "id": "7f143ba933014a44",
-  "fetchedAt": "2026-12-08T02:02:53Z",
+  "fetchedAt": "2026-12-08T04:03:20Z",
   "sources": {
-   "models.dev": "2026-12-08T02:02:53Z",
-   "blockrun": "2026-12-08T02:03:09Z"
+   "models.dev": "2026-12-08T04:03:20Z",
+   "blockrun": "2026-12-08T04:03:26Z"
   }
  },
  "unit": "USD_PER_1M_TOKENS",
@@ -29,6 +29,7 @@
    "label": "Long output"
   }
  },
+ "dateModified": "2026-12-08T04:03:20Z",
  "model": {
   "slug": "qwen3.8-2.4t-a95b",
   "canonicalId": "alibaba/qwen3.8-2.4t-a95b",
@@ -83,10 +84,23 @@
     "contextWindow": 262144,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://api.fireworks.ai/inference/v1",
+     "model": "accounts/fireworks/models/qwen3p8-2p4t-a95b",
+     "apiKeyEnv": "FIREWORKS_API_KEY",
+     "auth": "bearer",
+     "docs": "https://fireworks.ai/docs/",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://fireworks.ai/docs/",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -110,10 +124,23 @@
     "contextWindow": 1000000,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://router.huggingface.co/v1",
+     "model": "Qwen/Qwen3.8-2.4T-A95B",
+     "apiKeyEnv": "HF_TOKEN",
+     "auth": "bearer",
+     "docs": "https://huggingface.co/docs/inference-providers",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://huggingface.co/docs/inference-providers",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -137,10 +164,23 @@
     "contextWindow": 1000000,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://api.novita.ai/openai",
+     "model": "qwen/qwen3.8-2.4t-a95b",
+     "apiKeyEnv": "NOVITA_API_KEY",
+     "auth": "bearer",
+     "docs": "https://novita.ai/docs/guides/introduction",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://novita.ai/docs/guides/introduction",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -164,10 +204,23 @@
     "contextWindow": 1000000,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://openrouter.ai/api/v1",
+     "model": "qwen/qwen3.8-2.4t-a95b",
+     "apiKeyEnv": "OPENROUTER_API_KEY",
+     "auth": "bearer",
+     "docs": "https://openrouter.ai/docs/quickstart#using-the-openai-sdk",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://openrouter.ai/models",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -191,10 +244,23 @@
     "contextWindow": 262144,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://router.requesty.ai/v1",
+     "model": "qwen3.8-2.4T-A95B",
+     "apiKeyEnv": "REQUESTY_API_KEY",
+     "auth": "bearer",
+     "docs": "https://requesty.ai/solution/llm-routing/models",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://requesty.ai/solution/llm-routing/models",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -218,10 +284,23 @@
     "contextWindow": 1049000,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://api.siliconflow.com/v1",
+     "model": "Qwen/Qwen3.8-2.4T-A95B",
+     "apiKeyEnv": "SILICONFLOW_API_KEY",
+     "auth": "bearer",
+     "docs": "https://cloud.siliconflow.com/models",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://cloud.siliconflow.com/models",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -245,10 +324,16 @@
     "contextWindow": 262144,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": true,
+     "reasoning": true
+    },
+    "call": null,
     "source": {
      "dataset": "models.dev",
      "url": "https://github.com/vercel/ai/tree/5eb85cc45a259553501f535b8ac79a77d0e79223/packages/gateway",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -272,10 +357,23 @@
     "contextWindow": 262144,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://api.aimlapi.com/v1",
+     "model": "alibaba/qwen3.8-2.4t-a95b",
+     "apiKeyEnv": "AIMLAPI_API_KEY",
+     "auth": "bearer",
+     "docs": "https://docs.aimlapi.com",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://docs.aimlapi.com",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    }
   ],

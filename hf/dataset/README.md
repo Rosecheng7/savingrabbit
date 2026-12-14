@@ -14,10 +14,12 @@ configs:
 
 What each provider charges for open-weight models (DeepSeek, Kimi, GLM, Qwen, MiniMax, gpt-oss, Gemma, Llama, Nemotron), plus every free ($0) tier listed for an open-weight model.
 
-- **Data version:** `7f143ba933014a44`, fetched 2026-12-08T02:02:53Z
+- **Data version:** `7f143ba933014a44`, fetched 2026-12-08T04:03:20Z
 - **Rows:** 680 (636 paid listings across 78 models, 44 free listings across 25 models)
 - **Methodology:** https://savingrabbit.com/prices/methodology/
-- **Live tables:** https://savingrabbit.com/prices/ · free tiers https://savingrabbit.com/prices/free/ · JSON https://savingrabbit.com/prices.json · API https://savingrabbit.com/llms.txt
+- **Live tables:** [savingrabbit.com/prices](https://savingrabbit.com/prices/) · free tiers https://savingrabbit.com/prices/free/ · JSON https://savingrabbit.com/prices.json · API and MCP https://savingrabbit.com/llms.txt
+- **Call recipes:** every row on the site and in the JSON carries the provider's OpenAI-compatible base URL and model id where one is documented
+- **Maintained by:** [BlockRun](https://blockrun.ai), which runs savingrabbit.com
 
 ## Columns
 

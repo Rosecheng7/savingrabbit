@@ -2,10 +2,10 @@
  "schema": "savingrabbit.model-prices/v1",
  "version": {
   "id": "7f143ba933014a44",
-  "fetchedAt": "2026-12-08T02:02:53Z",
+  "fetchedAt": "2026-12-08T04:03:20Z",
   "sources": {
-   "models.dev": "2026-12-08T02:02:53Z",
-   "blockrun": "2026-12-08T02:03:09Z"
+   "models.dev": "2026-12-08T04:03:20Z",
+   "blockrun": "2026-12-08T04:03:26Z"
   }
  },
  "unit": "USD_PER_1M_TOKENS",
@@ -29,6 +29,7 @@
    "label": "Long output"
   }
  },
+ "dateModified": "2026-12-08T04:03:20Z",
  "model": {
   "slug": "glm-4.5",
   "canonicalId": "zhipuai/glm-4.5",
@@ -83,10 +84,23 @@
     "contextWindow": 128000,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": false
+    },
+    "call": {
+     "baseUrl": "https://nano-gpt.com/api/v1",
+     "model": "z-ai/glm-4.5",
+     "apiKeyEnv": "NANO_GPT_API_KEY",
+     "auth": "bearer",
+     "docs": "https://docs.nano-gpt.com",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://docs.nano-gpt.com",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -110,10 +124,23 @@
     "contextWindow": 131072,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://openrouter.ai/api/v1",
+     "model": "z-ai/glm-4.5",
+     "apiKeyEnv": "OPENROUTER_API_KEY",
+     "auth": "bearer",
+     "docs": "https://openrouter.ai/docs/quickstart#using-the-openai-sdk",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://openrouter.ai/models",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -137,10 +164,16 @@
     "contextWindow": 128000,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": null,
     "source": {
      "dataset": "models.dev",
      "url": "https://github.com/vercel/ai/tree/5eb85cc45a259553501f535b8ac79a77d0e79223/packages/gateway",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -164,10 +197,23 @@
     "contextWindow": 131072,
     "isBlockRun": false,
     "region": null,
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://api.z.ai/api/paas/v4",
+     "model": "glm-4.5",
+     "apiKeyEnv": "ZHIPU_API_KEY",
+     "auth": "bearer",
+     "docs": "https://docs.z.ai/guides/overview/pricing",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://docs.z.ai/guides/overview/pricing",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    },
    {
@@ -191,10 +237,23 @@
     "contextWindow": 131072,
     "isBlockRun": false,
     "region": "CN",
+    "capabilities": {
+     "tools": true,
+     "vision": false,
+     "reasoning": true
+    },
+    "call": {
+     "baseUrl": "https://open.bigmodel.cn/api/paas/v4",
+     "model": "glm-4.5",
+     "apiKeyEnv": "ZHIPU_API_KEY",
+     "auth": "bearer",
+     "docs": "https://docs.bigmodel.cn/cn/guide/start/pricing",
+     "source": "models.dev"
+    },
     "source": {
      "dataset": "models.dev",
      "url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-     "fetchedAt": "2026-12-08T02:02:53Z"
+     "fetchedAt": "2026-12-08T04:03:20Z"
     }
    }
   ],

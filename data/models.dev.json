@@ -3,6 +3,9 @@
 "aimlapi":{
 "api":"https://api.aimlapi.com/v1",
 "doc":"https://docs.aimlapi.com",
+"env":[
+"AIMLAPI_API_KEY"
+],
 "id":"aimlapi",
 "models":{
 "aion-labs/aion-rp-llama-3.1-8b":{
@@ -2236,11 +2239,15 @@
 "tool_call":true
 }
 },
-"name":"AI/ML API"
+"name":"AI/ML API",
+"npm":"@ai-sdk/openai-compatible"
 },
 "alibaba":{
 "api":"https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
 "doc":"https://www.alibabacloud.com/help/en/model-studio/models",
+"env":[
+"DASHSCOPE_API_KEY"
+],
 "id":"alibaba",
 "models":{
 "ZHIPU/GLM-5.2":{
@@ -4040,11 +4047,15 @@
 "tool_call":true
 }
 },
-"name":"Alibaba"
+"name":"Alibaba",
+"npm":"@ai-sdk/openai-compatible"
 },
 "alibaba-cn":{
 "api":"https://dashscope.aliyuncs.com/compatible-mode/v1",
 "doc":"https://www.alibabacloud.com/help/en/model-studio/models",
+"env":[
+"DASHSCOPE_API_KEY"
+],
 "id":"alibaba-cn",
 "models":{
 "MiniMax-M2.5":{
@@ -6138,10 +6149,17 @@
 "tool_call":true
 }
 },
-"name":"Alibaba (China)"
+"name":"Alibaba (China)",
+"npm":"@ai-sdk/openai-compatible"
 },
 "amazon-bedrock":{
 "doc":"https://docs.aws.amazon.com/bedrock/latest/userguide/models-supported.html",
+"env":[
+"AWS_ACCESS_KEY_ID",
+"AWS_SECRET_ACCESS_KEY",
+"AWS_REGION",
+"AWS_BEARER_TOKEN_BEDROCK"
+],
 "id":"amazon-bedrock",
 "models":{
 "deepseek.r1-v1:0":{
@@ -8553,10 +8571,15 @@
 "tool_call":true
 }
 },
-"name":"Amazon Bedrock"
+"name":"Amazon Bedrock",
+"npm":"@ai-sdk/amazon-bedrock"
 },
 "azure":{
 "doc":"https://learn.microsoft.com/en-us/azure/ai-services/openai/concepts/models",
+"env":[
+"AZURE_RESOURCE_NAME",
+"AZURE_API_KEY"
+],
 "id":"azure",
 "models":{
 "deepseek-v3.2":{
@@ -9617,11 +9640,15 @@
 "tool_call":false
 }
 },
-"name":"Azure"
+"name":"Azure",
+"npm":"@ai-sdk/azure"
 },
 "baseten":{
 "api":"https://inference.baseten.co/v1",
 "doc":"https://docs.baseten.co/inference/model-apis/overview",
+"env":[
+"BASETEN_API_KEY"
+],
 "id":"baseten",
 "models":{
 "deepseek-ai/DeepSeek-V4-Flash-0731":{
@@ -10474,10 +10501,14 @@
 "tool_call":true
 }
 },
-"name":"Baseten"
+"name":"Baseten",
+"npm":"@ai-sdk/openai-compatible"
 },
 "deepinfra":{
 "doc":"https://deepinfra.com/models",
+"env":[
+"DEEPINFRA_API_KEY"
+],
 "id":"deepinfra",
 "models":{
 "MiniMaxAI/MiniMax-M3":{
@@ -13335,11 +13366,15 @@
 "tool_call":true
 }
 },
-"name":"Deep Infra"
+"name":"Deep Infra",
+"npm":"@ai-sdk/deepinfra"
 },
 "deepseek":{
 "api":"https://api.deepseek.com",
 "doc":"https://api-docs.deepseek.com/quick_start/pricing",
+"env":[
+"DEEPSEEK_API_KEY"
+],
 "id":"deepseek",
 "models":{
 "deepseek-flash":{
@@ -13547,11 +13582,15 @@
 "tool_call":true
 }
 },
-"name":"DeepSeek"
+"name":"DeepSeek",
+"npm":"@ai-sdk/openai-compatible"
 },
 "fireworks-ai":{
 "api":"https://api.fireworks.ai/inference/v1/",
 "doc":"https://fireworks.ai/docs/",
+"env":[
+"FIREWORKS_API_KEY"
+],
 "id":"fireworks-ai",
 "models":{
 "accounts/fireworks/models/deepseek-v4p1-flash":{
@@ -15821,10 +15860,16 @@
 "tool_call":true
 }
 },
-"name":"Fireworks AI"
+"name":"Fireworks AI",
+"npm":"@ai-sdk/openai-compatible"
 },
 "google":{
 "doc":"https://ai.google.dev/gemini-api/docs/models",
+"env":[
+"GOOGLE_API_KEY",
+"GOOGLE_GENERATIVE_AI_API_KEY",
+"GEMINI_API_KEY"
+],
 "id":"google",
 "models":{
 "gemma-4-26b-a4b-it":{
@@ -15900,10 +15945,16 @@
 "tool_call":true
 }
 },
-"name":"Google"
+"name":"Google",
+"npm":"@ai-sdk/google"
 },
 "google-vertex":{
 "doc":"https://cloud.google.com/vertex-ai/generative-ai/docs/models",
+"env":[
+"GOOGLE_VERTEX_PROJECT",
+"GOOGLE_VERTEX_LOCATION",
+"GOOGLE_APPLICATION_CREDENTIALS"
+],
 "id":"google-vertex",
 "models":{
 "deepseek-ai/deepseek-v4.1-flash-1017-maas":{
@@ -16239,10 +16290,14 @@
 "tool_call":true
 }
 },
-"name":"Vertex"
+"name":"Vertex",
+"npm":"@ai-sdk/google-vertex"
 },
 "groq":{
 "doc":"https://console.groq.com/docs/models",
+"env":[
+"GROQ_API_KEY"
+],
 "id":"groq",
 "models":{
 "allam-2-7b":{
@@ -16630,11 +16685,15 @@
 "type":"transcription"
 }
 },
-"name":"Groq"
+"name":"Groq",
+"npm":"@ai-sdk/groq"
 },
 "huggingface":{
 "api":"https://router.huggingface.co/v1",
 "doc":"https://huggingface.co/docs/inference-providers",
+"env":[
+"HF_TOKEN"
+],
 "id":"huggingface",
 "models":{
 "Amazon-FMR/Ergo":{
@@ -20672,18 +20731,26 @@
 "tool_call":true
 }
 },
-"name":"Hugging Face"
+"name":"Hugging Face",
+"npm":"@ai-sdk/openai-compatible"
 },
 "meta":{
 "api":"https://api.meta.ai/v1",
 "doc":"https://dev.meta.ai/docs",
+"env":[
+"META_MODEL_API_KEY"
+],
 "id":"meta",
 "models":{},
-"name":"Meta"
+"name":"Meta",
+"npm":"@ai-sdk/openai"
 },
 "minimax":{
 "api":"https://api.minimax.io/anthropic/v1",
 "doc":"https://platform.minimax.io/docs/guides/quickstart",
+"env":[
+"MINIMAX_API_KEY"
+],
 "id":"minimax",
 "models":{
 "MiniMax-M2":{
@@ -20983,11 +21050,15 @@
 "tool_call":true
 }
 },
-"name":"MiniMax (minimax.io)"
+"name":"MiniMax (minimax.io)",
+"npm":"@ai-sdk/anthropic"
 },
 "minimax-cn":{
 "api":"https://api.minimax.cn/anthropic/v1",
 "doc":"https://platform.minimax.cn/docs/guides/quickstart-preparation",
+"env":[
+"MINIMAX_API_KEY"
+],
 "id":"minimax-cn",
 "models":{
 "MiniMax-M2":{
@@ -21289,11 +21360,15 @@
 "tool_call":true
 }
 },
-"name":"MiniMax (minimax.cn)"
+"name":"MiniMax (minimax.cn)",
+"npm":"@ai-sdk/anthropic"
 },
 "moonshotai":{
 "api":"https://api.moonshot.ai/v1",
 "doc":"https://platform.kimi.ai/docs/api/chat",
+"env":[
+"MOONSHOT_API_KEY"
+],
 "id":"moonshotai",
 "models":{
 "kimi-k2.6":{
@@ -21565,11 +21640,15 @@
 "tool_call":true
 }
 },
-"name":"Moonshot AI"
+"name":"Moonshot AI",
+"npm":"@ai-sdk/openai-compatible"
 },
 "moonshotai-cn":{
 "api":"https://api.moonshot.cn/v1",
 "doc":"https://platform.kimi.com/docs/api/chat",
+"env":[
+"MOONSHOT_API_KEY"
+],
 "id":"moonshotai-cn",
 "models":{
 "kimi-k2.6":{
@@ -21841,11 +21920,15 @@
 "tool_call":true
 }
 },
-"name":"Moonshot AI (China)"
+"name":"Moonshot AI (China)",
+"npm":"@ai-sdk/openai-compatible"
 },
 "nano-gpt":{
 "api":"https://nano-gpt.com/api/v1",
 "doc":"https://docs.nano-gpt.com",
+"env":[
+"NANO_GPT_API_KEY"
+],
 "id":"nano-gpt",
 "models":{
 "EVA-UNIT-01/EVA-LLaMA-3.33-70B-v0.0":{
@@ -34798,11 +34881,15 @@
 "tool_call":true
 }
 },
-"name":"NanoGPT"
+"name":"NanoGPT",
+"npm":"@ai-sdk/openai-compatible"
 },
 "nebius":{
 "api":"https://api.tokenfactory.nebius.com/v1",
 "doc":"https://docs.tokenfactory.nebius.com/",
+"env":[
+"NEBIUS_API_KEY"
+],
 "id":"nebius",
 "models":{
 "MiniMaxAI/MiniMax-M3":{
@@ -35838,11 +35925,15 @@
 "tool_call":true
 }
 },
-"name":"Nebius Token Factory"
+"name":"Nebius Token Factory",
+"npm":"@ai-sdk/openai-compatible"
 },
 "novita-ai":{
 "api":"https://api.novita.ai/openai",
 "doc":"https://novita.ai/docs/guides/introduction",
+"env":[
+"NOVITA_API_KEY"
+],
 "id":"novita-ai",
 "models":{
 "baai/bge-m3":{
@@ -38455,11 +38546,15 @@
 "tool_call":true
 }
 },
-"name":"Novita AI"
+"name":"Novita AI",
+"npm":"@ai-sdk/openai-compatible"
 },
 "nvidia":{
 "api":"https://integrate.api.nvidia.com/v1",
 "doc":"https://docs.api.nvidia.com/nim/",
+"env":[
+"NVIDIA_API_KEY"
+],
 "id":"nvidia",
 "models":{
 "black-forest-labs/flux.1-dev":{
@@ -39378,11 +39473,15 @@
 "tool_call":true
 }
 },
-"name":"Nvidia"
+"name":"Nvidia",
+"npm":"@ai-sdk/openai-compatible"
 },
 "openrouter":{
 "api":"https://openrouter.ai/api/v1",
 "doc":"https://openrouter.ai/models",
+"env":[
+"OPENROUTER_API_KEY"
+],
 "id":"openrouter",
 "models":{
 "aion-labs/aion-rp-llama-3.1-8b":{
@@ -45900,11 +45999,15 @@
 "tool_call":true
 }
 },
-"name":"OpenRouter"
+"name":"OpenRouter",
+"npm":"@openrouter/ai-sdk-provider"
 },
 "requesty":{
 "api":"https://router.requesty.ai/v1",
 "doc":"https://requesty.ai/solution/llm-routing/models",
+"env":[
+"REQUESTY_API_KEY"
+],
 "id":"requesty",
 "models":{
 "deepseek-v4-flash":{
@@ -49196,11 +49299,15 @@
 "tool_call":true
 }
 },
-"name":"Requesty"
+"name":"Requesty",
+"npm":"@ai-sdk/openai-compatible"
 },
 "siliconflow":{
 "api":"https://api.siliconflow.com/v1",
 "doc":"https://cloud.siliconflow.com/models",
+"env":[
+"SILICONFLOW_API_KEY"
+],
 "id":"siliconflow",
 "models":{
 "MiniMaxAI/MiniMax-M2.5":{
@@ -51194,11 +51301,15 @@
 "tool_call":true
 }
 },
-"name":"SiliconFlow"
+"name":"SiliconFlow",
+"npm":"@ai-sdk/openai-compatible"
 },
 "siliconflow-cn":{
 "api":"https://api.siliconflow.cn/v1",
 "doc":"https://cloud.siliconflow.com/models",
+"env":[
+"SILICONFLOW_CN_API_KEY"
+],
 "id":"siliconflow-cn",
 "models":{
 "Pro/deepseek-ai/DeepSeek-R1":{
@@ -52616,10 +52727,14 @@
 "tool_call":true
 }
 },
-"name":"SiliconFlow (China)"
+"name":"SiliconFlow (China)",
+"npm":"@ai-sdk/openai-compatible"
 },
 "togetherai":{
 "doc":"https://docs.together.ai/docs/serverless-models",
+"env":[
+"TOGETHER_API_KEY"
+],
 "id":"togetherai",
 "models":{
 "MiniMaxAI/MiniMax-M3.1-Flash":{
@@ -53547,10 +53662,14 @@
 "tool_call":true
 }
 },
-"name":"Together AI"
+"name":"Together AI",
+"npm":"@ai-sdk/togetherai"
 },
 "vercel":{
 "doc":"https://github.com/vercel/ai/tree/5eb85cc45a259553501f535b8ac79a77d0e79223/packages/gateway",
+"env":[
+"AI_GATEWAY_API_KEY"
+],
 "id":"vercel",
 "models":{
 "alibaba/qwen-3-14b":{
@@ -57966,11 +58085,15 @@
 "tool_call":true
 }
 },
-"name":"Vercel AI Gateway"
+"name":"Vercel AI Gateway",
+"npm":"@ai-sdk/gateway"
 },
 "zai":{
 "api":"https://api.z.ai/api/paas/v4",
 "doc":"https://docs.z.ai/guides/overview/pricing",
+"env":[
+"ZHIPU_API_KEY"
+],
 "id":"zai",
 "models":{
 "glm-4-32b-0414-128k":{
@@ -58652,11 +58775,15 @@
 "tool_call":true
 }
 },
-"name":"Z.AI"
+"name":"Z.AI",
+"npm":"@ai-sdk/openai-compatible"
 },
 "zhipuai":{
 "api":"https://open.bigmodel.cn/api/paas/v4",
 "doc":"https://docs.bigmodel.cn/cn/guide/start/pricing",
+"env":[
+"ZHIPU_API_KEY"
+],
 "id":"zhipuai",
 "models":{
 "glm-4.5":{
@@ -59379,10 +59506,11 @@
 "tool_call":true
 }
 },
-"name":"Zhipu AI"
+"name":"Zhipu AI",
+"npm":"@ai-sdk/openai-compatible"
 }
 },
-"fetchedAt":"2026-12-08T02:02:53Z",
+"fetchedAt":"2026-12-08T04:03:20Z",
 "openWeightsVotes":{
 "aion-labs/aion-2.0":[
 0,

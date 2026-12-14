@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "SavingRabbit open-model price API",
-  "version": "1.0.0+7f143ba933014a44",
+  "version": "1.1.0+7f143ba933014a44",
   "description": "Free, anonymous, read-only. Prices are decimal strings in USD per 1M tokens."
  },
  "servers": [
@@ -255,6 +255,256 @@
          "properties": {
           "schema": {
            "const": "savingrabbit.models/v1"
+          },
+          "version": {
+           "$ref": "#/components/schemas/Version"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/cheapest": {
+   "get": {
+    "operationId": "cheapest",
+    "summary": "The agent question in one call: the cheapest (model, provider) pairs that meet the constraints, ranked by blended price, each with an OpenAI-compatible call recipe (base URL, model id, key env var) where one is documented, and its source and fetch date.",
+    "parameters": [
+     {
+      "name": "needs",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "comma-separated capabilities the provider's listing must state: tools,vision,reasoning. Not stated counts as not met."
+     },
+     {
+      "name": "min_context",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "description": "minimum context window in tokens"
+     },
+     {
+      "name": "preset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "chat",
+        "coding",
+        "long_output"
+       ],
+       "default": "chat"
+      },
+      "description": ""
+     },
+     {
+      "name": "max_blended",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "number",
+       "minimum": 0
+      },
+      "description": "maximum blended price on the preset, USD per 1M tokens"
+     },
+     {
+      "name": "free",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false
+      },
+      "description": "true: only free ($0) tiers; false: only paid rows"
+     },
+     {
+      "name": "family",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "DeepSeek",
+        "Kimi",
+        "GLM",
+        "Qwen",
+        "MiniMax",
+        "gpt-oss",
+        "Gemma",
+        "Llama",
+        "Nemotron"
+       ]
+      },
+      "description": ""
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 10,
+       "minimum": 1,
+       "maximum": 50
+      },
+      "description": ""
+     },
+     {
+      "name": "version",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": ""
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "savingrabbit.cheapest/v1",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "schema": {
+           "const": "savingrabbit.cheapest/v1"
+          },
+          "version": {
+           "$ref": "#/components/schemas/Version"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "typed error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/changes": {
+   "get": {
+    "operationId": "changes",
+    "summary": "Price changes between daily snapshots, newest first: changed, added and removed provider rows with before/after prices. Also as Atom: /prices/changes.atom.",
+    "parameters": [
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "YYYY-MM-DD or an ISO 8601 UTC time; events on or after it"
+     },
+     {
+      "name": "model",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "model slug"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 100,
+       "minimum": 1,
+       "maximum": 500
+      },
+      "description": ""
+     },
+     {
+      "name": "version",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": ""
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "savingrabbit.changes/v1",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "schema": {
+           "const": "savingrabbit.changes/v1"
           },
           "version": {
            "$ref": "#/components/schemas/Version"

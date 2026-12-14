@@ -1,0 +1,170 @@
+{
+ "schema_version": "1",
+ "snapshot_id": "fixture-2026-12-13T0000Z",
+ "generated_at": "2026-12-13T00:00:00Z",
+ "_fixture": "Invented sample rows in the shape of public.site_cases and public.site_failure_stats (schema v0.1). Not real posts, people or agents. Never publish.",
+ "rows": [
+  {
+   "agent_slug": "acme-agent",
+   "agent_name": "Acme Agent",
+   "agent_name_zh": "阿克米助手",
+   "month": "2026-10-01",
+   "failure_mode": "blocked",
+   "cases": 6,
+   "agent_month_cases": 19
+  },
+  {
+   "agent_slug": "acme-agent",
+   "agent_name": "Acme Agent",
+   "agent_name_zh": "阿克米助手",
+   "month": "2026-10-01",
+   "failure_mode": "other",
+   "cases": 3,
+   "agent_month_cases": 19
+  },
+  {
+   "agent_slug": "acme-agent",
+   "agent_name": "Acme Agent",
+   "agent_name_zh": "阿克米助手",
+   "month": "2026-10-01",
+   "failure_mode": "price_hallucination",
+   "cases": 4,
+   "agent_month_cases": 19
+  },
+  {
+   "agent_slug": "acme-agent",
+   "agent_name": "Acme Agent",
+   "agent_name_zh": "阿克米助手",
+   "month": "2026-11-01",
+   "failure_mode": "blocked",
+   "cases": 7,
+   "agent_month_cases": 24
+  },
+  {
+   "agent_slug": "acme-agent",
+   "agent_name": "Acme Agent",
+   "agent_name_zh": "阿克米助手",
+   "month": "2026-11-01",
+   "failure_mode": "overspend",
+   "cases": 5,
+   "agent_month_cases": 24
+  },
+  {
+   "agent_slug": "acme-agent",
+   "agent_name": "Acme Agent",
+   "agent_name_zh": "阿克米助手",
+   "month": "2026-11-01",
+   "failure_mode": "unauthorized_action",
+   "cases": 3,
+   "agent_month_cases": 24
+  },
+  {
+   "agent_slug": "acme-agent",
+   "agent_name": "Acme Agent",
+   "agent_name_zh": "阿克米助手",
+   "month": "2026-12-01",
+   "failure_mode": "loop_or_abandon",
+   "cases": 3,
+   "agent_month_cases": 9
+  },
+  {
+   "agent_slug": "acme-agent",
+   "agent_name": "Acme Agent",
+   "agent_name_zh": "阿克米助手",
+   "month": "2026-12-01",
+   "failure_mode": "wrong_item",
+   "cases": 2,
+   "agent_month_cases": 9
+  },
+  {
+   "agent_slug": "lumen-shopper",
+   "agent_name": "Lumen Shopper",
+   "agent_name_zh": "流明购物",
+   "month": "2026-11-01",
+   "failure_mode": "bad_merchant",
+   "cases": 3,
+   "agent_month_cases": 17
+  },
+  {
+   "agent_slug": "lumen-shopper",
+   "agent_name": "Lumen Shopper",
+   "agent_name_zh": "流明购物",
+   "month": "2026-11-01",
+   "failure_mode": "overspend",
+   "cases": 8,
+   "agent_month_cases": 17
+  },
+  {
+   "agent_slug": "orbit-voice",
+   "agent_name": "Orbit Voice",
+   "agent_name_zh": "轨道语音",
+   "month": "2026-11-01",
+   "failure_mode": "privacy_concern",
+   "cases": 3,
+   "agent_month_cases": 12
+  },
+  {
+   "agent_slug": "orbit-voice",
+   "agent_name": "Orbit Voice",
+   "agent_name_zh": "轨道语音",
+   "month": "2026-11-01",
+   "failure_mode": "unauthorized_action",
+   "cases": 4,
+   "agent_month_cases": 12
+  },
+  {
+   "agent_slug": "parcel-pilot",
+   "agent_name": "Parcel Pilot",
+   "agent_name_zh": "包裹领航",
+   "month": "2026-11-01",
+   "failure_mode": "loop_or_abandon",
+   "cases": 3,
+   "agent_month_cases": 22
+  },
+  {
+   "agent_slug": "parcel-pilot",
+   "agent_name": "Parcel Pilot",
+   "agent_name_zh": "包裹领航",
+   "month": "2026-11-01",
+   "failure_mode": "wrong_item",
+   "cases": 6,
+   "agent_month_cases": 22
+  },
+  {
+   "agent_slug": "xiaoqi",
+   "agent_name": "Xiaoqi",
+   "agent_name_zh": "小七",
+   "month": "2026-10-01",
+   "failure_mode": "fulfillment_issue",
+   "cases": 3,
+   "agent_month_cases": 31
+  },
+  {
+   "agent_slug": "xiaoqi",
+   "agent_name": "Xiaoqi",
+   "agent_name_zh": "小七",
+   "month": "2026-11-01",
+   "failure_mode": "fulfillment_issue",
+   "cases": 5,
+   "agent_month_cases": 40
+  },
+  {
+   "agent_slug": "xiaoqi",
+   "agent_name": "Xiaoqi",
+   "agent_name_zh": "小七",
+   "month": "2026-11-01",
+   "failure_mode": "refund_pain",
+   "cases": 4,
+   "agent_month_cases": 40
+  },
+  {
+   "agent_slug": "xiaoqi",
+   "agent_name": "Xiaoqi",
+   "agent_name_zh": "小七",
+   "month": "2026-11-01",
+   "failure_mode": "wrong_item",
+   "cases": 3,
+   "agent_month_cases": 40
+  }
+ ]
+}

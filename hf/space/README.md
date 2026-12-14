@@ -71,4 +71,4 @@ models:
 - meta-llama/Llama-3.3-70B-Instruct
 ---
 
-Static table of open-model API prices by provider (data version `7f143ba933014a44`, fetched 2026-12-08). Live, updated daily: https://savingrabbit.com/prices/
+Static table of open-model API prices by provider (data version `7f143ba933014a44`, fetched 2026-12-08). Live, updated daily, with an API and MCP server: [savingrabbit.com/prices](https://savingrabbit.com/prices/). Maintained by [BlockRun](https://blockrun.ai).

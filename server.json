@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.savingrabbit/prices",
+  "title": "SavingRabbit: open-model LLM API prices",
+  "description": "Cheapest provider for open-weight LLMs like DeepSeek, Kimi, GLM, Qwen, with OpenAI-compatible URLs.",
+  "version": "1.1.0",
+  "websiteUrl": "https://savingrabbit.com/prices/",
+  "repository": {
+    "url": "https://github.com/BlockRunAI/savingrabbit",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://savingrabbit.com/mcp"
+    }
+  ]
+}
