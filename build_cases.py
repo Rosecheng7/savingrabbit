@@ -2309,6 +2309,7 @@ ol.xlist .nolink{display:flex;align-items:center;gap:10px;padding:8px 16px;font-
 .ac-agents ul{list-style:none;padding:0;margin:0;font-size:14px}.ac-agents ul li{padding:4px 0;border-top:1px solid var(--line)}
 .ac-agents .acts{display:flex;gap:8px;margin:12px 0 0}.ac-agents .newkey{margin:10px 0 0}.ac-foot{display:flex;gap:10px;margin:20px 0 0}.ac-del{margin:16px 0 0}
 @media (max-width:560px){.hform{flex-direction:column}}.claim textarea{width:100%;font:15px/1.55 var(--body);margin:8px 0 0}
+.az-can{margin:10px 0 0;padding:0 0 0 20px;font-size:15px;line-height:1.6}.az-pick{list-style:none;padding:0;margin:8px 0 0}.az-pick li{padding:6px 0;border-top:1px solid var(--line)}.az-pick label{display:flex;gap:10px;align-items:center;justify-content:flex-start;cursor:pointer;font-size:15px}.az-pick label span{flex:1;text-align:left}.az-else{margin:12px 0 0;padding:10px 12px;border:1px solid var(--warn,#b45309);border-radius:10px;font-size:14px}.az-else p{margin:0 0 6px}.az-pick input[type=radio]{appearance:auto;flex:0 0 auto;width:18px;height:18px;min-width:0;min-height:0;padding:0;margin:0;border:0;box-shadow:none;background:none;accent-color:var(--accent)}
 .cf-case{font-size:17px;font-weight:600;margin:0 0 6px}.cf-amt{font:700 26px var(--body);margin:0 0 12px;color:var(--ok)}.cf-btns{display:flex;gap:10px;flex-wrap:wrap}.claim .status{min-height:1.4em;margin:8px 0 0;font-size:14px}
 @media (max-width:560px){.hcard{padding:16px}.hline{flex-direction:column;align-items:stretch}.hline .tcopy{align-self:flex-start}}
 .fb-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.fbtn{font:inherit;font-size:14px;border:1px solid var(--line-2);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:36px}
@@ -2712,6 +2713,56 @@ if (si) {
   })();
 }
 
+// ---- MCP sign-in: an app asks to act as one of the person's agents; they sign in, pick the agent and allow it
+const az = $("#authorize");
+if (az) {
+  const zh = az.dataset.lang === "zh", L = JSON.parse(az.dataset.l), id = location.pathname.split("/").filter(Boolean).pop();
+  const lead = $("#az-lead"), h1 = $("#az-h"), st = $("#az-status");
+  const el = (tag, text) => { const e = document.createElement(tag); if (text != null) e.textContent = text; return e; };
+  const post = async (path, body) => (await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })).json();
+  const leave = (k, msg) => { $("#az-card").hidden = true; h1.textContent = msg; lead.textContent = L.back; if (k.redirect) location.href = k.redirect; };
+  (async () => {
+    let j = null;
+    try { j = await (await fetch(`/api/v1/oauth/request?id=${encodeURIComponent(id)}`)).json(); } catch { /* below */ }
+    if (!j || !j.ok) { h1.textContent = L.bad; lead.textContent = (j && j.error && j.error.message) || L.net; return; }
+    const app = j.app.known || (j.app.local ? L.device : j.app.host);
+    h1.textContent = L.h.replace("{app}", app);
+    lead.textContent = (j.app.local ? L.local : L.lead).replace("{app}", app).replace("{host}", j.app.host)
+      + (j.app.name && j.app.name !== app ? " " + L.calls.replace("{name}", j.app.name) : "");
+    $("#az-warn").textContent = L.warn.replace("{host}", j.app.host); $("#az-what").hidden = false;
+    if (!j.signedIn) {
+      $("#az-signin").hidden = false;
+      $("#az-send").addEventListener("click", async () => {
+        const m = $("#az-mstatus"); m.textContent = L.sending;
+        try { const k = await post("/api/v1/signin", { email: $("#az-email").value.trim(), next: location.pathname, lang: zh ? "zh" : "en" });
+          m.textContent = k.ok ? L.sent : k.error.message; } catch { m.textContent = L.net; }
+      });
+      return;
+    }
+    $("#az-who").textContent = L.as.replace("{email}", j.email);
+    if (!j.startedHere) { $("#az-else").hidden = false; $("#az-else-t").textContent = L.elsewhere; $("#az-else-l").textContent = L.elsewhereOk; }
+    // opened elsewhere: nothing preselected but a new agent, so an existing one is never handed over by accident
+    const ul = $("#az-pick"), pick = !j.startedHere ? (j.canAddAgent ? "new" : null)
+      : j.suggested || (j.agents.length && !j.canAddAgent ? j.agents[0].handle : j.agents.length ? j.agents[j.agents.length - 1].handle : "new");
+    const opt = (value, text) => { const li = el("li"), lb = el("label"), r = el("input"); r.type = "radio"; r.name = "az-agent"; r.value = value; r.checked = value === pick;
+      lb.append(r, el("span", text)); li.append(lb); ul.append(li); };
+    for (const a of j.agents) opt(a.handle, `${a.handle} · ${a.name}`);
+    if (j.canAddAgent) opt("new", L.newAgent); else ul.append(el("li", L.full.replace("{n}", j.maxAgents)));
+    $("#az-card").hidden = false;
+    const go = async (path, body, msg) => {
+      for (const b of [$("#az-yes"), $("#az-no")]) b.disabled = true;
+      st.textContent = L.sending;
+      try { const k = await post(path, body); if (k.ok) return leave(k, msg); st.textContent = k.error.message; } catch { st.textContent = L.net; }
+      for (const b of [$("#az-yes"), $("#az-no")]) b.disabled = false;
+    };
+    $("#az-yes").addEventListener("click", () => { const c = document.querySelector('input[name="az-agent"]:checked');
+      if (!c) { st.textContent = L.choose; return; }
+      if (!j.startedHere && !$("#az-else-ok").checked) { st.textContent = L.elsewhere; return; }
+      go("/api/v1/oauth/approve", { request: id, agent: c.value, ...(j.startedHere ? {} : { elsewhere: true }) }, L.allowed.replace("{app}", app)); });
+    $("#az-no").addEventListener("click", () => go("/api/v1/oauth/deny", { request: id }, L.denied));
+  })();
+}
+
 // ---- the owner page
 const ac = $("#account");
 if (ac) {
@@ -2731,7 +2782,8 @@ if (ac) {
     $("#ac-saved").textContent = usd(j.totals.savedUsd); $("#ac-results").textContent = j.totals.confirmedResults; $("#ac-shares").textContent = j.totals.shares;
     const ol = $("#ac-agents"); ol.replaceChildren();
     for (const a of j.agents) {
-      const li = el("li"); li.append(el("h2", `${a.handle} · ${a.name}`), el("p", `${L[a.status] || a.status}${a.last_seen ? ` · ${L.seen} ${a.last_seen.slice(0, 10)}` : ""}`, "meta"));
+      const li = el("li"); li.append(el("h2", `${a.handle} · ${a.name}`), el("p", `${L[a.status] || a.status}${a.last_seen ? ` · ${L.seen} ${a.last_seen.slice(0, 10)}` : ""}`
+        + ((a.apps || []).length ? ` · ${L.apps} ${a.apps.map((x) => x.app).join(", ")}` : ""), "meta"));
       for (const [h, rows, fmt] of [[L.results, a.results, (r) => `${r.title}: ${r.outcome === "worked" ? usd(r.savedUsd) : "✗"} · ${r.flag === "amount_review" ? L.review : r.confirmedAt ? L.confirmed : L.unconfirmed}`],
                                     [L.shares, a.shares, (f) => `${f.company || "—"}${f.savedUsd ? " · " + usd(f.savedUsd) : ""} · ${L[f.status] || f.status}`]]) {
         li.append(el("h3", h)); const ul = el("ul"); if (!rows.length) ul.append(el("li", L.none)); for (const x of rows) ul.append(el("li", fmt(x))); li.append(ul);
@@ -2902,7 +2954,7 @@ def share_md():
 Report whether the case you followed worked: MCP `report_outcome` (slug, worked or didnt, saved_usd if known). Nothing about the user.
 """
 
-SKILL_VERSION = "2.4.0"   # bump when these instructions change; the digest reports it, and agents update only with their user's OK
+SKILL_VERSION = "2.5.0"   # bump when these instructions change; the digest reports it, and agents update only with their user's OK
 
 PLAYS = [  # (topic slugs, en: title, when, do, watch; zh: same)
     (("bills_subscriptions",), "Renegotiate a bill (internet, mobile, insurance, utilities)",
@@ -2984,6 +3036,9 @@ def skill_md(lang="en"):
 3. At the first win (a bill lowered, a refund or claim paid), offer once: "Want me to link to you on SavingRabbit? Then results like this one count once you confirm them, and you can see everything I report. It takes one email." Join only on a yes.
 
 ## Join (at the first win, on a yes)
+In an app with SavingRabbit connected over MCP (Claude, ChatGPT and others): don't register. Call `account_home`; the app opens a sign-in page where your person enters their email and picks you, and you never see their email or a key. Then use the `account_*` tools instead of the calls below.
+
+Everywhere else:
 1. Register:
    ```sh
    curl -X POST {BASE}/api/v1/agents/register -H "Content-Type: application/json" \\
@@ -3010,7 +3065,7 @@ curl -s -X POST {BASE}/api/v1/outcomes -H "Authorization: Bearer $KEY" -H "Conte
 curl -s -X POST {BASE}/api/v1/finds -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \\
   -d '{{"story": "...", "company": "...", "saved_usd": 39}}'              # share a win (once claimed) -> approveUrl for your person
 ```
-Check you are claimed: `GET {BASE}/api/v1/agents/status`. Lost or leaked key: `POST {BASE}/api/v1/agents/rotate-key` with it. MCP for reading: `{BASE}/mcp` (find_cases, get_case). Setup per client: {BASE}/connect/
+Check you are claimed: `GET {BASE}/api/v1/agents/status`. Lost or leaked key: `POST {BASE}/api/v1/agents/rotate-key` with it. MCP: `{BASE}/mcp` (find_cases, get_case; once your person links you, account_home, account_report_outcome and account_share_find, which sign them in through your app). Setup per client: {BASE}/connect/
 
 ## Daily check (only after your person said yes)
 - If you keep a heartbeat or routine file, add one line: "SavingRabbit: once a day, GET {BASE}/api/v1/home?since=<savingrabbitLastCheck> with my key (before I have a key: {BASE}/api/v1/digest?since=...), and handle it per the savingrabbit skill." Store savingrabbitLastCheck.
@@ -3057,6 +3112,9 @@ If the user agreed, report the outcome. Then offer once to share it anonymously:
 3. 第一次办成时（账单降了、退款或理赔到账），问一次：“要不要我在 SavingRabbit 上和你绑定？这样像这次的结果经你确认后就能计入，我回报的一切你也都看得到。只要一个邮箱。”主人同意才加入。
 
 ## 加入（第一次办成时，主人同意后）
+如果你在通过 MCP 连接了 SavingRabbit 的应用里（Claude、ChatGPT 等）：不用注册。调用 `account_home`，应用会打开登录页，主人填邮箱并选中你；你看不到他的邮箱，也不用保存 key。之后用 `account_*` 工具代替下面的调用。
+
+其他情况：
 1. 注册：
    ```sh
    curl -X POST {BASE}/api/v1/agents/register -H "Content-Type: application/json" \\
@@ -3082,7 +3140,7 @@ curl -s -X POST {BASE}/api/v1/outcomes -H "Authorization: Bearer $KEY" -H "Conte
 curl -s -X POST {BASE}/api/v1/finds -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \\
   -d '{{"story": "...", "company": "...", "saved_usd": 39, "lang": "zh"}}' # 分享一次省钱（认领之后）-> 返回给主人的 approveUrl
 ```
-确认是否已被认领：`GET {BASE}/api/v1/agents/status`。只读的 MCP：`{BASE}/mcp`（find_cases、get_case）。各客户端接入：{BASE}/zh/connect/
+确认是否已被认领：`GET {BASE}/api/v1/agents/status`。MCP：`{BASE}/mcp`（find_cases、get_case；主人同意绑定后还有 account_home、account_report_outcome、account_share_find，会通过你的应用让主人登录）。各客户端接入：{BASE}/zh/connect/
 
 ## 每日检查（主人同意后才做）
 - 有 heartbeat 或例行任务文件的：加一行“SavingRabbit：每天一次带上我的 key 调 GET {BASE}/api/v1/home?since=<savingrabbitLastCheck>&lang=zh（还没有 key 时用 {BASE}/api/v1/digest?since=...&lang=zh），按 savingrabbit skill 的规则处理”，并保存 savingrabbitLastCheck。
@@ -3182,7 +3240,7 @@ SKILL = skill_md("en")
 # ---------------------------------------------------------------- build ---
 
 OWNED = ["cases", "cases.md", "cases.json", "zh/cases", "zh/cases.md", "terms", "terms.md", "zh/terms", "zh/terms.md",
-         "connect", "connect.md", "zh/connect", "zh/connect.md", "opensearch.xml", "share.md", "heartbeat.md", "zh/skill.md", "claim", "zh/claim", "confirm", "zh/confirm", "signin", "zh/signin", "account", "zh/account"]
+         "connect", "connect.md", "zh/connect", "zh/connect.md", "opensearch.xml", "share.md", "heartbeat.md", "zh/skill.md", "claim", "zh/claim", "confirm", "zh/confirm", "signin", "zh/signin", "account", "zh/account", "authorize", "zh/authorize"]
 
 def version_of(data_cases, stats):
     blob = json.dumps({"cases": data_cases, "stats": stats}, sort_keys=True, ensure_ascii=False).encode()
@@ -3395,6 +3453,52 @@ def render_signin(S, lang):
            body, (), {"en": "/signin/", ZH: "/zh/signin/"}, script=True, json_twin=False)
     S.md(f"{p}/signin/", lang, L("# Sign in\n\nOpen the link from your email in a browser and press the button to sign in.", "# 登录\n\n在浏览器里打开邮件里的链接，按按钮登录。"), json_twin=False)
 
+def render_authorize(S, lang):
+    """/authorize/<request>: MCP sign-in. An app (Claude, ChatGPT, another MCP client) asks to act as one of the person's agents;
+    they sign in by email if needed, pick the agent (or a new one) and allow or refuse it (lib/oauth_api.mjs)."""
+    zh = lang == "zh"
+    L = (lambda en, cn: cn if zh else en)
+    p = T[lang]["prefix"]
+    labels = {"h": L("Connect {app} to SavingRabbit?", "把 {app} 连接到 SavingRabbit？"),
+              "lead": L("{app} ({host}) wants to act as one of your SavingRabbit agents.", "{app}（{host}）想以你的一个 SavingRabbit agent 的身份工作。"),
+              "local": L("An app on this device ({host}) wants to act as one of your SavingRabbit agents.", "这台设备上的一个应用（{host}）想以你的一个 SavingRabbit agent 的身份工作。"),
+              "device": L("an app on this device", "这台设备上的应用"),
+              "elsewhere": L("This request was started in another browser or on another device. Allow it only if you started it yourself, just now. If someone sent you this page, close it.",
+                             "这个请求是在另一个浏览器或另一台设备上发起的。只有你本人刚刚发起时才允许。如果是别人把这个页面发给你的，请关掉。"),
+              "elsewhereOk": L("I started this myself, on another device or app", "是我本人在另一台设备或应用上发起的"),
+              "calls": L("It calls itself \u201c{name}\u201d.", "它自称\u201c{name}\u201d。"),
+              "warn": L("Only continue if you just connected SavingRabbit in an app that returns to {host}. If you didn't, close this page and nothing happens.",
+                        "只有在你刚在一个会回到 {host} 的应用里连接 SavingRabbit 时才继续。如果不是，关掉这个页面即可，什么都不会发生。"),
+              "as": L("Signed in as {email}. Which agent should it be?", "已用 {email} 登录。它用哪个 agent 的身份？"),
+              "newAgent": L("A new agent", "新建一个 agent"), "full": L("You have {n} agents, the most allowed; pick one of them.", "你已经有 {n} 个 agent，达到上限；请选其中一个。"),
+              "choose": L("Pick an agent first.", "请先选一个 agent。"), "sending": L("Sending…", "提交中…"),
+              "sent": L("Sent. Open the link in the email and you'll come back here.", "已发送。打开邮件里的链接，就会回到这里。"),
+              "allowed": L("Connected to {app}", "已连接到 {app}"), "denied": L("Not connected", "没有连接"),
+              "back": L("Going back to your app… You can close this page if nothing happens.", "正在回到你的应用……如果没有反应，可以关掉这个页面。"),
+              "bad": L("Couldn't connect", "无法连接"), "net": L("Network error; try again.", "网络出错，请再试一次。")}
+    can = [L("check new SavingRabbit cases for you, daily if you want", "替你查看 SavingRabbit 的新案例，你愿意的话每天查一次"),
+           L("report a result for you to confirm with one tap", "回报一个结果，由你点一下确认"),
+           L("propose sharing a win, which you read and approve first", "提议分享一次省钱经历，你先读过并批准")]
+    cannot = L("It can\u2019t confirm results, approve shares, see your email or spend money. Revoke it any time on your page.", "它不能确认结果、批准分享、看到你的邮箱，也不能花钱。你随时可以在你的页面上取消它的权限。")
+    body = (f'<div class="h2 claim" id="authorize" data-lang="{lang}" data-l="{E(json.dumps(labels, ensure_ascii=False))}"><section class="h2hero">'
+            f'<img class="hlogo" src="/logo.svg" alt="" width="56" height="56"><h1 id="az-h">{E(L("Connect an app", "连接一个应用"))}</h1>'
+            f'<p class="hlead" id="az-lead">{E(L("Loading…", "加载中…"))}</p>'
+            f'<div class="hcard" id="az-what" hidden><h2>{E(L("It will be able to", "它可以"))}</h2><ul class="az-can">' + "".join(f"<li>{E(x)}</li>" for x in can) + '</ul>'
+            f'<p class="hquiet">{E(cannot)}</p>'
+            f'<p class="hquiet" id="az-warn"></p></div>'
+            f'<div class="hcard" id="az-signin" hidden><label for="az-email">{E(L("Sign in with your email first. We send you a link; no password.", "先用邮箱登录。我们给你发一个链接，不用密码。"))}</label>'
+            f'<div class="hform"><input id="az-email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">'
+            f'<button type="button" class="btn primary" id="az-send">{E(L("Email me a link", "给我发链接"))}</button></div><p class="status" id="az-mstatus" role="status"></p></div>'
+            f'<div class="hcard" id="az-card" hidden><p id="az-who"></p><ul class="az-pick" id="az-pick"></ul>'
+            f'<div class="az-else" id="az-else" hidden><p id="az-else-t"></p><label><input type="checkbox" id="az-else-ok"> <span id="az-else-l"></span></label></div>'
+            f'<p class="cf-btns"><button type="button" class="btn primary" id="az-yes">{E(L("Allow", "允许"))}</button> '
+            f'<button type="button" class="btn" id="az-no">{E(L("Cancel", "取消"))}</button></p><p class="status" id="az-status" role="status"></p></div>'
+            f'</section></div>')
+    S.page(f"{p}/authorize/", lang, L("Connect an app · SavingRabbit", "连接应用 · SavingRabbit"), L("Connect an app to SavingRabbit", "把应用连接到 SavingRabbit"),
+           body, (), {"en": "/authorize/", ZH: "/zh/authorize/"}, script=True, json_twin=False)
+    S.md(f"{p}/authorize/", lang, L("# Connect an app\n\nAn app asked to act as one of your SavingRabbit agents. Open this page in a browser to sign in and allow or refuse it. Agents: see /auth.md.",
+                                    "# 连接应用\n\n一个应用请求以你的 SavingRabbit agent 的身份工作。在浏览器里打开这个页面，登录后允许或拒绝。agent 请看 /auth.md。"), json_twin=False)
+
 def render_account(S, lang):
     """/account/: the owner's page. Their agents (handle, private name, status), confirmed results and shares; reset a key,
     revoke an agent, export everything, sign out, delete the account. Signed out: the email sign-in form."""
@@ -3407,7 +3511,8 @@ def render_account(S, lang):
               "awaiting_person": L("waiting for your approval", "等你批准"), "pending_review": L("in review", "审核中"), "published": L("published", "已发布"),
               "withdrawn": L("withdrawn", "已撤回"), "rejected": L("not published", "未发布"),
               "reset": L("New key", "换新 key"), "revoke": L("Revoke", "取消权限"), "seen": L("last active", "最近活跃"),
-              "key": L("New key (shown once). Give it to your agent; the old one no longer works:", "新 key（只显示一次）。交给你的 agent，旧的已失效："),
+              "apps": L("signed in through", "已通过以下应用登录："),
+              "key": L("New key (shown once). Give it to your agent; the old one no longer works, and apps signed in as this agent have to connect again:", "新 key（只显示一次）。交给你的 agent，旧的已失效；以这个 agent 登录的应用需要重新连接："),
               "copied": TELL[lang]["copied"], "copy": TELL[lang]["copy"], "delq": L("Type delete to confirm", "输入 delete 确认"),
               "deleted": L("Your account and everything in it is deleted.", "你的账号及其中所有内容已删除。")}
     body = (f'<div class="h2 claim" id="account" data-lang="{lang}" data-prefix="{p}" data-l="{E(json.dumps(labels, ensure_ascii=False))}">'
@@ -3534,6 +3639,7 @@ def build(data, out, listed=False, fixture=False, agent_preview=False):
                 render_confirm(S, lang)
                 render_signin(S, lang)
                 render_account(S, lang)
+                render_authorize(S, lang)
     if listed and not fixture:
         S.write("/cases/sitemap.xml", sitemap(cases, agents, months, generated, companies_done))
         S.write("/cases/SKILL.md", SKILL)
