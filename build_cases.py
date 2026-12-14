@@ -172,8 +172,9 @@ T = {
         "fb_saved_q": "What did it save you? (optional)", "fb_saved_send": "Add", "fb_report": "Didn't work, or out of date? Tell us privately",
         "fb_reasons": {"didnt_work": "I tried it and it didn't work", "outdated": "The company's policy or price changed", "amount_wrong": "The amount looks wrong", "looks_fake": "This looks made up or promotional", "other": "Something else"},
         "fb_report_note": "This goes to the person who reviews cases, not to a public count.", "fb_report_send": "Send", "fb_private_thanks": "Thanks. Someone will look at this case.",
-        "case_title": lambda a, need: f"{a}: {need} | SavingRabbit cases",
-        "case_desc": lambda a, money, title: f"{a}" + (f": {money}." if money else ".") + f" {title}. What the agent did, what it cost and what to watch for.",
+        "case_title": lambda a, need, money: f"{need} with {a}" + (f": {money[0].lower() + money[1:]}" if money else "") + " (real case) | SavingRabbit",
+        "case_desc": lambda a, lead, money: f"{lead} " + (f"{money}. " if money else "") + f"The steps {a} took, what to watch for, and a brief your own agent can follow.",
+        "steps": "What the agent did, step by step",
         "surface": "Surface", "category": "Category", "posted": "Posted", "agent": "Agent", "task_l": "Task", "outcome_l": "Outcome",
         "not_shown": "Not shown in the post.",
         "ag_idx_title": "Personal AI agents compared on real purchases | SavingRabbit cases",
@@ -365,8 +366,9 @@ T = {
         "fb_saved_q": "帮你省了多少？（选填）", "fb_saved_send": "添加", "fb_report": "没用，或者已经过时？私下告诉我们",
         "fb_reasons": {"didnt_work": "我试了，没用", "outdated": "公司的政策或价格变了", "amount_wrong": "金额看起来不对", "looks_fake": "像是编的或者广告", "other": "其他"},
         "fb_report_note": "只会发给审核案例的人，不会公开计数。", "fb_report_send": "发送", "fb_private_thanks": "谢谢，我们会检查这个案例。",
-        "case_title": lambda a, need: f"{a}：{need} | SavingRabbit 案例库",
-        "case_desc": lambda a, money, title: f"{a}" + (f"：{money}。" if money else "。") + f"{title}。agent 做了什么、花了多少、要注意什么。",
+        "case_title": lambda a, need, money: f"用 {a}{need}" + (f"：{money}" if money else "") + "（真实案例）| SavingRabbit",
+        "case_desc": lambda a, lead, money: f"{lead}" + (f"{money}。" if money else "") + f"{a} 的具体做法、要注意的地方，以及你的 agent 可以照做的方案。",
+        "steps": "agent 的做法（分步）",
         "surface": "形态", "category": "品类", "posted": "发布时间", "agent": "Agent", "task_l": "任务类型", "outcome_l": "结果",
         "not_shown": "原帖没有展示。",
         "ag_idx_title": "个人 AI agent 真实购物表现对比 | SavingRabbit 案例库",
@@ -1200,7 +1202,11 @@ def render_case(S, c, cases, lang):
         sec.append(f'<section><h2>{E(t["questions"])}{inf(t) if c["questionsInferred"] else ""}</h2><ol{sl}>'
                    + "".join(f"<li>{E(q)}</li>" for q in c["agentQuestions"]) + "</ol></section>")
     if proc:
-        sec.append(f'<section><h2>{E(t["process"])}{inf(t) if c["processInferred"] else ""}</h2><p{lattr(pl, lang)}>{E(proc)}</p></section>')
+        steps = sentences(proc, lang)[1:]            # the first sentence is the lead under the heading
+        if steps:
+            sec.append(f'<section class="steps"><h2>{E(t["steps"])}{inf(t) if c["processInferred"] else ""}</h2><ol{lattr(pl, lang)}>'
+                       + "".join(f"<li>{E(x)}</li>" for x in steps) + "</ol></section>")
+                                                        # a one-sentence summary is the lead alone
     pu = c["purchase"]
     prow = ([(t["item"], f'<span{sl}>{E(pu["item"])}</span>')] if pu["item"] else []) \
         + ([(t["merchant"], f'<span{sl}>{E(pu["merchant"])}</span>')] if pu["merchant"] else []) \
@@ -1259,22 +1265,26 @@ def render_case(S, c, cases, lang):
     sec.append(f'<section class="reuse"><div class="rhead"><h2 id="reuse-h">{E(t["reuse"])}</h2>'
                f'<button type="button" class="btn primary" id="copy-brief" hidden data-copied="{E(t["copied"])}" data-selected="{E(t["selected"])}">{E(t["copy"])}</button></div>'
                f'<p class="dim small">{E(t["reuse_lead"])}</p>'
-               f'{brief_html(c, lang)}<pre id="brief" hidden>{E(brief(c, lang))}</pre></section>')
+               f'<details class="bfold"><summary>{E(t["show_brief"])}</summary>{brief_html(c, lang)}</details><pre id="brief" hidden>{E(brief(c, lang))}</pre></section>')
     def side_list(h, xs):
         rows = "".join(f'<li><a href="{p}/cases/{x["slug"]}/">{badge(x["agent"], lang)}<span class="tx"><span class="nm"{lattr(heading(x, lang)[1], lang)}>{E(heading(x, lang)[0])}</span>'
                        f'<span class="dim">{E(agent_name(x["agent"], lang))} · {E(t["topic"][x["topic"]])}</span></span></a></li>' for x in xs)
         return f'<section class="xbox related"><h2>{E(h)}</h2><ul>{rows}</ul></section>' if xs else ""
     more = [x for x in cases if x["agent"]["slug"] == c["agent"]["slug"] and x["slug"] != c["slug"]][:5]
     similar = [x for x in cases if x["topic"] == c["topic"] and x["slug"] != c["slug"] and x not in more][:5]
-    side = tell_box(lang, ("case", "after"), case_url=f"{BASE}{path}") + side_list(t["more"](an), more) + side_list(t["similar_h"](t["topic"][c["topic"]]), similar)
+    side = tell_box(lang, ("case",), case_url=f"{BASE}{path}") + side_list(t["more"](an), more) + side_list(t["similar_h"](t["topic"][c["topic"]]), similar)
     trail = [(t["nav"][0], "/cases/"), (t["topic"][c["topic"]], f"/cases/topics/{c['topic']}/"), (short(title, 60), None)]
-    body = (crumbs(lang, trail) + '<div class="xcase"><article class="xpost">' + meta + f'<h1{lattr(tl, lang)}>{E(title)}</h1>{head}' + "".join(sec)
+    lead_txt = case_lead(c, lang)
+    lead_html = f'<p class="plead"{lattr(pl, lang)}>{E(lead_txt)}</p>' if lead_txt else ""
+    body = (crumbs(lang, trail) + '<div class="xcase"><article class="xpost">' + meta + f'<h1{lattr(tl, lang)}>{E(title)}</h1>{head}{lead_html}' + "".join(sec)
             + f'</article><aside class="x-side">{side}<p class="share-side"><a href="{p}/cases/submit/">{E(t["share_cta"])} →</a></p></aside></div>')
     ld = [breadcrumb_ld(lang, trail),
           {"@context": "https://schema.org", "@type": "Article", "headline": short(title, 110), "url": f"{BASE}{path}", "inLanguage": t["html"],
+           **({"description": lead_txt} if lead_txt else {}), "image": f"{BASE}/cases/img/{c['topic']}.jpg", "mainEntityOfPage": f"{BASE}{path}",
+           "author": {"@type": "Organization", "name": "SavingRabbit", "url": BASE}, "dateModified": c["approvedAt"],
            "datePublished": c["approvedAt"], **({"isBasedOn": post["url"]} if post["url"] else {}), "about": {"@type": "SoftwareApplication", "name": c["agent"]["name"]},
            "publisher": {"@type": "Organization", "name": "SavingRabbit", "url": BASE}}]
-    S.page(path, lang, t["case_title"](an, short(title, 70)), t["case_desc"](an, money_line(c, lang), title),
+    S.page(path, lang, t["case_title"](an, short(title, 70), money_line(c, lang)), t["case_desc"](an, lead_txt or title, money_line(c, lang)),
            "\n".join([body]), ld, alts_for(f"/cases/{c['slug']}/"), script=True, og=f"{BASE}/cases/img/{c['topic']}.jpg")
     S.md(path, lang, case_md(c, lang))
 
@@ -1294,6 +1304,12 @@ def _share_ask():
     return json.loads(re.search(r'export const SHARE_ASK = ("(?:[^"\\]|\\.)*");', src).group(1))
 
 SHARE_ASK = _share_ask()
+
+def case_lead(c, lang):
+    """The answer first: the first sentence of what the agent did (our own summary of the post)."""
+    proc, _ = pick(c["process"], lang)
+    first = sentences(proc, lang)
+    return first[0] if first else None
 
 def short(s, n):
     s = str(s or "")
@@ -2247,6 +2263,9 @@ ol.xlist .nolink{display:flex;align-items:center;gap:10px;padding:8px 16px;font-
 .fb-saved{display:flex;align-items:center;gap:8px;margin:8px 0 0;font-size:14px}.fb-saved input{width:110px;min-height:34px;padding:4px 8px;display:inline-block}
 .fb-report{margin:8px 0 0;font-size:13px}.fb-report summary{cursor:pointer;color:var(--dim)}.fb-report fieldset{border:0;padding:4px 0;margin:0;display:flex;flex-direction:column;gap:2px}
 .fb-report label{font-size:14px}.fb-proof{margin-left:4px}
+.xpost .plead{font-size:17px;line-height:1.6;color:var(--ink);margin:4px 0 12px;max-width:62ch}
+.xpost section p,.xpost section li{line-height:1.6}.xpost .steps ol{padding-left:22px;margin:4px 0 0}.xpost .steps li{margin:4px 0;font-size:15px}
+.bfold summary{cursor:pointer;color:var(--accent);font-size:14px;margin:6px 0}.bfold .bcard{margin-top:6px}
 .fb-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.fbtn{font:inherit;font-size:14px;border:1px solid var(--line-2);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:36px}
 .fbtn:hover:not(:disabled){border-color:var(--accent)}.fbtn[aria-pressed=true]{background:var(--accent);color:var(--paper);border-color:var(--accent)}.fbtn:disabled{cursor:default}.fbtn .n{font-variant-numeric:tabular-nums;color:inherit;opacity:.8}
 .bcard{border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:10px 14px;margin:8px 0 0}.bcard .bhead{font-size:13px;color:var(--dim);margin:0 0 4px}

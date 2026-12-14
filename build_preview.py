@@ -35,7 +35,10 @@ def main():
     for f in ("price_state.json",):          # same change history as the repo, so the preview shows no spurious changes
         if os.path.exists(os.path.join(B.DATA, f)):
             shutil.copyfile(os.path.join(B.DATA, f), os.path.join(out, "data", f))
-    r = C.build(C.as_data(C.read_dir(args.cases)), site, fixture=True, agent_preview=True)
+    data = C.as_data(C.read_dir(args.cases))
+    # the preview banner says "invented sample data" only for the invented fixtures; a real snapshot is "real cases, preview"
+    data["seed"] = data["seed"] or os.path.realpath(args.cases) != os.path.realpath(os.path.join(HERE, "data", "cases_fixture"))
+    r = C.build(data, site, fixture=True, agent_preview=True)
     snap = B.snapshot(offline=True)
     models, _, _, free = B.join(snap)
     B.build(snap, site=site, hf_cache=B.hf_confirm(models, True), links=B.check_links(B.blockrun_urls(models, free), True))
