@@ -80,6 +80,7 @@ SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 RESERVED = {"agents", "failures", "submit"}
 NARRATIVE = ("user_need", "agent_questions", "process_summary")
 CONSTRAINT_ORDER = ["budget", "size", "color", "deadline", "return_window", "allergies", "dietary", "brand", "quantity", "delivery_speed", "delivery", "other"]
+CONSTRAINT_KEYS = {"budget", "size", "color", "quantity", "deadline", "return_window", "brand", "dietary", "allergies", "delivery_speed"}   # pipeline's whitelist
 DEL = "hello@blockrun.ai"                   # deletion requests and impersonation reports (pipeline sets withdrawn_at / rejected)
 SUBMIT = "/api/submit"                     # Pages Function -> Supabase public.submissions (lib/submit_api.mjs)
 TERMS_DIR = os.path.join(HERE, "terms")     # counsel's text: VERSION, en.md, zh.md, optional summary.en.md / summary.zh.md
@@ -207,7 +208,7 @@ T = {
         "error": "Error",
         "reuse": "Reuse this case", "reuse_lead": "A brief you can paste into your own agent: the goal, the limits to set, what to ask, what worked and what to watch for.",
         "copy": "Copy brief", "copied": "Copied", "selected": "Selected: press Ctrl+C or ⌘C",
-        "b_head": lambda a, o, url: f"Reference case from savingrabbit.com: a past purchase by {a} ({o.lower()}). Use it as a pattern; check current prices and stock before buying. {url}",
+        "b_head": lambda a, o, url: f"Reference case from savingrabbit.com: what {a} did for someone ({o.lower()}). Use it as a pattern; check current prices, terms and stock before acting. {url}",
         "b_goal": "Goal", "b_cons": "Limits to confirm with the user", "b_ask": "Questions the agent asked", "b_how": "Approach that worked", "b_did": "What the agent did", "colon": ": ", "semi": "; ", "comma": " ",
         "b_got": "What it bought", "b_watch": "Watch for", "b_from": lambda m: f"from {m}", "b_for": lambda p: f"for {p}",
         "foot": ("SavingRabbit is run by <a href=\"https://blockrun.ai\">BlockRun</a>. Cases are our summaries of public posts, which we link, and of stories people sent us. "
@@ -327,7 +328,7 @@ T = {
         "error": "错误",
         "reuse": "复用这个案例", "reuse_lead": "可以直接粘贴给你自己的 agent：目标、要设的限制、要问的问题、有效的做法和需要注意的坑。",
         "copy": "复制方案", "copied": "已复制", "selected": "已选中：按 Ctrl+C 或 ⌘C 复制",
-        "b_head": lambda a, o, url: f"参考案例（来自 savingrabbit.com）：{a} 过去的一次代买（{o}）。请当作参考做法使用，下单前确认当前价格和库存。{url}",
+        "b_head": lambda a, o, url: f"参考案例（来自 savingrabbit.com）：{a} 帮人做过的一件事（{o}）。请当作参考做法使用，动手前确认当前价格、条款和库存。{url}",
         "b_goal": "目标", "b_cons": "需要和用户确认的限制", "b_ask": "agent 问过的问题", "b_how": "有效的做法", "b_did": "agent 的做法", "colon": "：", "semi": "；", "comma": "，",
         "b_got": "最后买了", "b_watch": "注意", "b_from": lambda m: f"商家：{m}", "b_for": lambda p: f"价格：{p}",
         "foot": ("SavingRabbit 由 <a href=\"https://blockrun.ai\">BlockRun</a> 运营。案例是我们对公开帖子（附原帖链接）和用户投稿的摘要。"
@@ -507,7 +508,7 @@ def normalize(row):
 
     cons = {}
     for k, v in (row.get("constraints") or {}).items():
-        if not (isinstance(k, str) and re.fullmatch(r"[a-z][a-z0-9_]*", k) and seen(f"constraints.{k}")):
+        if not (k in CONSTRAINT_KEYS and seen(f"constraints.{k}")):
             continue
         if k == "budget":
             m = money(v)
@@ -774,7 +775,7 @@ def render_index(S, cases, lang):
     tasks = [k for k in TASKS if any(c["taskType"] == k for c in cases)]
     bands = [k for k, *_ in BANDS if any(c["budgetBand"] == k for c in cases)] + (["none"] if any(not c["budgetBand"] for c in cases) else [])
     sel = lambda name, label, opts: (f'<div class="field"><label for="f-{name}">{E(label)}</label><select id="f-{name}" name="{name}">'
-                                     f'{option("*", t["any"])}{"".join(option(v, l) for v, l in opts)}</select></div>')
+                                     f'{option("*", t["any"])}{"".join(option(v, l) for v, l in opts)}</select></div>') if len(opts) > 1 else ""
     cons_label = lambda k: t["cons"].get(k, k.replace("_", " ").capitalize())
     topics = [(k, sum(c["topic"] == k for c in cases)) for k in TOPICS]
     filters = (f'<search hidden id="filters-wrap"><form id="filters" aria-labelledby="filters-h" data-count="{E(t["count_js"])}">'
@@ -1656,7 +1657,8 @@ def build(data, out, listed=False, fixture=False, agent_preview=False):
     slugs = Counter(c["slug"] for c in cases)
     if any(n > 1 for n in slugs.values()):
         sys.exit("duplicate case slugs: " + ", ".join(s for s, n in slugs.items() if n > 1))
-    cases.sort(key=lambda c: (str(c["approvedAt"] or ""), c["slug"]), reverse=True)
+    usd = lambda c: (gain(c)[1].get("amountUsd") or 0) if gain(c) else -1
+    cases.sort(key=lambda c: (usd(c), str(c["approvedAt"] or ""), c["slug"]), reverse=True)   # biggest money results first
     stats, dropped = normalize_stats(data.get("failure_stats"))
     outcomes, o_dropped = normalize_outcomes(data.get("outcome_stats"))
     dropped += o_dropped
