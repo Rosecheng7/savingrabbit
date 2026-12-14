@@ -110,6 +110,10 @@ assert.ok(socialUrl("https://x.com/a/status/1") && socialUrl("https://vm.tiktok.
 assert.equal(extractSocialUrl("xhslink.com/a/Zz9"), "https://xhslink.com/a/Zz9");
 assert.equal(extractSocialUrl("http://x.com/a/status/1."), "https://x.com/a/status/1");
 assert.equal(extractSocialUrl("https://evil.example/x.com/a"), null);
+// YouTube (pipeline 6cf56e1): any youtube.com subdomain and youtu.be, /shorts included; the pipeline resolves them to watch?v=
+assert.ok(socialUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ") && socialUrl("https://m.youtube.com/shorts/abc") && socialUrl("https://youtu.be/dQw4w9WgXcQ"));
+assert.ok(!socialUrl("https://youtube.com.evil.example/watch?v=x") && !socialUrl("https://user:pw@youtu.be/x") && !socialUrl("https://youtube.com:8443/x"));
+assert.equal(extractSocialUrl("看这个 youtu.be/dQw4w9WgXcQ"), "https://youtu.be/dQw4w9WgXcQ");
 assert.ok(!socialUrl("https://user:pw@x.com/a/status/1") && !socialUrl("https://x.com:8443/a/status/1") && socialUrl("https://x.com:443/a/status/1"));
 assert.equal(validate({ ...good }, null).error[1], "TERMS_CHANGED");     // no terms published -> nothing accepted
 
