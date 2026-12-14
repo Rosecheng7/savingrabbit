@@ -1,4 +1,4 @@
-name: Daily price rebuild
+name: Daily rebuild (prices and cases)
 
 on:
   schedule:
@@ -23,11 +23,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Build from live sources
+      # Cases first: their pages are not in git (takedowns must not live on in history), so every deploy rebuilds them
+      # from the pipeline's snapshot. Without GCS access this fails and nothing deploys: a deploy without cases would
+      # take them off the live site.
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Build cases from the pipeline snapshot
+        run: python3 build_cases.py --listed --out site
+      - name: Build prices from live sources
         run: python3 build_prices.py
       - name: Test
         run: |
           python3 test_build_prices.py
+          python3 test_build_cases.py
           python3 test_savingrabbit.py
       - name: Deploy to Cloudflare Pages (production)
         env:
@@ -38,6 +48,6 @@ jobs:
         run: |
           git config user.name "savingrabbit-bot"
           git config user.email "savingrabbit-bot@users.noreply.github.com"
-          git add -A data site hf
+          git add -A data site hf   # case pages, the case homepage and llms-full.txt are gitignored: only price data and pages commit
           git diff --cached --quiet || git commit -m "Daily price rebuild $(date -u +%F)"
           git push
