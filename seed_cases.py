@@ -180,10 +180,15 @@ def stats(rows):
     base = [r for r in rows if r["posted_at"] and r["outcome"] in ("success", "partial", "failure") and r["field_provenance"].get("outcome") == "observed"]
     month = lambda r: r["posted_at"][:7] + "-01"
     totals = Counter((r["agent_slug"], month(r)) for r in base)
-    cells = Counter((r["agent_slug"], month(r), m) for r in base for m in r["failure_modes"])
-    folded = Counter()
-    for (a, mo, m), n in cells.items():
-        folded[(a, mo, m if n >= 3 else "other")] += n
+    cells = defaultdict(set)                     # (agent, month, mode) -> case ids; only modes the source states
+    for r in base:
+        if r["field_provenance"].get("failure_modes") == "observed":
+            for m in set(r["failure_modes"]):
+                cells[(r["agent_slug"], month(r), m)].add(r["id"])
+    folded_ids = defaultdict(set)                 # rare modes fold into 'other' by distinct case, so one case never counts twice
+    for (a, mo, m), ids in cells.items():
+        folded_ids[(a, mo, m if len(ids) >= 3 else "other")] |= ids
+    folded = Counter({k: len(v) for k, v in folded_ids.items()})
     names = {r["agent_slug"]: (r["agent_name"], r["agent_name_zh"]) for r in rows}
     fs = [{"agent_slug": a, "agent_name": names[a][0], "agent_name_zh": names[a][1], "month": mo, "failure_mode": m, "cases": n,
            "agent_month_cases": totals[(a, mo)]} for (a, mo, m), n in sorted(folded.items()) if n >= 3]

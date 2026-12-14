@@ -102,7 +102,7 @@ T = {
                  "privacy_concern": "Privacy concern", "other": "Other (small counts combined)"},
         "cons": {"budget": "Budget", "size": "Size", "deadline": "Deadline", "return_window": "Return window",
                  "allergies": "Allergies", "dietary": "Dietary", "brand": "Brand", "quantity": "Quantity", "delivery": "Delivery", "other": "Other"},
-        "band": {"lt25": "Under $25", "25-100": "$25–100", "100-500": "$100–500", "500plus": "$500 and up", "": "No budget stated"},
+        "band": {"lt25": "Under $25", "25-100": "$25–100", "100-500": "$100–500", "500plus": "$500 and up", "none": "No budget stated"},
         "money_impact": {"overspend": "Overspent", "unauthorized_charge": "Charged without approval", "refunded": "Refunded",
                          "saved": "Saved", "earned": "Earned", "recovered": "Recovered", "avoided": "Avoided"},
         "per": {"one-time": "", "per month": "/mo", "per year": "/yr"},
@@ -226,7 +226,7 @@ T = {
                  "privacy_concern": "隐私担忧", "other": "其他（小样本合并）"},
         "cons": {"budget": "预算", "size": "尺码", "deadline": "截止时间", "return_window": "退货期", "allergies": "过敏",
                  "dietary": "饮食要求", "brand": "品牌", "quantity": "数量", "delivery": "配送", "other": "其他"},
-        "band": {"lt25": "$25 以下", "25-100": "$25–100", "100-500": "$100–500", "500plus": "$500 以上", "": "未说明预算"},
+        "band": {"lt25": "$25 以下", "25-100": "$25–100", "100-500": "$100–500", "500plus": "$500 以上", "none": "未说明预算"},
         "money_impact": {"overspend": "多花了", "unauthorized_charge": "未经确认被扣款", "refunded": "退回",
                          "saved": "省了", "earned": "赚了", "recovered": "追回", "avoided": "避免损失"},
         "per": {"one-time": "", "per month": "/月", "per year": "/年"},
@@ -751,7 +751,7 @@ def case_card(c, lang):
     if price:
         facts.append(f'<span class="mono">{E(price)}</span>')
     return (f'<li class="case" data-topic="{c["topic"]}" data-agent="{E(c["agent"]["slug"])}" data-task="{c["taskType"]}" data-cat="{E((c["category"] or "").lower())}" '
-            f'data-band="{c["budgetBand"]}" data-outcome="{c["outcome"]}" data-cons="{E(" ".join(c["constraints"]))}" data-text="{E(search)}">'
+            f'data-band="{c["budgetBand"] or "none"}" data-outcome="{c["outcome"]}" data-cons="{E(" ".join(c["constraints"]))}" data-text="{E(search)}">'
             f'<p class="meta"><a class="agent" href="{p}/cases/agents/{c["agent"]["slug"]}/">{E(an)}</a> · '
             f'<a href="{p}/cases/topics/{c["topic"]}/">{E(t["topic"][c["topic"]])}</a></p>'
             + (f'<p class="money">{E(money)}</p>' if money else "")
@@ -772,7 +772,7 @@ def render_index(S, cases, lang):
     cats = sorted({c["category"] for c in cases if c["category"]}, key=str.lower)
     cons_keys = sorted({k for c in cases for k in c["constraints"]}, key=lambda k: (CONSTRAINT_ORDER.index(k) if k in CONSTRAINT_ORDER else 99, k))
     tasks = [k for k in TASKS if any(c["taskType"] == k for c in cases)]
-    bands = [k for k, *_ in BANDS if any(c["budgetBand"] == k for c in cases)] + ([""] if any(not c["budgetBand"] for c in cases) else [])
+    bands = [k for k, *_ in BANDS if any(c["budgetBand"] == k for c in cases)] + (["none"] if any(not c["budgetBand"] for c in cases) else [])
     sel = lambda name, label, opts: (f'<div class="field"><label for="f-{name}">{E(label)}</label><select id="f-{name}" name="{name}">'
                                      f'{option("*", t["any"])}{"".join(option(v, l) for v, l in opts)}</select></div>')
     cons_label = lambda k: t["cons"].get(k, k.replace("_", " ").capitalize())

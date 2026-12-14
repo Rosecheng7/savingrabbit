@@ -133,6 +133,19 @@ def test():
     assert wc["post"]["url"] == "https://www.example-news.com/story" and C.plat_name(wc, "en") == "example-news.com"
     assert C.normalize({**web, "post_url": "http://www.example-news.com/story"}) == (None, "BAD_POST_URL")
 
+    # --- "No budget stated" is its own filter value, not the unrestricted one
+    assert '<option value="none">No budget stated</option>' in idx and 'data-band="none"' in idx and 'data-band=""' not in idx
+    # --- seed statistics: observed failure modes only, and folded 'other' counts each case once
+    import seed_cases as SC
+    base_row = lambda i, modes, prov="observed": {"id": f"c{i}", "agent_slug": "a", "agent_name": "A", "agent_name_zh": "A", "posted_at": "2026-11-02T00:00:00Z",
+                                                 "outcome": "failure", "failure_modes": modes, "field_provenance": {"outcome": "observed", "failure_modes": prov}}
+    fs, _ = SC.stats([base_row(1, ["wrong_item", "overspend", "blocked"])] + [base_row(i, []) for i in (2, 3)])
+    assert fs == [], fs                                                 # one case with three rare modes is not three cases
+    fs, _ = SC.stats([base_row(i, ["overspend"], "inferred") for i in range(4)])
+    assert fs == [], fs                                                 # inferred modes are never published
+    fs, _ = SC.stats([base_row(i, ["overspend"]) for i in range(3)])
+    assert [(r["failure_mode"], r["cases"]) for r in fs] == [("overspend", 3)], fs
+
     # --- money formatting
     assert "$64.50" in read(out, "/cases/index.html") and "CNY 129 (about $17.90)" in read(out, "/cases/index.html")
     assert C.band_of(24.99) == "lt25" and C.band_of(25) == "25-100" and C.band_of(500) == "500plus" and C.band_of(None) == ""

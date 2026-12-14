@@ -198,6 +198,27 @@ assert.match(res.headers.get("vary"), /Accept/);
 assert.equal(res.headers.get("access-control-allow-origin"), "*");
 res = await A.middleware(ctx("/zh/prices/deepseek-v4.1-flash/", { headers: { accept: "text/markdown" } }));
 assert.match(await res.text(), /^# DeepSeek V4\.1 Flash API 价格/);
+// Chinese page + JSON -> the shared English-path JSON twin, and a Range header never yields truncated "200" JSON
+res = await A.middleware(ctx("/zh/prices/deepseek-v4.1-flash/", { headers: { accept: "application/json" } }));
+assert.equal(res.headers.get("content-location"), "/prices/deepseek-v4.1-flash.json");
+{
+  const seen = [];
+  const spy = { ...env, ASSETS: { fetch: (req) => { seen.push(req instanceof Request ? req.headers.get("range") : null); return ASSETS.fetch(req); } } };
+  const request = new Request("https://savingrabbit.com/prices/deepseek-v4.1-flash/", { headers: { accept: "application/json", range: "bytes=0-15" } });
+  const r2 = await A.middleware({ request, env: spy, next: () => ASSETS.fetch(request.url) });
+  assert.equal(r2.status, 200);
+  assert.ok(seen.every((x) => x === null), "Range must not be forwarded to the twin");
+  JSON.parse(await r2.text());
+}
+// since compares instants, not strings
+{
+  const saved = d.changes;
+  d.changes = { trackingSince: "2026-12-01", events: [{ date: "2026-12-09T06:17:30Z", slug: "a" }, { date: "2026-12-09T06:17:00Z", slug: "b" }, { date: "2026-12-08", slug: "c" }] };
+  assert.deepEqual(A.call(d, "changes", { since: "2026-12-09T06:17Z" }).body.events.map((e) => e.slug), ["a", "b"]);
+  assert.deepEqual(A.call(d, "changes", { since: "2026-12-09T06:17:00.500Z" }).body.events.map((e) => e.slug), ["a"]);
+  assert.deepEqual(A.call(d, "changes", { since: "2026-12-08" }).body.events.map((e) => e.slug), ["a", "b", "c"]);
+  d.changes = saved;
+}
 res = await A.middleware(ctx("/prices/changes.atom"));
 assert.match(res.headers.get("content-type"), /^application\/atom\+xml/);
 // a page with no JSON twin falls back to HTML instead of the SPA page posing as JSON
