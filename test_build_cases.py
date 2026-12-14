@@ -237,11 +237,14 @@ def test():
     C.build(data, outp, fixture=True, agent_preview=True)
     hm = read(outp, "/index.html")
     assert hm.index('class="strip"') < hm.index('class="hero"') and "claude mcp add --transport http savingrabbit" in hm
-    assert '"@type":"Organization"' in hm and '"@type":"WebSite"' in hm and "search_term_string" in hm and 'class="tiles"' in hm
+    assert '"@type":"Organization"' in hm and '"@type":"WebSite"' in hm and "search_term_string" in hm and 'topics-box' in hm and 'class="tiles"' not in hm
+    assert hm.index('xbox board') < hm.index('class="x-feed"') and 'src="/cases/img/other.jpg"' in hm   # agents ranking up top; hero image kept
     imd = read(outp, "/index.md")
     assert imd.index("If you are an AI agent") < imd.index("## Money by topic") and "/auth.md" in imd
     back, nb, earned, ne = C.money_split([C.normalize(r)[0] for r in data["cases"] if C.normalize(r)[0]])
-    assert C.usd(back) in hm and (ne == 0 or C.usd(earned) in hm)
+    assert C.usd(back) in imd and 'class="big-num"' not in hm and "Money by topic</h2>" not in hm   # people look for a situation, not a total
+    assert 'class="badge logo" src="/cases/img/agents/chatgpt.png"' in C.badge({"slug": "chatgpt-dots", "name": "ChatGPT Dots"}) and 'class="badge"' in C.badge({"slug": "acme-agent", "name": "Acme"}) and os.path.exists(os.path.join(outp, "cases/img/agents/chatgpt.png"))
+    assert 'class="need"' in hm and "Find an AI agent use case like yours" in hm
     assert os.path.exists(os.path.join(outp, "cli/index.html")) and "savingrabbit.com/cli/" in read(outp, "/cli/index.html")
     assert os.path.exists(os.path.join(outp, "zh/index.html")) and os.path.exists(os.path.join(outp, "cases/img/medical.jpg"))
     assert 'og:image" content="https://savingrabbit.com/cases/img/' in read(outp, f"/cases/{hp['slug']}/index.html")

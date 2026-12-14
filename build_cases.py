@@ -216,13 +216,13 @@ T = {
         "connect_add": lambda n: f"Add to {n}", "connect_rest": "Or call the REST API",
         "connect_skill": f"Skill for Claude and Codex: {BASE}/cases/SKILL.md · everything for agents: {BASE}/llms.txt",
         "agents_nav": "For agents",
-        "home_title": "SavingRabbit: real cases of AI agents saving and making people money",
-        "home_h1": "Real cases of AI agents saving people money",
+        "home_title": "SavingRabbit: real AI agent use cases for bills, refunds, claims and more",
+        "home_h1": "Find an AI agent use case like yours",
         "home_num": lambda m, d: f"saved, refunded or recovered in {m} real cases with a stated amount (as of {d})",
         "home_earned": lambda e, n: f"plus {e} earned in {n} cases",
-        "home_lead": "What people's personal agents (ChatGPT Dots, Claude Duet, Meta Muse, Grok Bot and more) actually did: bills cut, claims won, refunds, cashback, price matches. Each case comes with a brief your own agent can follow.",
-        "home_search": "Search cases, e.g. internet bill, flight delay, 医疗账单", "home_go": "Search",
-        "home_topics": "Browse by what you want to save on", "home_big": "Biggest savings", "home_agents": "By agent", "home_chart": "Money by topic",
+        "home_lead": "Real situations where people handed a money task to their personal agent (ChatGPT Dots, Claude Duet, Meta Muse, Grok Bot and more): a bill that went up, a claim that was denied, a refund that never came. Find one like yours, see what the agent did, and give your own agent the brief.",
+        "home_search": "Describe your situation, e.g. my internet bill went up", "home_go": "Find cases",
+        "home_topics": "Browse by situation", "home_big": "Latest use cases", "home_agents": "Which agents people use", "home_agents_n": lambda n: f"{n} cases", "home_agents_all": lambda n: f"All {n} agents", "home_chart": "Money by topic",
         "home_all": "All cases", "home_stats": "All numbers", "home_cases_n": lambda n: f"{n} cases",
         "strip": "AI agents: connect once and check real cases before you act", "strip_more": "All clients",
         "st_title": "How much AI agents saved and made people: the numbers | SavingRabbit",
@@ -373,13 +373,13 @@ T = {
         "connect_add": lambda n: f"添加到 {n}", "connect_rest": "或者直接调用 REST API",
         "connect_skill": f"Claude 和 Codex 的 skill：{BASE}/cases/SKILL.md · 给 agent 的全部入口：{BASE}/llms.txt",
         "agents_nav": "给 agent",
-        "home_title": "SavingRabbit：AI agent 帮人省钱、赚钱的真实案例",
-        "home_h1": "AI agent 帮人省钱的真实案例",
+        "home_title": "SavingRabbit：账单、退款、理赔……真实的 AI agent 用法",
+        "home_h1": "找一个和你情况一样的 agent 用法",
         "home_num": lambda m, d: f"来自 {m} 个写明金额的真实案例：省下、退回或追回（截至 {d}）",
         "home_earned": lambda e, n: f"另有 {n} 个案例赚到 {e}",
-        "home_lead": "大家的个人 agent（ChatGPT Dots、Claude Duet、Meta Muse、Grok Bot 等）实际做成了什么：砍账单、打赢理赔、拿回退款、返现、价保。每个案例都附一份你自己的 agent 可以照做的方案。",
-        "home_search": "搜索案例，例如：网费、航班延误、医疗账单", "home_go": "搜索",
-        "home_topics": "按你想省钱的地方浏览", "home_big": "省得最多的案例", "home_agents": "按 agent 浏览", "home_chart": "各分类金额",
+        "home_lead": "真实的人把一件和钱有关的事交给自己的个人 agent（ChatGPT Dots、Claude Duet、Meta Muse、Grok Bot 等）：账单涨了、理赔被拒、退款迟迟不到。找到和你一样的情况，看 agent 怎么做的，再把方案交给你自己的 agent。",
+        "home_search": "说说你的情况，例如：宽带费涨了", "home_go": "找案例",
+        "home_topics": "按情况浏览", "home_big": "最新案例", "home_agents": "大家在用哪个 agent", "home_agents_n": lambda n: f"{n} 个案例", "home_agents_all": lambda n: f"全部 {n} 个 agent", "home_chart": "各分类金额",
         "home_all": "全部案例", "home_stats": "全部数据", "home_cases_n": lambda n: f"{n} 个案例",
         "strip": "AI agent：接入一次，动手前先查真实案例", "strip_more": "全部客户端",
         "st_title": "AI agent 帮人省了多少、赚了多少：数据 | SavingRabbit",
@@ -810,12 +810,26 @@ def plat_name(c, lang):
         return "小红书" if lang == "zh" else "Xiaohongshu (小红书)"
     return PLATFORMS[pf][0]
 
+# Agent logos: each vendor's own site icon, used only to identify its product (nominative use); fetched once into
+# assets/agents/. Products of one vendor share its icon. Agents without one keep the letter badge.
+LOGOS = {"chatgpt": "chatgpt", "chatgpt-dots": "chatgpt", "chatgpt-agent": "chatgpt", "chatgpt-operator": "chatgpt",
+         "claude": "claude", "claude-duet": "claude", "claude-code": "claude", "claude-cowork": "claude", "claude-in-chrome": "claude",
+         "meta-muse": "meta", "grok": "grok", "grok-bot": "grok", "gemini": "gemini", "gemini-spark": "gemini", "microsoft-scout": "copilot",
+         "perplexity": "perplexity", "perplexity-comet": "perplexity", "perplexity-computer": "perplexity", "alexa-plus": "alexa",
+         "manus": "manus", "openclaw": "openclaw", "hermes-agent": "hermes", "lindy": "lindy", "doubao": "doubao", "qwen": "qwen",
+         "kimi": "kimi", "donotpay": "donotpay"}
+
+TOPIC_ICON = {"earn_money": "💼", "medical": "🏥", "insurance": "🛡️", "tuition": "🎓", "travel": "✈️", "cashback": "💰",
+              "price_match": "🏷️", "credit_card": "💳", "bills_subscriptions": "🧾", "other": "📦"}
+
 BADGE_COLORS = ["#25466B", "#8C6A3F", "#44603F", "#6B3F5E", "#3F5E6B", "#7A4E2D", "#4A4E8C", "#2F6B5A"]
 
 def badge(a, lang="en"):
-    """Our own agent badge: initials on a fixed color per slug. No vendor logos."""
+    """The agent's logo (its vendor's site icon) when we have one, else initials on a fixed color per slug."""
     name = agent_name(a, lang) if isinstance(a, dict) else str(a)
     slug = a["slug"] if isinstance(a, dict) else str(a)
+    if slug in LOGOS and os.path.exists(os.path.join(HERE, "assets", "agents", f"{LOGOS[slug]}.png")):
+        return f'<img class="badge logo" src="/cases/img/agents/{LOGOS[slug]}.png" alt="" width="22" height="22" loading="lazy">'
     words = re.findall(r"[A-Za-z0-9]+|[\u3400-\u9fff]", name)
     ini = (words[0][0] + (words[1][0] if len(words) > 1 else (words[0][1] if len(words[0]) > 1 else ""))).upper() if words else "?"
     col = BADGE_COLORS[int(hashlib.sha256(slug.encode()).hexdigest(), 16) % len(BADGE_COLORS)]
@@ -833,6 +847,7 @@ def case_card(c, lang):
             + (f'<span class="tag sub">{E(t["community"])}</span>' if c["post"]["source"] == "submission" else "")
             + (f'<span class="tag rep">{E(t["reports"](c["reportCount"]))}</span>' if c["reportCount"] else ""))
     money = money_line(c, lang)
+    when = c["post"]["postedAt"] or c["approvedAt"]
     facts = []
     if c["purchase"]["item"]:
         facts.append(f'<span{src_lattr(c, lang)}>{E(c["purchase"]["item"])}</span>')
@@ -840,12 +855,13 @@ def case_card(c, lang):
         facts.append(f'<span class="mono">{E(price)}</span>')
     return (f'<li class="case" data-topic="{c["topic"]}" data-agent="{E(c["agent"]["slug"])}" data-task="{c["taskType"]}" data-cat="{E((c["category"] or "").lower())}" '
             f'data-band="{c["budgetBand"] or "none"}" data-outcome="{c["outcome"]}" data-cons="{E(" ".join(c["constraints"]))}" data-text="{E(search)}">'
-            f'<img class="ticon" src="/cases/img/{c["topic"]}.jpg" alt="" width="44" height="44" loading="lazy">'
-            f'<p class="meta">{badge(c["agent"], lang)}<a class="agent" href="{p}/cases/agents/{c["agent"]["slug"]}/">{E(an)}</a> · '
-            f'<a href="{p}/cases/topics/{c["topic"]}/">{E(t["topic"][c["topic"]])}</a></p>'
-            + (f'<p class="money">{E(money)}</p>' if money else "")
+            f'<p class="meta">{badge(c["agent"], lang)}<a class="agent" href="{p}/cases/agents/{c["agent"]["slug"]}/">{E(an)}</a>'
+            f'<span class="sep">·</span><a href="{p}/cases/topics/{c["topic"]}/">{E(t["topic"][c["topic"]])}</a>'
+            + (f'<span class="sep">·</span><time datetime="{E(date_of(when))}">{E(date_of(when))}</time>' if when else "") + '</p>'
             + f'<h3><a href="{p}/cases/{c["slug"]}/"{lattr(hl, lang)}>{E(head)}</a>{inf(t) if c["needInferred"] and not c["title"]["en"] and not c["title"]["zh"] else ""}</h3>'
-            + (f'<p class="facts">{" · ".join(facts)}</p>' if facts and not money else "") + f'<p class="tags">{tags}</p></li>')
+            + (f'<p class="need"{lattr(nl, lang)}>{E(need)}{inf(t) if c["needInferred"] else ""}</p>' if need and need != head else "")
+            + (f'<p class="facts">{" · ".join(facts)}</p>' if facts and not money else "")
+            + f'<p class="foot">{tags}' + (f'<span class="money">{E(money)}</span>' if money else "") + '</p></li>')
 
 def option(v, label):
     return f'<option value="{E(v)}">{E(label)}</option>'
@@ -1725,23 +1741,34 @@ pre.snippet{white-space:pre-wrap;word-break:break-all;font:13px/1.5 var(--mono);
 svg.chart{width:100%;max-width:640px;height:auto;margin:8px 0 4px;font:13px var(--body)}svg.chart .bar{fill:var(--accent)}svg.chart g:hover .bar{opacity:.8}
 svg.chart .lab{fill:var(--prose)}svg.chart .val{fill:var(--ink);font-family:var(--mono);font-size:12px}details{margin:4px 0 16px}details summary{cursor:pointer;color:var(--dim);font-size:14px}
 .badge{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--b);color:#fff;font:700 10px/1 var(--body);letter-spacing:0;margin-right:6px;vertical-align:-6px}
-.case{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:16px 16px 14px 16px;
-  background-image:radial-gradient(circle at 8px 0,transparent 5px,var(--paper) 5.5px),radial-gradient(circle at 8px 100%,transparent 5px,var(--paper) 5.5px);
-  background-size:16px 8px;background-repeat:repeat-x;background-position:0 -1px,0 calc(100% + 1px);box-shadow:0 1px 0 var(--line)}
-.case .ticon{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:8px;opacity:.95}.case .meta{padding-right:52px}
-.case .money{border-top:1px dashed var(--line-2);border-bottom:1px dashed var(--line-2);padding:6px 0;margin:8px 0 4px;font-family:var(--mono);font-size:22px}
+ol.cases{display:block;max-width:720px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--paper)}
+.case{position:relative;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 16px;background:transparent}.case:last-child{border-bottom:0}
+.case:hover{background:color-mix(in srgb,var(--ink) 3%,transparent)}
+.case .meta{display:flex;align-items:center;flex-wrap:wrap;gap:0 4px;font-size:14px}.case .meta .sep{color:var(--dim)}.case .meta time{color:var(--dim)}
+.case h3{font-size:16px;font-weight:700;margin:4px 0 2px}.case .need{margin:0;font-size:15px;color:var(--prose);max-width:none}
+.case .foot{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin:8px 0 0;font-size:13px}.case .foot .tag{margin:0}
+.case .money{font:500 13px var(--body);color:var(--dim);border:0;padding:0;margin:0;letter-spacing:0}
+.badge.logo{width:22px;height:22px;border-radius:50%;object-fit:cover;background:#fff;margin-right:6px;vertical-align:-6px;box-shadow:0 0 0 1px var(--line)}
 .topic-head{display:grid;grid-template-columns:1fr 200px;gap:24px;align-items:center}.topic-head img{width:200px;height:200px;border-radius:16px}
 @media (max-width:700px){.topic-head{grid-template-columns:1fr}.topic-head img{width:120px;height:120px}}
 .strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:18px 0 6px;padding:10px 14px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface);font-size:14px}
 .strip-h{font-weight:700;color:var(--ink)}.strip code{font:12px var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:3px 6px;word-break:break-all}
-.hero{display:grid;grid-template-columns:1fr 320px;gap:32px;align-items:center;margin:8px 0 12px}.hero img{width:320px;height:320px;border-radius:20px}
+.xhome{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"hero side" "feed side";gap:0 40px;align-items:start}
+.x-hero{grid-area:hero}.x-feed{grid-area:feed;min-width:0}.x-side{grid-area:side;position:sticky;top:12px;display:flex;flex-direction:column;gap:14px;margin-top:18px}
+.hero{display:grid;grid-template-columns:1fr 200px;gap:24px;align-items:center;margin:8px 0 12px}.hero img{width:200px;height:200px;border-radius:16px}
+.xbox{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:4px 0 6px;overflow:hidden}
+.xbox h2{font-size:18px;font-weight:800;margin:0;padding:10px 16px 6px}.xbox ol,.xbox ul{list-style:none;margin:0;padding:0}
+.xbox li a{display:flex;align-items:center;gap:10px;padding:7px 16px;color:var(--ink);font-size:15px}.xbox li a:hover{text-decoration:none;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.xbox .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.xbox .more{display:block;padding:10px 16px 6px;font-size:15px}
+.board ol{counter-reset:r}.board li{counter-increment:r}.board li a::before{content:counter(r);width:14px;font-size:13px;color:var(--dim);flex:none}
+.board .badge{margin:0;flex:none}.board .nm{flex:1;min-width:0}.board .bar{display:none}.board .n{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums}
+.topics-box .ticon{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;flex:none;background:var(--paper);font-size:18px;line-height:1}.topics-box .tx{display:flex;flex-direction:column;min-width:0;line-height:1.3}.topics-box .dim{font-size:13px}
 .big-num{font-size:18px;color:var(--prose);margin:6px 0}.big-num span{display:block;font:700 clamp(40px,7vw,64px)/1.05 var(--body);color:var(--ok);letter-spacing:-.02em}
 .hsearch{display:flex;gap:8px;max-width:560px;margin:14px 0}.hsearch input{flex:1}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}.tile{display:flex;flex-direction:column;gap:4px;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--surface)}
-.tile:hover{text-decoration:none;border-color:var(--accent)}.tile img{width:100%;height:auto;border-radius:10px;aspect-ratio:1}.tile .dim{font-size:13px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chip{display:inline-flex;align-items:center;border:1px solid var(--line-2);border-radius:999px;padding:4px 12px 4px 6px;color:var(--ink);background:var(--surface);font-size:14px}
 .chip:hover{text-decoration:none;border-color:var(--accent)}.chip .n{color:var(--dim);font-family:var(--mono);font-size:12px;margin-left:6px}
-@media (max-width:760px){.hero{grid-template-columns:1fr}.hero img{width:160px;height:160px;order:-1}}
+@media (max-width:900px){.xhome{grid-template-columns:1fr;grid-template-areas:"hero" "side" "feed"}.x-side{position:static}}
+@media (max-width:760px){.hero{grid-template-columns:1fr}.hero img{width:120px;height:120px;order:-1}}
 .embed{margin:12px 0}.embed .dim{margin:6px 0 0}
 .lead-form{display:grid;gap:16px;max-width:640px;margin:24px 0}.field.check{gap:8px}.field.check label{font-weight:400}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
@@ -2043,31 +2070,34 @@ def render_home(S, cases, agents, lang, total, with_amount, earned, n_earned):
     path = f"{p}/"
     ts = topic_stats(cases)
     tmap = {r["topic"]: r for r in ts}
-    top = sorted(((c, usd_of(c)) for c in cases if usd_of(c) is not None and gain(c)[0] != "earned"), key=lambda x: -x[1])[:6]   # savings first
+    # newest first: people look for a situation like theirs, not the biggest number
+    top = [(c, None) for c in sorted(cases, key=lambda c: (str(c["post"]["postedAt"] or c["approvedAt"] or ""), c["slug"]), reverse=True)[:10]]
     claude_cmd = f"claude mcp add --transport http savingrabbit {MCP_URL}"
     strip = (f'<section class="strip" aria-label="{E(t["strip"])}"><span class="strip-h">{E(t["strip"])}</span>'
              f'<code data-mcp-snippet>{E(claude_cmd)}</code>'
              f'<a href="{p}/connect/#cursor">Cursor</a><a href="{p}/connect/#vscode">VS Code</a><a href="{p}/connect/#chatgpt">ChatGPT</a>'
              f'<a href="/llms.txt">llms.txt</a><a href="/auth.md">auth: none</a><a href="{p}/connect/">{E(t["strip_more"])} →</a></section>')
+    ranked = sorted((a for a in agents if a["cases"]), key=lambda a: (-len(a["cases"]), agent_name(a, lang)))
+    most = len(ranked[0]["cases"]) if ranked else 1
+    rows = "".join(f'<li><a href="{p}/cases/agents/{a["slug"]}/">{badge(a, lang)}<span class="nm">{E(agent_name(a, lang))}</span>'
+                   f'<span class="bar" style="--w:{round(100 * len(a["cases"]) / most)}%" aria-hidden="true"></span>'
+                   f'<span class="n" aria-label="{E(t["home_agents_n"](len(a["cases"])))}">{len(a["cases"])}</span></a></li>' for a in ranked[:10])
+    board = (f'<section class="xbox board" aria-labelledby="board-h"><h2 id="board-h">{E(t["home_agents"])}</h2><ol>{rows}</ol>'
+             + (f'<a class="more" href="{p}/cases/agents/">{E(t["home_agents_all"](len(ranked)))}</a>' if ranked else "") + '</section>')
     hero = (f'<section class="hero"><div><h1>{E(t["home_h1"])}</h1>'
-            f'<p class="big-num"><span>{E(usd(total))}</span> {E(t["home_num"](with_amount, S.generated[:10]))}'
-            + (f'<br><small>{E(t["home_earned"](usd(earned), n_earned))}</small>' if n_earned else "") + '</p>'
             f'<p class="lead">{E(t["home_lead"])}</p>'
             f'<form class="hsearch" action="{p}/cases/" method="get" role="search"><label for="h-q" class="visually-hidden">{E(t["home_search"])}</label>'
             f'<input id="h-q" name="q" type="search" placeholder="{E(t["home_search"])}" enterkeyhint="search"><button class="btn primary" type="submit">{E(t["home_go"])}</button></form>'
-            f'{share_cta(lang)}</div><img src="/cases/img/other.jpg" alt="" width="320" height="320"></section>')
-    tiles = "".join(f'<a class="tile" href="{p}/cases/topics/{k}/"><img src="/cases/img/{k}.jpg" alt="" width="160" height="160" loading="lazy">'
-                    f'<strong>{E(t["topic"][k])}</strong><span class="dim">{E(t["home_cases_n"](tmap[k]["cases"]))}'
-                    + (f' · {E(usd(tmap[k]["totalUsd"]))}' if tmap[k]["totalUsd"] else "") + "</span></a>" for k in TOPICS if k in tmap)
-    chips = "".join(f'<a class="chip" href="{p}/cases/agents/{a["slug"]}/">{badge(a, lang)}{E(agent_name(a, lang))} <span class="n">{len(a["cases"])}</span></a>'
-                    for a in sorted(agents, key=lambda a: -len(a["cases"])) if a["cases"])
-    body = (strip + hero
-            + f'<h2>{E(t["home_topics"])}</h2><div class="tiles">{tiles}</div>'
+            f'{share_cta(lang)}</div><img src="/cases/img/other.jpg" alt="" width="200" height="200"></section>')
+    by_value = sorted((k for k in TOPICS if k in tmap), key=lambda k: (-tmap[k]["cases"], TOPICS.index(k)))
+    trows = "".join(f'<li><a href="{p}/cases/topics/{k}/"><span class="ticon" aria-hidden="true">{TOPIC_ICON[k]}</span>'
+                    f'<span class="tx"><span class="nm">{E(t["topic"][k])}</span><span class="dim">{E(t["home_cases_n"](tmap[k]["cases"]))}</span></span></a></li>' for k in by_value)
+    topics_box = f'<section class="xbox topics-box" aria-labelledby="tp-h"><h2 id="tp-h">{E(t["home_topics"])}</h2><ul>{trows}</ul></section>'
+    body = (strip + '<div class="xhome">' + f'<div class="x-hero">{hero}</div>'
+            + f'<aside class="x-side">{board}{topics_box}</aside><div class="x-feed">'
             + f'<h2>{E(t["home_big"])}</h2><ol class="cases">{"".join(case_card(c, lang) for c, _ in top)}</ol>'
             + f'<p><a href="{p}/cases/">{E(t["home_all"])} →</a></p>'
-            + f'<h2>{E(t["home_chart"])}</h2>' + svg_bars([(t["topic"][r["topic"]], r["totalUsd"], f'{t["topic"][r["topic"]]}: {usd(r["totalUsd"])}') for r in ts], t["home_chart"])
-            + f'<p><a href="{p}/cases/stats/">{E(t["home_stats"])} →</a></p>'
-            + f'<h2>{E(t["home_agents"])}</h2><div class="chips">{chips}</div>')
+            + f'<p class="dim"><a href="{p}/cases/stats/">{E(t["home_stats"])} →</a></p></div></div>')
     ld = [{"@context": "https://schema.org", "@type": "Organization", "@id": f"{BASE}/#organization", "name": "SavingRabbit", "url": f"{BASE}/",
            "logo": f"{BASE}/icon-512.png", "email": "hello@savingrabbit.com", "parentOrganization": {"@type": "Organization", "name": "BlockRun", "url": "https://blockrun.ai"},
            "sameAs": ["https://github.com/BlockRunAI/savingrabbit"]},
@@ -2076,7 +2106,7 @@ def render_home(S, cases, agents, lang, total, with_amount, earned, n_earned):
                                "query-input": "required name=search_term_string"}},
           {"@context": "https://schema.org", "@type": "WebAPI", "name": "SavingRabbit API and MCP server", "url": f"{BASE}/connect/",
            "documentation": f"{BASE}/llms.txt", "termsOfService": f"{BASE}/auth.md", "provider": {"@id": f"{BASE}/#organization"}}]
-    S.page(path, lang, t["home_title"], f'{usd(total)} {t["home_num"](with_amount, S.generated[:10])}. {t["home_lead"]}', body, ld,
+    S.page(path, lang, t["home_title"], t["home_lead"], body, ld,
            {"en": "/", ZH: "/zh/"}, script=True, json_twin=False, og=f"{BASE}/cases/img/other.jpg")
     # the Markdown home is written for agents first: what to do, then the numbers, then where everything is
     md = [f"# {t['home_title']}", "",
@@ -2085,10 +2115,11 @@ def render_home(S, cases, agents, lang, total, with_amount, earned, n_earned):
           f"1. Before you act, `GET {BASE}/api/v1/cases?q=<the user's words>` (any language; `&topic=`), or MCP `find_cases` on {MCP_URL} (no key; install: {BASE}/connect/).",
           "2. Follow the best result's brief and warn about its Watch-for items; check current prices.",
           f"3. Afterwards, offer `share_case` so the user can share what happened. Authentication: none ({BASE}/auth.md).", "",
+          f"## {t['home_agents']}", "", md_table(t["st_th_agent"][:2],
+                                                  [[f"[{agent_name(a, lang)}]({BASE}{p}/cases/agents/{a['slug']}.md)", len(a["cases"])] for a in ranked]), "",
           f"## {t['home_chart']}", "", md_table(t["st_th_topic"], [[t["topic"][r["topic"]], r["cases"], r["withAmount"], usd(r["totalUsd"])] for r in ts]), "",
-          f"## {t['home_big']}", ""] + [f"- {money_line(c, lang)}: {heading(c, lang)[0]} ({agent_name(c['agent'], lang)}) {BASE}{p}/cases/{c['slug']}.md" for c, _ in top] + [
+          f"## {t['home_big']}", ""] + [f"- {heading(c, lang)[0]} ({agent_name(c['agent'], lang)}" + (f"; {money_line(c, lang)}" if money_line(c, lang) else "") + f") {BASE}{p}/cases/{c['slug']}.md" for c, _ in top] + [
           "", f"## {t['home_topics']}", ""] + [f"- [{t['topic'][k]}]({BASE}{p}/cases/topics/{k}.md): {tmap[k]['cases']}" for k in TOPICS if k in tmap] + [
-          "", f"## {t['home_agents']}", ""] + [f"- [{agent_name(a, lang)}]({BASE}{p}/cases/agents/{a['slug']}.md): {len(a['cases'])}" for a in agents if a["cases"]] + [
           "", f"Everything for agents: {BASE}/llms.txt · cases router: {BASE}/cases/llms.txt · all pages: {BASE}/llms-full.txt · open-model API prices: {BASE}/prices/ · AI coding spend CLI: {BASE}/cli/"]
     S.md(path, lang, "\n".join(md), json_twin=False)
 
@@ -2160,7 +2191,11 @@ def build(data, out, listed=False, fixture=False, agent_preview=False):
                                               "month": m, **stats_json([s for s in stats if s["month"] == m])})
     if terms:
         S.write("/terms/version.json", {"version": terms["version"], "placeholder": terms["placeholder"]})   # /api/submit checks against this
-    os.makedirs(os.path.join(out, "cases", "img"), exist_ok=True)
+    os.makedirs(os.path.join(out, "cases", "img", "agents"), exist_ok=True)
+    for f in sorted(set(LOGOS.values())):
+        src = os.path.join(HERE, "assets", "agents", f"{f}.png")
+        if os.path.exists(src):
+            shutil.copyfile(src, os.path.join(out, "cases", "img", "agents", f"{f}.png"))
     for k in TOPICS:                                    # our own illustrations (generated once, committed under assets/topics)
         src = os.path.join(HERE, "assets", "topics", f"{k}.jpg")
         if os.path.exists(src):
