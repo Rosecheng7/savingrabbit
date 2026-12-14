@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "SavingRabbit API: personal-agent cases and open-model prices",
-  "version": "1.2.0+d20ce13c955be359",
+  "version": "1.3.0+d20ce13c955be359",
   "description": "Free and anonymous. Reads: real cases of personal AI agents saving or making people money, each with a brief, and open-weight LLM API prices (decimal strings, USD per 1M tokens). Writes: anonymous outcome counts (POST /api/feedback) and drafts the person reviews and submits themselves."
  },
  "servers": [
