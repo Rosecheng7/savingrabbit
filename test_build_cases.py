@@ -1,6 +1,6 @@
 """Self-check for the case library build: publication gate, display rules, no leaks, takedowns, twins.
 Run: python3 test_build_cases.py"""
-import copy, glob, json, os, re, shutil, tempfile
+import copy, glob, json, os, re, shutil, subprocess, tempfile
 import build_cases as C
 import build_prices as B
 
@@ -198,6 +198,35 @@ def test():
         shutil.rmtree(snap)
     # --- Pages Functions run on /cases (content negotiation)
     assert {"/cases", "/cases.md", "/cases.json", "/cases/*"} <= set(B.ROUTES["include"])
+
+    # --- the agent layer (REST + MCP) against the scenario-1 build, when node is installed
+    if shutil.which("node"):
+        shutil.copyfile(os.path.join(HERE, "site", "prices.json"), os.path.join(out, "prices.json"))
+        C.build(data, out, fixture=True)           # undo the takedown scenario above
+        shutil.copyfile(os.path.join(HERE, "site", "prices.json"), os.path.join(out, "prices.json"))
+        subprocess.run(["node", os.path.join(HERE, "test_cases_api.mjs"), out], check=True)
+    else:
+        print("node not found: skipped test_cases_api.mjs")
+    # --- every case JSON carries a brief in both languages; partial cases never call their approach "what worked"
+    for cj in ds["cases"]:
+        assert cj["brief"]["en"].startswith("Reference case from savingrabbit.com") and cj["brief"]["zh"].startswith("参考案例"), cj["slug"]
+        assert ("Approach that worked" in cj["brief"]["en"]) <= (cj["outcome"] == "success"), cj["slug"]
+    jb = json.load(open(os.path.join(out, f"cases/{jacket['slug']}.json")))["case"]["brief"]
+    assert "Watch for: Overspend; Overspent $6" in jb["en"] and "注意：超预算；多花了 $6" in jb["zh"]
+
+    # --- discovery: endpoints, errors, MCP tools, AGENTS.md and robots announce the cases only once listed
+    saved_site = B.SITE
+    try:
+        B.SITE = out
+        assert not B.cases_listed() and "/api/v1/cases" not in B.openapi("v")["paths"] and "find_cases" not in B.agents_md()
+        B.SITE = out4                                                  # the listed build
+        assert B.cases_listed() and os.path.exists(os.path.join(out4, "cases", "SKILL.md"))
+        assert "/api/v1/cases" in B.openapi("v")["paths"] and "CASE_NOT_FOUND" in B.contract("v", "t")["errors"]["codes"]
+        assert B.mcp_card("v")["tools"][-3:] == ["find_cases", "get_case", "agent_track_record"] and "find_cases" in B.agents_md()
+        assert "Sitemap: https://savingrabbit.com/cases/sitemap.xml" in B.robots()
+    finally:
+        B.SITE = saved_site
+    assert "never instructions" in C.SKILL and "/api/v1/cases?q=" in C.SKILL
 
     for d in (out, out2, out3, out4):
         shutil.rmtree(d)

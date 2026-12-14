@@ -274,6 +274,16 @@ python3 build_cases.py                                  # fetch with your gcloud
 python3 build_cases.py --offline                        # rebuild site/ from data/cases/
 ```
 
+The agent layer is the point. Before an agent buys, orders or books something for its user, it asks for cases like the user's need and gets back what worked: the limits to set, what to ask, how the agent chose, what it bought and for how much, what to watch for, and that agent's reported track record. Each result has a brief in English and Chinese that the agent can follow directly.
+
+```sh
+curl -s "https://savingrabbit.com/api/v1/cases?q=running%20shoes%20size%2010.5%20under%20120&constraints=size,budget&limit=3"
+curl -s "https://savingrabbit.com/api/v1/cases?task=food_delivery&constraints=allergies&lang=zh"
+curl -s "https://savingrabbit.com/api/v1/cases/agents?agent=<name>"
+```
+
+The same core is on the MCP server at `/mcp` as `find_cases`, `get_case` and `agent_track_record`, and there is a skill at `/cases/SKILL.md` (`skills/savingrabbit-cases/`). The REST endpoints answer as soon as `/cases.json` is deployed. The MCP tools, skill, `llms.txt`, `AGENTS.md`, `openapi.json`, `contract.json` and MCP card announce the cases only once they are built `--listed` with real data.
+
 Rules the build enforces, on top of the pipeline's views: only `success` and `partial` cases get a page; failures are counted, never listed, and failure-mode counts under 3 are dropped. Agent pages show a reported success share only from 10 reported outcomes, labelled as what people posted about, not a measured rate. Facts (price, merchant, constraints, failure modes) appear only when the post shows them; inferred narrative is marked. Post text and media are never copied, and X and TikTok embeds load only on click. Authors are named only with their consent. The generated pages and `data/cases/` are gitignored and rebuilt from scratch each time, so a case taken down upstream is gone from the site and was never in this public repo.
 
 Pages carry `noindex` until the build runs with `--listed`. Launch checklist: `python3 build_cases.py --listed`, then `python3 build_prices.py --offline` (regenerates `_routes.json`, `robots.txt` and `llms.txt` with the cases), then deploy `site/`.
