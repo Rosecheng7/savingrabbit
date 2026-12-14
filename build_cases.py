@@ -40,7 +40,7 @@ same reason: the repository is public, and a removed case must not stay in its h
 
 Standard library only. Apache License 2.0. Made by BlockRun.
 """
-import argparse, hashlib, json, os, re, shutil, subprocess, sys, urllib.error, urllib.parse, urllib.request
+import argparse, hashlib, json, os, re, shutil, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
 from collections import Counter, defaultdict
 
 import build_prices as B
@@ -54,6 +54,7 @@ GCS = "https://storage.googleapis.com/blockrun-social-site/v1/latest/"
 FILES = ("cases.json", "failure_stats.json", "outcome_stats.json")
 SCHEMA_VERSION = "1"
 TOKEN_ENV = "SAVINGRABBIT_GCS_TOKEN"
+FETCH_TRIES, FETCH_WAIT = 3, 20            # mixed snapshot ids = export mid-copy into latest/: wait and refetch
 
 SCHEMAS = {"dataset": "savingrabbit.cases/v1", "case": "savingrabbit.case/v1", "agents": "savingrabbit.cases-agents/v1",
            "agent": "savingrabbit.cases-agent/v1", "failures": "savingrabbit.cases-failures/v1"}
@@ -293,7 +294,17 @@ def read_dir(d):
             sys.exit(f"missing {path}")
         with open(path, "rb") as f:
             envs[name] = envelope(f.read(), path)
+    if not same_snapshot(envs):
+        sys.exit(f"{d}: files come from different exports ({snapshot_ids(envs)}); refetch")
     return envs
+
+def snapshot_ids(envs):
+    return {name: e.get("snapshot_id") for name, e in envs.items()}
+
+def same_snapshot(envs):
+    """All files from one export. latest/ is overwritten file by file, so a read mid-copy mixes two exports."""
+    ids = set(snapshot_ids(envs).values())
+    return len(ids) == 1 and None not in ids
 
 def as_data(envs):
     c, s, o = envs["cases.json"], envs["failure_stats.json"], envs["outcome_stats.json"]
@@ -306,9 +317,16 @@ def load(args):
         return as_data(read_dir(args.fixtures)), os.path.abspath(args.out or PREVIEW), True
     if not args.offline:
         token = gcs_token()
-        raw = {name: fetch_gcs(name, token) for name in FILES}
-        for name, body in raw.items():
-            envelope(body, GCS + name)          # validate both before replacing the snapshot
+        for attempt in range(1, FETCH_TRIES + 1):
+            raw = {name: fetch_gcs(name, token) for name in FILES}
+            envs = {name: envelope(body, GCS + name) for name, body in raw.items()}   # all valid before the snapshot is replaced
+            if same_snapshot(envs):
+                break
+            if attempt == FETCH_TRIES:
+                sys.exit(f"latest/ files come from different exports after {FETCH_TRIES} tries ({snapshot_ids(envs)}); "
+                         f"snapshot in {os.path.relpath(SNAP_DIR, HERE)}/ left as it was")
+            print(f"export in progress ({snapshot_ids(envs)}); retrying in {FETCH_WAIT}s", file=sys.stderr)
+            time.sleep(FETCH_WAIT)
         os.makedirs(SNAP_DIR, exist_ok=True)
         for name, body in raw.items():
             with open(os.path.join(SNAP_DIR, name), "wb") as f:

@@ -154,6 +154,48 @@ def test():
         except SystemExit:
             pass
     assert C.envelope(b'{"schema_version": "1", "rows": [], "new_key": 1}', "x")["rows"] == []   # unknown keys ignored
+    # --- all three files must come from one export (latest/ is overwritten file by file)
+    env = lambda sid: {"schema_version": "1", "snapshot_id": sid, "rows": []}
+    assert C.same_snapshot({n: env("a") for n in C.FILES})
+    assert not C.same_snapshot({**{n: env("a") for n in C.FILES}, "outcome_stats.json": env("b")})
+    assert not C.same_snapshot({n: env(None) for n in C.FILES})
+    mixed = tempfile.mkdtemp(prefix="cases-mixed-")
+    for n in C.FILES:
+        shutil.copyfile(os.path.join(FIX, n), os.path.join(mixed, n))
+    m = json.load(open(os.path.join(mixed, "outcome_stats.json")))
+    m["snapshot_id"] = "newer-export"
+    json.dump(m, open(os.path.join(mixed, "outcome_stats.json"), "w"))
+    try:
+        C.read_dir(mixed)
+        raise AssertionError("mixed exports accepted")
+    except SystemExit as e:
+        assert "different exports" in str(e)
+    shutil.rmtree(mixed)
+    # live fetch: a mixed read is retried; if it stays mixed, the previous snapshot is left untouched
+    import types
+    snap = tempfile.mkdtemp(prefix="cases-snap-")
+    saved = (C.SNAP_DIR, C.fetch_gcs, C.gcs_token, C.FETCH_WAIT)
+    body = lambda n, sid: json.dumps({**json.load(open(os.path.join(FIX, n))), "snapshot_id": sid}).encode()
+    try:
+        C.SNAP_DIR, C.gcs_token, C.FETCH_WAIT = snap, (lambda: "t"), 0
+        reads = []
+        def flaky(name, token):                 # first round mid-copy, second round consistent
+            reads.append(name)
+            return body(name, "new" if len(reads) > len(C.FILES) or name == "cases.json" else "old")
+        C.fetch_gcs = flaky
+        data_live, _, fx = C.load(types.SimpleNamespace(fixtures=None, offline=False, out=tempfile.mkdtemp()))
+        assert not fx and len(reads) == 2 * len(C.FILES) and data_live["snapshot"]["outcomeStats"] == "new"
+        before = {n: open(os.path.join(snap, n), "rb").read() for n in C.FILES}
+        C.fetch_gcs = lambda name, token: body(name, "x" if name == "cases.json" else "y")
+        try:
+            C.load(types.SimpleNamespace(fixtures=None, offline=False, out=None))
+            raise AssertionError("mixed export replaced the snapshot")
+        except SystemExit as e:
+            assert "left as it was" in str(e)
+        assert before == {n: open(os.path.join(snap, n), "rb").read() for n in C.FILES}
+    finally:
+        C.SNAP_DIR, C.fetch_gcs, C.gcs_token, C.FETCH_WAIT = saved
+        shutil.rmtree(snap)
     # --- Pages Functions run on /cases (content negotiation)
     assert {"/cases", "/cases.md", "/cases.json", "/cases/*"} <= set(B.ROUTES["include"])
 
