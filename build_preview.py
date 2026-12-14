@@ -13,6 +13,7 @@ import argparse, os, shutil, sys
 
 # Machine-readable files on the preview point at the preview, not production (set before the builders import BASE).
 os.environ.setdefault("SAVINGRABBIT_BASE", "https://cases-preview.savingrabbit.pages.dev")
+os.environ.setdefault("SAVINGRABBIT_ACCOUNTS", "1")   # the preview has the agent accounts database bound (wrangler.toml [env.preview])
 
 import build_cases as C
 import build_prices as B
