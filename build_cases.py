@@ -1456,7 +1456,7 @@ def sitemap(cases, agents, months, generated):
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
             f'xmlns:xhtml="http://www.w3.org/1999/xhtml">{body}</urlset>\n')
 
-def build(data, out, listed=False, fixture=False):
+def build(data, out, listed=False, fixture=False, agent_preview=False):
     """-> summary dict. Never writes fixture data into site/."""
     if fixture and os.path.realpath(out) == os.path.realpath(SITE):
         sys.exit("refusing to write fixture cases into site/: use --out preview (the default)")
@@ -1497,7 +1497,7 @@ def build(data, out, listed=False, fixture=False):
              "outcomes": "only success and partial cases are listed; failures are counted in /cases/failures.json",
              "authors": "named only with the author's permission", "posts": "no post text or media is copied; post.url links to the original"}
     S.write("/cases.json", {"schema": SCHEMAS["dataset"], "version": vblock, "snapshot": data.get("snapshot"), "listed": listed and not fixture,
-                            "fixture": fixture, "rules": rules,
+                            "fixture": fixture, **({"agentPreview": True} if fixture and agent_preview else {}), "rules": rules,
                             "taxonomy": {"taskTypes": TASKS, "outcomes": OUTCOMES, "failureModes": MODES, "budgetBandsUsd": {k: [lo, hi] for k, lo, hi in BANDS}},
                             "agents": [agent_json(a) for a in agents], "cases": [case_json(c) for c in cases]})
     for c in cases:
@@ -1540,9 +1540,12 @@ def main():
     ap.add_argument("--offline", action="store_true", help="rebuild from the snapshot in data/cases/")
     ap.add_argument("--out", help="output directory (default: site/, or preview/ for fixtures)")
     ap.add_argument("--listed", action="store_true", help="index the pages: drop noindex, write /cases/sitemap.xml")
+    ap.add_argument("--agent-preview", action="store_true", help="fixture builds only: show the case MCP tools on a preview deployment")
     args = ap.parse_args()
     data, out, fixture = load(args)
-    r = build(data, out, listed=args.listed, fixture=fixture)
+    if args.agent_preview and not fixture:
+        sys.exit("--agent-preview is for fixture builds only")
+    r = build(data, out, listed=args.listed, fixture=fixture, agent_preview=args.agent_preview)
     print(f"cases version {r['version']}: {r['cases']} cases, {r['agents']} agents, {r['statsRows']} stat rows, months {', '.join(r['months']) or '—'} "
           f"-> {os.path.relpath(r['out'], HERE)}" + (" (fixture, noindex)" if fixture else "" if args.listed else " (noindex, not in sitemap)"), file=sys.stderr)
     print(f"  submit form: {'open, terms ' + r['terms'] if r['form'] else 'closed (needs terms/ and $' + SITEKEY_ENV + ')'}", file=sys.stderr)

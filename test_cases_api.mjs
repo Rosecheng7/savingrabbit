@@ -81,6 +81,7 @@ assert.equal(A.call(d, "prices", { model: "x", version: c.version.id }).status, 
 const list = () => A.mcpHandle(d, { jsonrpc: "2.0", id: 1, method: "tools/list" }).result.tools.map((t) => t.name);
 assert.ok(!list().includes("find_cases"));
 assert.equal(A.mcpHandle(d, { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "find_cases", arguments: { q: "shoes" } } }).error.code, -32602);
+assert.ok(C.casesListed({ fixture: true, agentPreview: true }) && !C.casesListed({ fixture: false, agentPreview: true }) && !C.casesListed({ listed: true, fixture: true }));
 d.cases = C.indexCases({ ...structuredClone(raw), listed: true, fixture: false });
 assert.deepEqual(list().slice(-3), ["find_cases", "get_case", "agent_track_record"]);
 const init = A.mcpHandle(d, { jsonrpc: "2.0", id: 3, method: "initialize", params: {} }).result;
