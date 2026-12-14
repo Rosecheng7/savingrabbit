@@ -104,7 +104,7 @@ def test():
     sh = read(out, "/cases/submit/index.html")
     form_html = sh[sh.index('<form id="submit-case"'):sh.index("</form>")]
     names = set(re.findall(r'name="([a-z_]+)"', form_html))
-    assert names == {"contact_email", "story", "source_url", "agent_name_raw", "display_name", "terms_accepted", "terms_version", "website", "wants_reply", "via", "client"}, names
+    assert names == {"contact_email", "story", "source_url", "agent_name_raw", "display_name", "terms_accepted", "terms_version", "website", "wants_reply", "via", "client", "publish_after_days"}, names
     assert re.search(r'<input type="checkbox" id="f-terms" name="terms_accepted" value="yes" required', sh) and 'href="/terms/"' in sh
     assert 'name="terms_version" value="preview-placeholder"' in sh and json.load(open(os.path.join(out, "terms/version.json")))["version"] == "preview-placeholder"
     assert f'data-sitekey="{C.TEST_SITEKEY}"' in sh and 'action="/api/submit"' in sh and "hello@blockrun.ai" in sh

@@ -219,8 +219,9 @@ T = {
         "sb_e_email": "Add an email we can reach you at.", "sb_e_story": "Tell us what happened, or add a link to your post.",
         "sb_agent_h": "Easiest: let your agent write it up", "sb_agent_p": "Your agent has the whole conversation. Paste this to it: it removes your personal details, shows you the exact text, and gives you a link that opens this form filled in. You just check it and send.",
         "sb_self": "Or write it yourself below.",
+        "sb_later": "When should it go public?", "sb_later_now": "As soon as it's reviewed", "sb_later_30": "In 30 days", "sb_later_90": "In 90 days",
         "sb_safe": "We never contact the company. Delete any time with your deletion code. We don't sell your story.",
-        "sb_safe_h": "Worried the company will see it?", "sb_safe_long": "We never contact the company, and we don't show your name, handle or anything that identifies you unless you ask. Links to your own post are optional. You can send it later, and delete it any time.",
+        "sb_safe_h": "Worried the company will see it?", "sb_safe_long": "We never contact the company, and we don't show your name, handle or anything that identifies you unless you ask. Links to your own post are optional. You can choose to have it published 30 or 90 days later, and delete it any time.",
         "sb_full_h": "Most useful to send",
         "sb_full": ("Full conversations are the most useful thing you can send: they let other people's agents reuse what worked. "
                     "For now, paste the relevant part into the box; a file upload is coming."),
@@ -396,8 +397,9 @@ T = {
         "sb_e_email": "请填写可以联系到你的邮箱。", "sb_e_story": "请讲讲经过，或者填写你的帖子链接。",
         "sb_agent_h": "最省事：让你的 agent 帮你写", "sb_agent_p": "你的 agent 手里有完整的对话。把下面这段话发给它：它会去掉你的个人信息，先给你看原文，再给你一个打开就已填好这张表的链接。你只要检查一下，点发送。",
         "sb_self": "也可以在下面自己写。",
+        "sb_later": "什么时候公开？", "sb_later_now": "审核通过后就公开", "sb_later_30": "30 天后", "sb_later_90": "90 天后",
         "sb_safe": "我们从不联系涉及的公司。凭删除码随时可删。我们不卖你的故事。",
-        "sb_safe_h": "担心公司看到？", "sb_safe_long": "我们从不联系涉及的公司，除非你要求，否则不显示你的名字、账号或任何能认出你的信息。附上自己的帖子是选填。你可以晚点再发，也可以随时删除。",
+        "sb_safe_h": "担心公司看到？", "sb_safe_long": "我们从不联系涉及的公司，除非你要求，否则不显示你的名字、账号或任何能认出你的信息。附上自己的帖子是选填。你可以选择 30 天或 90 天后再公开，也可以随时删除。",
         "sb_full_h": "最有价值的内容",
         "sb_full": "完整的 agent 对话最有价值：别人的 agent 可以直接复用成功的做法。目前请把相关部分粘贴到文本框里，文件上传功能稍后上线。",
         "sb_closed": "条款正式发布后开放投稿。在那之前，可以把你的经历发邮件到 hello@savingrabbit.com。",
@@ -725,6 +727,9 @@ def normalize(row):
         "author": author, "approvedAt": row.get("approved_at"),
         "assist": row.get("assist_type") if row.get("assist_type") in ("executed", "advised") else None,
         "context": "business" if row.get("context") == "business" else "personal",
+        # the company the post itself names (observed only); company pages wait for the owner's go-ahead
+        "company": ({"name": text(row.get("company")), "slug": row.get("company_slug")}
+                    if seen("company") and text(row.get("company")) and isinstance(row.get("company_slug"), str) and SLUG.match(row.get("company_slug") or "") else None),
         # a reader's story drafted by their own agent (share_case / short draft link): the client family only
         "draftedBy": (row.get("client") if isinstance(row.get("client"), str) and re.fullmatch(r"[a-z]{1,20}", row.get("client") or "") else "other")
                      if row.get("via") == "agent" and source == "submission" else None,
@@ -1347,7 +1352,7 @@ def case_json(c):
             "process": {**c["process"], "provenance": "inferred" if c["processInferred"] else "observed"},
             "purchase": c["purchase"], "outcome": c["outcome"], "failureModes": c["failureModes"], "moneyImpact": c["moneyImpact"],
             "post": {**c["post"], "url": c["post"]["url"], "urlAtTime": post_link(c)}, "author": c["author"], "approvedAt": c["approvedAt"],
-            "assistType": c.get("assist"), "context": c.get("context"), "draftedBy": c.get("draftedBy"),
+            "assistType": c.get("assist"), "context": c.get("context"), "draftedBy": c.get("draftedBy"), "company": c.get("company"),
             "topic": c["topic"], "title": c["title"], "reportCount": c["reportCount"],
             "worthKnowing": {**c["worthKnowing"], "provenance": "inferred" if c["worthKnowingInferred"] else "observed"},
             "brief": {"en": brief(c, "en"), "zh": brief(c, "zh")},
@@ -1745,6 +1750,8 @@ def render_submit(S, lang, terms, sitekey):
             + f("f-email", t["sb_email"], '<input id="f-email" name="contact_email" type="email" autocomplete="email" maxlength="200" autocorrect="off" '
                 'autocapitalize="none" spellcheck="false" aria-describedby="f-email-hint" data-error="f-email-err">', t["sb_email_hint"], t["sb_e_email"])
             + f'<div class="field check"><label for="f-reply"><input type="checkbox" id="f-reply" name="wants_reply" value="yes"> {E(t["sb_reply"])}</label></div>'
+            + f'<div class="field"><label for="f-later">{E(t["sb_later"])}</label><select id="f-later" name="publish_after_days">'
+              f'{option("", t["sb_later_now"])}{option("30", t["sb_later_30"])}{option("90", t["sb_later_90"])}</select></div>'
             + f'<p class="safe">{E(t["sb_safe"])}</p>'
             + (f'<div class="box terms-short"><strong>{E(t["sb_short"])}</strong><p>{md_inline(summary)}</p></div>' if summary else "")
             + f'<div class="field check"><label for="f-terms"><input type="checkbox" id="f-terms" name="terms_accepted" value="yes" required data-error="f-terms-err"> '
@@ -2454,6 +2461,7 @@ if (sub) {
     const body = { contact_email: String(d.get("contact_email") || "").trim() || null, source_url: d.get("source_url"), story: d.get("story"),
       agent_name_raw: d.get("agent_name_raw"), display_name: d.get("display_name"), terms_version: d.get("terms_version"),
       terms_accepted: d.get("terms_accepted") === "yes", wants_reply: wantsReply, via: d.get("via") || null, client: d.get("client") || null,
+      publish_after_days: d.get("publish_after_days") ? Number(d.get("publish_after_days")) : null,
       turnstile: d.get("cf-turnstile-response") || "", website: d.get("website") };
     btn.disabled = true;
     status.textContent = sub.dataset.sending;
