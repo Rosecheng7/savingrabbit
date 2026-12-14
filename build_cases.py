@@ -128,7 +128,7 @@ T = {
         "inferred": "inferred", "inferred_title": "Not stated in the post; reconstructed from context.",
         "idx_title": "How AI agents save and make people money: real cases | SavingRabbit",
         "idx_h1": "How people's AI agents saved or made them money",
-        "idx_desc": lambda n: f"{n} real cases of personal AI agents like Grok, Meta Muse and ChatGPT Agent cutting bills, winning refunds, finding cashback and making money.",
+        "idx_desc": lambda n: f"{n} real cases of personal AI agents like ChatGPT Dots, Claude Duet, Meta Muse and Grok Bot cutting bills, winning refunds, finding cashback and making money.",
         "idx_lead": lambda n, a: f"{n} real cases across {a} agents: medical bills cut, insurance claims won, flight compensation, cashback, price-match refunds, cheaper bills, money made. Each is a summary we wrote, with what the agent did, how much it saved or made, and what to watch for.",
         "idx_box": ('We do not copy posts: a case from a public post links to the original. Fields marked <span class="tag inf">inferred</span> are our reading of the post, not '
                     'something it states; prices, merchants and constraints appear only when the post shows them. Cases where the agent failed are not listed one by one; '
@@ -251,7 +251,7 @@ T = {
         "inferred": "推断", "inferred_title": "原帖没有明说，是我们根据上下文推断的。",
         "idx_title": "AI agent 帮你省钱、赚钱的真实案例 | SavingRabbit",
         "idx_h1": "AI agent 帮人省钱、赚钱的真实案例",
-        "idx_desc": lambda n: f"{n} 个 Grok、Meta Muse、ChatGPT Agent 等个人 agent 帮人砍账单、拿退款、拿返现、赚钱的真实案例。",
+        "idx_desc": lambda n: f"{n} 个 ChatGPT Dots、Claude Duet、Meta Muse、Grok Bot 等个人 agent 帮人砍账单、拿退款、拿返现、赚钱的真实案例。",
         "idx_lead": lambda n, a: f"共 {n} 个真实案例，涉及 {a} 个 agent：医疗账单砍价、保险理赔、航班赔偿、返现、价保退差价、账单降价、赚钱。每个案例都是我们写的摘要：agent 做了什么、省了或赚了多少、要注意什么。",
         "idx_box": ('我们不转载原帖，来自公开帖子的案例都附原帖链接。标了 <span class="tag inf">推断</span> 的内容是我们对帖子的理解，原帖没有明说；'
                     '价格、商家和约束只有在原帖里明确出现时才展示。agent 失败的案例不逐条列出，只计入<a href="{p}/cases/failures/">失败报告</a>。'),
@@ -1535,7 +1535,7 @@ if (sub) {
 
 SKILL = f"""---
 name: savingrabbit-cases
-description: Before trying to save or make money for the user (cut a medical bill, win an insurance claim or flight compensation, get cashback or a price-match refund, lower a bill or cancel subscriptions, choose a credit card, pay less tuition, earn money) or buying, ordering or booking something for them, look up real cases where a personal AI agent (Grok, Meta Muse, ChatGPT Agent, Claude, Comet, Manus...) did something similar, and follow what worked. Returns what the agent did, how much it saved or made, what to watch for, and each agent's reported track record. No key and no install needed.
+description: Before trying to save or make money for the user (cut a medical bill, win an insurance claim or flight compensation, get cashback or a price-match refund, lower a bill or cancel subscriptions, choose a credit card, pay less tuition, earn money) or buying, ordering or booking something for them, look up real cases where a personal AI agent (ChatGPT Dots, Claude Duet, Meta Muse, Grok Bot, Gemini Spark, Comet, Manus...) did something similar, and follow what worked. Returns what the agent did, how much it saved or made, what to watch for, and each agent's reported track record. No key and no install needed.
 ---
 
 # SavingRabbit: how personal agents saved or made people money

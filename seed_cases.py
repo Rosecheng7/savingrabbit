@@ -28,16 +28,21 @@ TASKS = ["shopping", "food_delivery", "travel", "tickets", "subscription", "othe
 KINDS = ["saved", "earned", "refunded", "recovered", "avoided"]
 MODES = ["wrong_item", "overspend", "price_hallucination", "unauthorized_action", "blocked", "loop_or_abandon",
          "bad_merchant", "fulfillment_issue", "refund_pain", "privacy_concern"]
-AGENTS = {  # slug: (name, name_zh)
-    "grok": ("Grok", "Grok"), "meta-muse": ("Meta Muse", "Meta Muse"), "chatgpt-agent": ("ChatGPT Agent", "ChatGPT Agent"),
-    "chatgpt-operator": ("ChatGPT Operator", "ChatGPT Operator"), "chatgpt": ("ChatGPT", "ChatGPT"), "claude": ("Claude", "Claude"),
-    "claude-cowork": ("Claude Cowork", "Claude Cowork"), "claude-in-chrome": ("Claude in Chrome", "Claude in Chrome"),
+AGENTS = {  # slug: (name, name_zh). Personal agent market as of 2026-12; check vendors' sites before adding.
+    "chatgpt-dots": ("ChatGPT Dots", "ChatGPT Dots"),          # OpenAI's always-on personal agents (Plus since 2026-12-02)
+    "claude-duet": ("Claude Duet", "Claude Duet"),              # Anthropic's always-on personal agent (GA 2026-12-10)
+    "meta-muse": ("Meta Muse", "Meta Muse"),                    # free, in WhatsApp
+    "grok-bot": ("Grok Bot", "Grok Bot"),                       # xAI's multi-agent personal bots
+    "gemini-spark": ("Gemini Spark", "Gemini Spark"),           # Google
+    "microsoft-scout": ("Microsoft Scout", "Microsoft Scout"),
+    "chatgpt-agent": ("ChatGPT Agent", "ChatGPT Agent"), "chatgpt-operator": ("ChatGPT Operator", "ChatGPT Operator"),
+    "chatgpt": ("ChatGPT", "ChatGPT"), "grok": ("Grok", "Grok"), "gemini": ("Gemini", "Gemini"),
+    "claude": ("Claude", "Claude"), "claude-cowork": ("Claude Cowork", "Claude Cowork"), "claude-in-chrome": ("Claude in Chrome", "Claude in Chrome"),
     "claude-code": ("Claude Code", "Claude Code"), "perplexity-comet": ("Perplexity Comet", "Perplexity Comet"),
-    "perplexity": ("Perplexity", "Perplexity"), "manus": ("Manus", "Manus"), "openclaw": ("OpenClaw", "OpenClaw"),
-    "gemini": ("Gemini", "Gemini"), "alexa-plus": ("Alexa+", "Alexa+"), "dots": ("Dots", "Dots"), "lindy": ("Lindy", "Lindy"),
-    "hermes-agent": ("Hermes Agent", "Hermes Agent"), "doubao": ("Doubao", "豆包"), "qwen": ("Qwen", "千问"),
-    "lingguang": ("Lingguang", "灵光"), "kimi": ("Kimi", "Kimi"), "donotpay": ("DoNotPay", "DoNotPay"),
-    "custom-agent": ("Custom agent", "自建 agent"),
+    "perplexity": ("Perplexity", "Perplexity"), "alexa-plus": ("Alexa+", "Alexa+"), "manus": ("Manus", "Manus"),
+    "openclaw": ("OpenClaw", "OpenClaw"), "hermes-agent": ("Hermes Agent", "Hermes Agent"), "lindy": ("Lindy", "Lindy"),
+    "doubao": ("Doubao", "豆包"), "qwen": ("Qwen", "千问"), "lingguang": ("Lingguang", "灵光"), "kimi": ("Kimi", "Kimi"),
+    "donotpay": ("DoNotPay", "DoNotPay"), "custom-agent": ("Custom agent", "自建 agent"),
 }
 FX_USD = {"USD": 1.0, "EUR": 1.08, "GBP": 1.27, "CNY": 0.14, "CAD": 0.73, "AUD": 0.66, "INR": 0.012, "JPY": 0.0067, "HKD": 0.128, "SGD": 0.74}
 FX_DATE = "2026-12-13"   # approximate rates, for budget bands and sorting only
@@ -59,7 +64,7 @@ Topics (pick exactly one, by what the agent did for the person's money):
 - other: none of the above
 
 Known agents (slug: name): {agents}
-Use one of these slugs when the case names that agent. If the case names an agent not listed, make a new lowercase-hyphen slug and give its name. If no agent is named, use custom-agent.
+Use one of these slugs when the case names that agent. "Dots" is OpenAI's ChatGPT Dots (chatgpt-dots). "Duet" is Anthropic's Claude Duet (claude-duet). "Grok Bot" is xAI's agent product (grok-bot); use grok only for the plain Grok chatbot. If the case names an agent not listed, make a new lowercase-hyphen slug and give its name. If no agent is named, use custom-agent.
 
 task_type: shopping | food_delivery | travel | tickets | subscription | other
 
