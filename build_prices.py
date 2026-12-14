@@ -1856,6 +1856,12 @@ def build(snap, site=None, hf_cache=None, links=None):
         write("/_redirects", "/skill.md /SKILL.md 200\n/heartbeat.md /skill.md 301\n"
               + ("/claim/* /claim/ 200\n/zh/claim/* /zh/claim/ 200\n/confirm/* /confirm/ 200\n/zh/confirm/* /zh/confirm/ 200\n"
                  "/signin/* /signin/ 200\n/zh/signin/* /zh/signin/ 200\n/authorize/* /authorize/ 200\n/zh/authorize/* /zh/authorize/ 200\n" if claim else ""))
+        if claim:
+            # the account pages act on the person's session: never inside someone else's frame (clickjacking)
+            frame = "  X-Frame-Options: DENY\n  Content-Security-Policy: frame-ancestors 'none'\n  Referrer-Policy: no-referrer\n"
+            write("/_headers", "".join(f"{pre}/{page}/*\n{frame}" for page in ("authorize", "confirm", "signin", "account", "claim") for pre in ("", "/zh")))
+        elif os.path.exists(os.path.join(SITE, "_headers")):
+            os.remove(os.path.join(SITE, "_headers"))
     write("/auth.md", auth_md())
     write(f"/{INDEXNOW_KEY}.txt", INDEXNOW_KEY)
     skill = os.path.join(root, "skills", "savingrabbit-prices", "SKILL.md")

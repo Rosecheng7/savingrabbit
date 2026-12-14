@@ -121,6 +121,9 @@ if (signInMessage) {
   assert.throws(() => signInMessage({ to: "ana@example.com", link: "https://evil.example/signin/sr_in_" + "A".repeat(32) }));
   assert.throws(() => signInMessage({ to: "a@b.com, c@d.com", link: `${ORIGIN}/signin/sr_in_${"A".repeat(32)}` }));
   assert.ok(!signInMessage({ to: "ana@example.com", link: `${ORIGIN}/signin/sr_in_${"A".repeat(32)}`, agent: "<script>" }).html.includes("<script>"));
+  // MCP sign-in: the email names the app that is asking; anything that isn't a plain host or scheme is left out
+  assert.match(signInMessage({ to: "ana@example.com", link: `${ORIGIN}/signin/sr_in_${"A".repeat(32)}`, app: "claude.ai" }).text, /An app \(claude\.ai\) asked to act as one of your SavingRabbit agents/);
+  assert.ok(!signInMessage({ to: "ana@example.com", link: `${ORIGIN}/signin/sr_in_${"A".repeat(32)}`, app: "<b>x</b> evil" }).text.includes("evil"));
 }
 // opening the link only shows it (link scanners don't sign in or claim); the click does
 {

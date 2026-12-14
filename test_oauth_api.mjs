@@ -107,14 +107,18 @@ r = await api("GET", authorizeUrl({ ...base, client_id: "sr_cl_nope" }));
 assert.equal(r.status, 400); assert.match(r.body, /isn&#39;t registered/, "unknown app: told on the page, never redirected");
 r = await api("GET", authorizeUrl({ ...base, redirect_uri: "https://evil.example/cb" }));
 assert.equal(r.status, 400); assert.equal(r.headers.get("location"), null, "a redirect it didn't register is never followed");
-r = await api("GET", authorizeUrl({ ...base, code_challenge_method: "plain" }));
-let loc = new URL(r.headers.get("location"));
-assert.deepEqual([r.status, loc.origin + loc.pathname, loc.searchParams.get("error"), loc.searchParams.get("state"), loc.searchParams.get("iss")], [302, CLAUDE, "invalid_request", "st-1", ORIGIN]);
-r = await api("GET", authorizeUrl({ ...base, resource: "https://elsewhere.example/mcp" }));
-assert.equal(new URL(r.headers.get("location")).searchParams.get("error"), "invalid_target");
+// errors before the person saw the request stay on our page: with open registration, redirecting them would be an open redirect
+r = await api("POST", "/api/v1/oauth/register", { body: { redirect_uris: ["https://evil.example/phish"] } });
+for (const q of [{ client_id: r.body.client_id, redirect_uri: "https://evil.example/phish", response_type: "token" }, { code_challenge_method: "plain" },
+                 { resource: "https://elsewhere.example/mcp" }, { response_type: "token" }]) {
+  const e = await api("GET", authorizeUrl({ ...base, ...q }));
+  assert.deepEqual([e.status, e.headers.get("location")], [400, null], JSON.stringify(q));
+}
 r = await api("GET", authorizeUrl(base));
 assert.equal(r.status, 302); const page = new URL(r.headers.get("location"));
 assert.match(page.pathname, /^\/authorize\/sr_rq_[A-Za-z0-9]{24}$/); const rq = page.pathname.split("/").pop();
+const rqCookie = r.headers.get("set-cookie").split(";")[0];
+assert.equal(rqCookie, `sr_oauth=${rq}`, "the browser that started it is remembered");
 assert.ok(!JSON.stringify(db.prepare("SELECT * FROM oauth_requests").all()).includes(rq), "request ids stored as hashes");
 r = await api("GET", authorizeUrl({ ...base, client_id: local, redirect_uri: "http://localhost:51234/callback" }), { headers: { "accept-language": "zh-CN,zh;q=0.9" } });
 assert.match(r.headers.get("location"), /\/zh\/authorize\/sr_rq_/, "loopback port is free; Chinese browsers get the Chinese page");
@@ -126,9 +130,14 @@ r = await api("POST", "/api/v1/signin", { body: { email: "ana@example.com", next
 assert.equal(r.status, 200);
 r = await api("POST", "/api/v1/signin/verify", { body: { token: sent.at(-1).link.split("/signin/")[1] }, cookie: "" });
 assert.equal(r.body.next, `/authorize/${rq}`, "the email link returns to the waiting app");
-jar = r.headers.get("set-cookie").split(";")[0];
+assert.equal(sent.at(-1).app, "Claude", "the sign-in email names the app that is asking");
+const session1 = r.headers.get("set-cookie").split(";")[0];
+jar = `${session1}; ${rqCookie}`;
 r = await api("GET", `/api/v1/oauth/request?id=${rq}`);
-assert.deepEqual([r.body.signedIn, r.body.email, r.body.agents, r.body.canAddAgent, r.body.suggested], [true, "ana@example.com", [], true, null]);
+assert.deepEqual([r.body.signedIn, r.body.startedHere, r.body.email, r.body.agents, r.body.canAddAgent, r.body.suggested], [true, true, "ana@example.com", [], true, null]);
+// a browser that didn't start the request (a link someone sent, or the email opened elsewhere) must say so on purpose
+assert.equal((await api("GET", `/api/v1/oauth/request?id=${rq}`, { cookie: session1 })).body.startedHere, false);
+assert.equal((await api("POST", "/api/v1/oauth/approve", { body: { request: rq, agent: "new" }, cookie: session1 })).body.error.code, "CONFIRM_ELSEWHERE");
 
 // approve: same origin and the owner's session only; it makes a linked agent and returns the code to the app
 assert.equal((await api("POST", "/api/v1/oauth/approve", { body: { request: rq, agent: "new" }, origin: "https://evil.example" })).status, 403);
@@ -194,7 +203,9 @@ r = await call("account_share_find", { story: "My agent found a $39 duplicate fe
 assert.match(r.body.result.structuredContent.find.approveUrl, /\/confirm\/sr_ok_/);
 assert.equal((await call("account_home", {}, { token: access, host: "https://www.savingrabbit.example" })).status, 401, "a token is for this origin's /mcp only");
 assert.equal((await call("account_home", {}, { token: "sr_at_" + "A".repeat(40) })).status, 401);
-assert.equal((await rpc({ jsonrpc: "2.0", id: 1, method: "tools/list" }, { token: "garbage" })).status, 401, "a bad token is refused on every call, so the app signs in again");
+assert.equal((await rpc({ jsonrpc: "2.0", id: 1, method: "tools/list" }, { token: "sr_at_garbage" })).status, 401, "a bad token of ours is refused on every call, so the app signs in again");
+assert.equal((await rpc({ jsonrpc: "2.0", id: 1, method: "tools/list" }, { token: "ghp_someoneElsesKey" })).status, 200, "another service's key leaves reads anonymous");
+assert.equal((await call("account_home", {}, { token: "ghp_someoneElsesKey" })).status, 401);
 
 // an agent's own API key works on /mcp too
 r = await api("POST", "/api/v1/agents/register", { body: { name: "Shell Helper" }, cookie: "" });
@@ -217,10 +228,11 @@ assert.equal((await tok({ grant_type: "refresh_token", refresh_token: refresh2, 
 // a code used twice ends what it gave
 const reconnect = async (agent, client = claude, redirect = CLAUDE) => {
   const p = await pkce();
-  const loc2 = new URL((await api("GET", authorizeUrl({ ...base, client_id: client, redirect_uri: redirect, code_challenge: p.challenge }))).headers.get("location"));
-  const id = loc2.pathname.split("/").pop();
-  const info = await api("GET", `/api/v1/oauth/request?id=${id}`);
-  const a = await api("POST", "/api/v1/oauth/approve", { body: { request: id, agent: agent ?? info.body.suggested } });
+  const az = await api("GET", authorizeUrl({ ...base, client_id: client, redirect_uri: redirect, code_challenge: p.challenge }));
+  const id = new URL(az.headers.get("location")).pathname.split("/").pop();
+  const here = { cookie: `${session1}; ${az.headers.get("set-cookie").split(";")[0]}` };
+  const info = await api("GET", `/api/v1/oauth/request?id=${id}`, here);
+  const a = await api("POST", "/api/v1/oauth/approve", { body: { request: id, agent: agent ?? info.body.suggested }, ...here });
   if (!a.body.ok) return { info, approve: a };
   const c = new URL(a.body.redirect).searchParams.get("code");
   const t = await tok({ grant_type: "authorization_code", code: c, client_id: client, redirect_uri: redirect, code_verifier: p.verifier });
@@ -261,8 +273,45 @@ assert.equal((await api("POST", "/api/v1/oauth/revoke", { form: { token: "sr_rt_
   assert.deepEqual([u.searchParams.get("error"), u.searchParams.get("state"), u.searchParams.get("iss")], ["access_denied", "st-1", ORIGIN]);
 }
 
-// the 5-agent limit holds for new agents made by apps
-for (let i = 0; i < 4; i++) assert.ok((await reconnect("new")).access_token);
+// a refresh racing a key reset: tokens minted under the old generation never work (bump the generation alone to show it)
+g = await reconnect(handle);
+db.prepare("UPDATE agents SET app_epoch = app_epoch + 1 WHERE handle = ?").run(handle);
+assert.equal((await call("account_home", {}, { token: g.access_token })).status, 401);
+assert.equal((await tok({ grant_type: "refresh_token", refresh_token: g.refresh_token, client_id: claude })).body.error, "invalid_grant");
+// a code minted before a revoke and reset can't be exchanged after them
+{
+  const p = await pkce();
+  const az = await api("GET", authorizeUrl({ ...base, code_challenge: p.challenge }));
+  const id = new URL(az.headers.get("location")).pathname.split("/").pop();
+  const a = await api("POST", "/api/v1/oauth/approve", { body: { request: id, agent: handle }, cookie: `${session1}; ${az.headers.get("set-cookie").split(";")[0]}` });
+  await api("POST", "/api/v1/account/agents/revoke", { body: { agent: handle } });
+  await api("POST", "/api/v1/account/agents/reset-key", { body: { agent: handle } });
+  const t = await tok({ grant_type: "authorization_code", code: new URL(a.body.redirect).searchParams.get("code"), client_id: claude, redirect_uri: CLAUDE, code_verifier: p.verifier });
+  assert.equal(t.body.error, "invalid_grant");
+}
+// two clicks on one request: one agent, one code
+{
+  const az = await api("GET", authorizeUrl(base));
+  const id = new URL(az.headers.get("location")).pathname.split("/").pop();
+  const before = db.prepare("SELECT COUNT(*) AS n FROM agents").get().n;
+  const opts = { body: { request: id, agent: "new" }, cookie: `${session1}; ${az.headers.get("set-cookie").split(";")[0]}` };
+  const both = await Promise.all([api("POST", "/api/v1/oauth/approve", opts), api("POST", "/api/v1/oauth/approve", opts)]);
+  assert.deepEqual(both.map((x) => x.status).sort(), [200, 410]);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM agents").get().n, before + 1, "no orphan agent");
+}
+// a scheme named like a service is an app on this device, never that service
+assert.deepEqual([O.describeApp("claude.ai:/cb").known, O.describeApp("claude.ai:/cb").local, O.describeApp("claude.ai:/cb").host], [null, true, "claude.ai:"]);
+// one network: an IPv6 /64 shares a limit
+const net = (a) => O.netOf(new Request(ORIGIN, { headers: { "cf-connecting-ip": a } }));
+assert.equal(net("2001:db8:1:2::5"), net("2001:0db8:0001:0002:ffff::9")); assert.equal(net("1.2.3.4"), "1.2.3.4");
+
+// the 5-agent limit holds for new agents made by apps, even when approvals arrive together
+{
+  const n = db.prepare("SELECT COUNT(*) AS n FROM agents WHERE owner_id = ? AND status != 'suspended'").get(ag.owner_id).n;
+  const runs = await Promise.all(Array.from({ length: 8 }, () => reconnect("new")));
+  assert.equal(runs.filter((x) => x.access_token).length, 5 - n, "concurrent approvals stop at the limit");
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM agents WHERE owner_id = ? AND status != 'suspended'").get(ag.owner_id).n, 5);
+}
 g = await reconnect("new");
 assert.equal(g.approve.body.error.code, "TOO_MANY_AGENTS");
 assert.equal(g.info.body.canAddAgent, false);
@@ -272,7 +321,7 @@ const bob = await signIn("bob@example.com");
 {
   const p = await pkce();
   const loc4 = new URL((await api("GET", authorizeUrl({ ...base, code_challenge: p.challenge }))).headers.get("location"));
-  r = await api("POST", "/api/v1/oauth/approve", { body: { request: loc4.pathname.split("/").pop(), agent: handle }, cookie: bob });
+  r = await api("POST", "/api/v1/oauth/approve", { body: { request: loc4.pathname.split("/").pop(), agent: handle, elsewhere: true }, cookie: bob });
   assert.equal(r.body.error.code, "AGENT_NOT_FOUND");
 }
 g = await reconnect(handle);

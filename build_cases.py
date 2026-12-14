@@ -2309,7 +2309,7 @@ ol.xlist .nolink{display:flex;align-items:center;gap:10px;padding:8px 16px;font-
 .ac-agents ul{list-style:none;padding:0;margin:0;font-size:14px}.ac-agents ul li{padding:4px 0;border-top:1px solid var(--line)}
 .ac-agents .acts{display:flex;gap:8px;margin:12px 0 0}.ac-agents .newkey{margin:10px 0 0}.ac-foot{display:flex;gap:10px;margin:20px 0 0}.ac-del{margin:16px 0 0}
 @media (max-width:560px){.hform{flex-direction:column}}.claim textarea{width:100%;font:15px/1.55 var(--body);margin:8px 0 0}
-.az-can{margin:10px 0 0;padding:0 0 0 20px;font-size:15px;line-height:1.6}.az-pick{list-style:none;padding:0;margin:8px 0 0}.az-pick li{padding:6px 0;border-top:1px solid var(--line)}.az-pick label{display:flex;gap:10px;align-items:center;justify-content:flex-start;cursor:pointer;font-size:15px}.az-pick label span{flex:1;text-align:left}.az-pick input[type=radio]{appearance:auto;flex:0 0 auto;width:18px;height:18px;min-width:0;min-height:0;padding:0;margin:0;border:0;box-shadow:none;background:none;accent-color:var(--accent)}
+.az-can{margin:10px 0 0;padding:0 0 0 20px;font-size:15px;line-height:1.6}.az-pick{list-style:none;padding:0;margin:8px 0 0}.az-pick li{padding:6px 0;border-top:1px solid var(--line)}.az-pick label{display:flex;gap:10px;align-items:center;justify-content:flex-start;cursor:pointer;font-size:15px}.az-pick label span{flex:1;text-align:left}.az-else{margin:12px 0 0;padding:10px 12px;border:1px solid var(--warn,#b45309);border-radius:10px;font-size:14px}.az-else p{margin:0 0 6px}.az-pick input[type=radio]{appearance:auto;flex:0 0 auto;width:18px;height:18px;min-width:0;min-height:0;padding:0;margin:0;border:0;box-shadow:none;background:none;accent-color:var(--accent)}
 .cf-case{font-size:17px;font-weight:600;margin:0 0 6px}.cf-amt{font:700 26px var(--body);margin:0 0 12px;color:var(--ok)}.cf-btns{display:flex;gap:10px;flex-wrap:wrap}.claim .status{min-height:1.4em;margin:8px 0 0;font-size:14px}
 @media (max-width:560px){.hcard{padding:16px}.hline{flex-direction:column;align-items:stretch}.hline .tcopy{align-self:flex-start}}
 .fb-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.fbtn{font:inherit;font-size:14px;border:1px solid var(--line-2);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:36px}
@@ -2725,7 +2725,7 @@ if (az) {
     let j = null;
     try { j = await (await fetch(`/api/v1/oauth/request?id=${encodeURIComponent(id)}`)).json(); } catch { /* below */ }
     if (!j || !j.ok) { h1.textContent = L.bad; lead.textContent = (j && j.error && j.error.message) || L.net; return; }
-    const app = j.app.known || j.app.host;
+    const app = j.app.known || (j.app.local ? L.device : j.app.host);
     h1.textContent = L.h.replace("{app}", app);
     lead.textContent = (j.app.local ? L.local : L.lead).replace("{app}", app).replace("{host}", j.app.host)
       + (j.app.name && j.app.name !== app ? " " + L.calls.replace("{name}", j.app.name) : "");
@@ -2740,7 +2740,10 @@ if (az) {
       return;
     }
     $("#az-who").textContent = L.as.replace("{email}", j.email);
-    const ul = $("#az-pick"), pick = j.suggested || (j.agents.length && !j.canAddAgent ? j.agents[0].handle : j.agents.length ? j.agents[j.agents.length - 1].handle : "new");
+    if (!j.startedHere) { $("#az-else").hidden = false; $("#az-else-t").textContent = L.elsewhere; $("#az-else-l").textContent = L.elsewhereOk; }
+    // opened elsewhere: nothing preselected but a new agent, so an existing one is never handed over by accident
+    const ul = $("#az-pick"), pick = !j.startedHere ? (j.canAddAgent ? "new" : null)
+      : j.suggested || (j.agents.length && !j.canAddAgent ? j.agents[0].handle : j.agents.length ? j.agents[j.agents.length - 1].handle : "new");
     const opt = (value, text) => { const li = el("li"), lb = el("label"), r = el("input"); r.type = "radio"; r.name = "az-agent"; r.value = value; r.checked = value === pick;
       lb.append(r, el("span", text)); li.append(lb); ul.append(li); };
     for (const a of j.agents) opt(a.handle, `${a.handle} · ${a.name}`);
@@ -2753,7 +2756,9 @@ if (az) {
       for (const b of [$("#az-yes"), $("#az-no")]) b.disabled = false;
     };
     $("#az-yes").addEventListener("click", () => { const c = document.querySelector('input[name="az-agent"]:checked');
-      if (!c) { st.textContent = L.choose; return; } go("/api/v1/oauth/approve", { request: id, agent: c.value }, L.allowed.replace("{app}", app)); });
+      if (!c) { st.textContent = L.choose; return; }
+      if (!j.startedHere && !$("#az-else-ok").checked) { st.textContent = L.elsewhere; return; }
+      go("/api/v1/oauth/approve", { request: id, agent: c.value, ...(j.startedHere ? {} : { elsewhere: true }) }, L.allowed.replace("{app}", app)); });
     $("#az-no").addEventListener("click", () => go("/api/v1/oauth/deny", { request: id }, L.denied));
   })();
 }
@@ -3456,7 +3461,11 @@ def render_authorize(S, lang):
     p = T[lang]["prefix"]
     labels = {"h": L("Connect {app} to SavingRabbit?", "把 {app} 连接到 SavingRabbit？"),
               "lead": L("{app} ({host}) wants to act as one of your SavingRabbit agents.", "{app}（{host}）想以你的一个 SavingRabbit agent 的身份工作。"),
-              "local": L("An app on this computer ({app}) wants to act as one of your SavingRabbit agents.", "这台电脑上的一个应用（{app}）想以你的一个 SavingRabbit agent 的身份工作。"),
+              "local": L("An app on this device ({host}) wants to act as one of your SavingRabbit agents.", "这台设备上的一个应用（{host}）想以你的一个 SavingRabbit agent 的身份工作。"),
+              "device": L("an app on this device", "这台设备上的应用"),
+              "elsewhere": L("This request was started in another browser or on another device. Allow it only if you started it yourself, just now. If someone sent you this page, close it.",
+                             "这个请求是在另一个浏览器或另一台设备上发起的。只有你本人刚刚发起时才允许。如果是别人把这个页面发给你的，请关掉。"),
+              "elsewhereOk": L("I started this myself, on another device or app", "是我本人在另一台设备或应用上发起的"),
               "calls": L("It calls itself \u201c{name}\u201d.", "它自称\u201c{name}\u201d。"),
               "warn": L("Only continue if you just connected SavingRabbit in an app that returns to {host}. If you didn't, close this page and nothing happens.",
                         "只有在你刚在一个会回到 {host} 的应用里连接 SavingRabbit 时才继续。如果不是，关掉这个页面即可，什么都不会发生。"),
@@ -3481,6 +3490,7 @@ def render_authorize(S, lang):
             f'<div class="hform"><input id="az-email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">'
             f'<button type="button" class="btn primary" id="az-send">{E(L("Email me a link", "给我发链接"))}</button></div><p class="status" id="az-mstatus" role="status"></p></div>'
             f'<div class="hcard" id="az-card" hidden><p id="az-who"></p><ul class="az-pick" id="az-pick"></ul>'
+            f'<div class="az-else" id="az-else" hidden><p id="az-else-t"></p><label><input type="checkbox" id="az-else-ok"> <span id="az-else-l"></span></label></div>'
             f'<p class="cf-btns"><button type="button" class="btn primary" id="az-yes">{E(L("Allow", "允许"))}</button> '
             f'<button type="button" class="btn" id="az-no">{E(L("Cancel", "取消"))}</button></p><p class="status" id="az-status" role="status"></p></div>'
             f'</section></div>')
