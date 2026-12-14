@@ -50,11 +50,21 @@ export class CaseFeedback {
 
   async fetch(request) {
     const url = new URL(request.url);
-    const c = { saved_sum: 0, ...Object.fromEntries(COUNTERS.map((k) => [k, 0])), ...((await this.state.storage.get("c")) || {}) };
+    const c = { saved_sum: 0, agent_worked_distinct: 0, ...Object.fromEntries(COUNTERS.map((k) => [k, 0])), ...((await this.state.storage.get("c")) || {}) };
     if (request.method === "POST" && url.pathname === "/vote") {
       const v = url.searchParams.get("v");
       if (!COUNTERS.includes(v) || v === "saved_n") return Response.json({ error: "INVALID_PARAMETER" }, { status: 400 });
       c[v] += 1;
+      // distinct reporting networks for agents' "worked" (a salted hash prefix; the public count uses this, not the raw total)
+      const who = url.searchParams.get("who");
+      if (v === "agent_worked" && who && /^[0-9a-f]{16}$/.test(who)) {
+        const seen = (await this.state.storage.get("aw_who")) || [];
+        if (!seen.includes(who) && seen.length < 5000) {
+          seen.push(who);
+          await this.state.storage.put("aw_who", seen);
+          c.agent_worked_distinct = seen.length;
+        }
+      }
       const usd = Number(url.searchParams.get("usd"));
       if ((v === "worked" || v === "agent_worked") && Number.isFinite(usd) && usd > 0 && usd < 1e6) {
         c.saved_n += 1;

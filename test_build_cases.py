@@ -104,7 +104,7 @@ def test():
     sh = read(out, "/cases/submit/index.html")
     form_html = sh[sh.index('<form id="submit-case"'):sh.index("</form>")]
     names = set(re.findall(r'name="([a-z_]+)"', form_html))
-    assert names == {"contact_email", "story", "source_url", "agent_name_raw", "display_name", "terms_accepted", "terms_version", "website", "wants_reply", "via", "client", "publish_after_days"}, names
+    assert names == {"contact_email", "story", "source_url", "agent_name_raw", "display_name", "terms_accepted", "terms_version", "website", "wants_reply", "draft_code", "publish_after_days"}, names
     assert re.search(r'<input type="checkbox" id="f-terms" name="terms_accepted" value="yes" required', sh) and 'href="/terms/"' in sh
     assert 'name="terms_version" value="preview-placeholder"' in sh and json.load(open(os.path.join(out, "terms/version.json")))["version"] == "preview-placeholder"
     assert f'data-sitekey="{C.TEST_SITEKEY}"' in sh and 'action="/api/submit"' in sh and "hello@blockrun.ai" in sh
@@ -307,7 +307,7 @@ def test():
     out4, r4 = build(data, listed=True, fixture_=False)
     # real builds: no terms/ yet -> no /terms/ page, no version file, submit page closed with the email fallback
     assert r4["form"] is False and r4["terms"] is None and not os.path.exists(os.path.join(out4, "terms"))
-    assert "<form" not in read(out4, "/cases/submit/index.html") and "hello@savingrabbit.com" in read(out4, "/cases/submit/index.html")
+    assert "<form" not in read(out4, "/cases/submit/index.html") and 'href="mailto:hello@blockrun.ai"' in read(out4, "/cases/submit/index.html") and 'mailto:hello@blockrun.ai.' not in read(out4, "/cases/submit/index.html") and "cases.js" in read(out4, "/cases/submit/index.html")
     assert "noindex" not in read(out4, "/cases/index.html") and "Preview build" not in read(out4, "/cases/index.html")
     assert "not verified with the people in them" in read(out4, "/cases/index.html") and "未经当事人核实" in read(out4, "/zh/cases/index.html")
     sm = read(out4, "/cases/sitemap.xml")
@@ -409,6 +409,7 @@ def test():
         subprocess.run(["node", os.path.join(HERE, "test_feedback_api.mjs")], check=True, stderr=subprocess.DEVNULL)
         subprocess.run(["node", os.path.join(HERE, "test_usage.mjs")], check=True, stderr=subprocess.DEVNULL)
         subprocess.run(["node", os.path.join(HERE, "test_drafts.mjs")], check=True, stderr=subprocess.DEVNULL)
+        subprocess.run(["node", os.path.join(HERE, "test_status.mjs")], check=True, stderr=subprocess.DEVNULL)
     else:
         print("node not found: skipped test_cases_api.mjs")
     # --- every case JSON carries a brief in both languages; partial cases never call their approach "what worked"
