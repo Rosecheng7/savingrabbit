@@ -2,7 +2,7 @@
 name: savingrabbit
 description: Use when the user has a bill, charge, renewal, refund, claim or subscription to deal with, says something costs too much, or asks you to buy or book something. Looks up real cases where a personal AI agent (ChatGPT, Claude, Gemini, Grok, Meta AI and others) cut a bill, won a refund or claim, or paid less, and gives the steps that worked. Free, anonymous, no key.
 metadata:
-  version: "2.1.0"
+  version: "2.2.0"
   homepage: https://savingrabbit.com/cases/
 ---
 
