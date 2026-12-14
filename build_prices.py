@@ -1027,6 +1027,7 @@ CASE_ENDPOINTS = [
                     {"name": "max_price_usd", "required": False, "type": "number", "minimum": 0},
                     {"name": "constraints", "required": False, "description": "comma-separated keys the user cares about: budget,size,deadline,return_window,allergies,dietary,brand,quantity,delivery"},
                     {"name": "lang", "required": False, "enum": ["en", "zh"], "default": "en"},
+                    {"name": "since", "required": False, "description": "only cases published on or after this date (YYYY-MM-DD): new since your last heartbeat"},
                     {"name": "limit", "required": False, "type": "integer", "minimum": 1, "maximum": 20, "default": 5},
                     {"name": "version", "required": False, "description": "pin a case data version"}]},
     {"name": "case_get", "method": "GET", "path": "/api/v1/case", "schema": "savingrabbit.case/v1",
@@ -1168,7 +1169,7 @@ def llms(models, version, fetched, stats):
                f"open-weight model, ranked by blended price; prices as of {date}, data version {version}." if on else
                f"> Which provider is cheapest for an open-weight model (DeepSeek, Kimi, GLM, Qwen, MiniMax, gpt-oss, Gemma, Llama, Nemotron), ranked by blended price. Prices as of {date}; data version {version}. Free, no key.")
     start = (f"""
-Agents start here: connect the MCP server {BASE}/mcp (no key; install for your client: {BASE}/connect/), or call the REST API directly. Case router: {BASE}/cases/llms.txt · every page at once: {BASE}/llms-full.txt
+Agents start here: read {BASE}/skill.md and follow it (connect, add the heartbeat {BASE}/heartbeat.md to your routine, tell your user what you can do). MCP server {BASE}/mcp (no key; install for your client: {BASE}/connect/), or call the REST API directly. Case router: {BASE}/cases/llms.txt · every page at once: {BASE}/llms-full.txt
 """ if on else "")
     case_rows = (f"""| save or make money on X (a bill, refund, claim, cashback, price match, subscription, card, tuition, trip) | GET {BASE}/api/v1/cases?q=<the user's words>&topic=<topic> · MCP find_cases |
 | after following a case's brief | MCP report_outcome (slug, worked or didnt) · POST {BASE}/api/feedback {{"slug", "vote": "worked"\\|"didnt", "from": "agent"}} |
@@ -1298,6 +1299,15 @@ def llms_full():
         seen.add(p)
         out.append(f"<!-- {BASE}{p} -->\n" + open(path).read().strip() + "\n")
     return "\n\n".join(out)
+
+def site_skill():
+    """/SKILL.md (and /skill.md): with cases listed, the whole site's agent guide: the case skill (start here, heartbeat, share,
+    report) first, then the price tools; otherwise the price skill alone."""
+    case_skill = os.path.join(SITE, "cases", "SKILL.md")
+    if not (cases_listed() and os.path.exists(case_skill)):
+        return SKILL
+    body = SKILL.split("---", 2)[2].lstrip() if SKILL.startswith("---") else SKILL
+    return open(case_skill, encoding="utf-8").read().rstrip() + "\n\n---\n\n# Also here: open-model API prices\n\n" + body.replace("# SavingRabbit open-model API prices\n\n", "", 1)
 
 def cases_listed():
     """Cases are announced when build_cases.py ran --listed (it writes /cases/sitemap.xml), or on a preview deployment built
@@ -1788,8 +1798,11 @@ def build(snap, site=None, hf_cache=None, links=None):
     write("/prices/changes.json", {"schema": SCHEMAS["changes"], "version": vblock, "trackingSince": since,
                                    "rules": CHANGE_RULES, "events": events})
     write("/prices/changes.atom", atom(events, fetched))
-    write("/SKILL.md", SKILL)
+    write("/SKILL.md", site_skill())
     write("/AGENTS.md", agents_md())
+    if cases_listed():
+        # one sentence for people to send their agent: "Read https://savingrabbit.com/skill.md and follow the instructions"
+        write("/_redirects", "/skill.md /SKILL.md 200\n")
     write("/auth.md", auth_md())
     write(f"/{INDEXNOW_KEY}.txt", INDEXNOW_KEY)
     skill = os.path.join(root, "skills", "savingrabbit-prices", "SKILL.md")
