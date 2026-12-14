@@ -16,7 +16,7 @@ It is a preview seed: rows are marked _seed, nothing here is reviewed, and it ne
 
 Standard library only.
 """
-import argparse, concurrent.futures as cf, datetime as dt, glob, hashlib, json, os, re, sys, urllib.error, urllib.parse, urllib.request, uuid
+import argparse, concurrent.futures as cf, datetime as dt, glob, hashlib, json, os, re, sys, threading, time, urllib.error, urllib.parse, urllib.request, uuid
 from collections import Counter, defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -93,11 +93,17 @@ def classify(case, key):
     text = json.dumps({k: case.get(k) for k in ("agent_name_raw", "title_en", "user_need_en", "process_summary_en", "money_result", "source_title")},
                       ensure_ascii=False)
     last = None
-    for _ in range(3):
+    for attempt in range(6):
         try:
             out, cost = deepseek(text, key)
+        except urllib.error.HTTPError as e:
+            last = f"HTTP {e.code}"
+            if e.code in (401, 408, 429) or e.code >= 500:   # alpha.sh answers 401/429 under parallel load: back off and retry
+                time.sleep(2 ** attempt)
+            continue
         except (urllib.error.URLError, TimeoutError, ValueError, KeyError) as e:
             last = str(e)
+            time.sleep(2 ** attempt)
             continue
         if out.get("topic") in TOPICS and SLUG.match(str(out.get("agent_slug", ""))) and out.get("task_type") in TASKS:
             return out, cost
@@ -225,12 +231,22 @@ def main():
     cache_path = os.path.join(args.out, "classify_cache.json")
     cache = json.load(open(cache_path)) if os.path.exists(cache_path) else {}
     todo = [c for c in cases if case_key(c) not in cache]
-    cost = 0.0
-    with cf.ThreadPoolExecutor(6) as ex:
-        for c, (cls, usd) in zip(todo, ex.map(lambda c: classify(c, key), todo)):
+    cost, lock, failed = [0.0], threading.Lock(), []
+    def work(c):
+        try:
+            cls, usd = classify(c, key)
+        except RuntimeError as e:
+            failed.append(str(e))
+            return
+        with lock:                                    # save as we go: a failure later does not lose finished work
             cache[case_key(c)] = cls
-            cost += usd
-    json.dump(cache, open(cache_path, "w"), indent=1, ensure_ascii=False)
+            cost[0] += usd
+            json.dump(cache, open(cache_path, "w"), indent=1, ensure_ascii=False)
+    with cf.ThreadPoolExecutor(3) as ex:
+        list(ex.map(work, todo))
+    if failed:
+        sys.exit("classification failed (rerun to retry; finished ones are cached):\n  " + "\n  ".join(failed))
+    cost = cost[0]
     rows, disagree = [], []
     for c in cases:
         cls = cache[case_key(c)]
