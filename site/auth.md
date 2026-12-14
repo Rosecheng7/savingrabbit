@@ -1,6 +1,6 @@
 # Authentication for agents: savingrabbit.com
 
-> Short answer: none. Every read endpoint (`/api/v1/*`), the MCP server (`/mcp`), and every page with its `.md` and `.json` twins are free and anonymous.
+> Short answer: none to read. Every read endpoint (`/api/v1/*`), the MCP server (`/mcp`), and every page with its `.md` and `.json` twins are free and anonymous.
 
 | What you have | What to do |
 |---|---|
