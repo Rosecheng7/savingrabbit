@@ -71,11 +71,14 @@ BANDS = [("lt25", 0, 25), ("25-100", 25, 100), ("100-500", 100, 500), ("500plus"
 K_MIN = 3                                  # the view drops cells under this; we re-check
 MIN_SHARE_N = 10                           # a reported success share is shown only from this many reported outcomes
 PLATFORMS = {"x": ("X", ("x.com", "twitter.com")), "tiktok": ("TikTok", ("tiktok.com",)),
-             "xhs": ("小红书 Xiaohongshu", ("xiaohongshu.com", "xhslink.com")), "reddit": ("Reddit", ("reddit.com",))}
+             "xhs": ("小红书 Xiaohongshu", ("xiaohongshu.com", "xhslink.com")), "reddit": ("Reddit", ("reddit.com",)),
+             "youtube": ("YouTube", ("youtube.com",))}
+# YouTube links keep the two parameters that identify the content (v: video, lc: comment); every other query is dropped.
+YT_KEEP = {"v": re.compile(r"^[A-Za-z0-9_-]{11}$"), "lc": re.compile(r"^[A-Za-z0-9_.-]{1,100}$")}
 WEB_PLATFORM = "web"                        # a news article or blog post: any https host, shown by its domain
 SITE_PLATFORM = "savingrabbit"             # a story written on our own form: no original post, post_url is null
 SOURCES = ("social", "submission")
-EMBED = {"x", "tiktok"}                    # official embeds: X loads on its own (do-not-track on), TikTok on click; xhs and reddit get a link
+EMBED = {"x", "tiktok", "youtube"}         # official embeds: X loads on its own (do-not-track on), TikTok and YouTube (nocookie) on click; xhs and reddit get a link
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 RESERVED = {"agents", "failures", "submit", "stats", "topics", "versus", "img", "skill", "llms", "sitemap", "cases"}   # generated paths under /cases/
 NARRATIVE = ("user_need", "agent_questions", "process_summary")
@@ -539,7 +542,7 @@ def band_of(usd):
     return ""
 
 def clean_url(url, platform):
-    """https only, host must belong to the platform, query and fragment dropped (tracking params)."""
+    """https only, host must belong to the platform, query and fragment dropped (tracking params); YouTube keeps v and lc."""
     try:
         u = urllib.parse.urlsplit(str(url or ""))
     except ValueError:
@@ -548,6 +551,12 @@ def clean_url(url, platform):
     hosts = PLATFORMS.get(platform, (None, ()))[1]
     if u.scheme != "https" or not host or not (platform == WEB_PLATFORM or any(host == h or host.endswith("." + h) for h in hosts)):
         return None
+    if platform == "youtube":
+        q = urllib.parse.parse_qs(u.query)
+        keep = [(k, q[k][0]) for k in ("v", "lc") if q.get(k) and YT_KEEP[k].match(q[k][0])]
+        if u.path != "/watch" or not keep or keep[0][0] != "v":
+            return None
+        return urllib.parse.urlunsplit(("https", "www.youtube.com", "/watch", urllib.parse.urlencode(keep), ""))
     return urllib.parse.urlunsplit(("https", u.netloc, u.path, "", ""))
 
 def safe_https(url):
@@ -1026,7 +1035,8 @@ def render_case(S, c, cases, lang):
     embed = ""
     sub = post["source"] == "submission"
     if post["platform"] in EMBED:
-        vid = re.search(r"/video/(\d+)", post["url"]) if post["platform"] == "tiktok" else None
+        vid = (re.search(r"/video/(\d+)", post["url"]) if post["platform"] == "tiktok"
+               else re.search(r"[?&]v=([A-Za-z0-9_-]{11})", post["url"]) if post["platform"] == "youtube" else None)
         if post["platform"] == "x" or vid:
             embed = (f'<div class="embed" data-platform="{post["platform"]}" data-url="{E(post["url"])}"' + (' data-auto' if post["platform"] == "x" else "")
                      + (f' data-video-id="{vid.group(1)}"' if vid else "")
@@ -1933,6 +1943,7 @@ ol.xlist li a{display:flex;align-items:center;gap:10px;padding:8px 16px;color:va
 ol.xlist li a::before{content:counter(r);width:16px;color:var(--dim);font-size:13px;flex:none}ol.xlist .nm{flex:1;min-width:0;font-weight:700}ol.xlist .n{color:var(--dim);font-size:14px;white-space:nowrap}
 .xbox.pad{padding:4px 0 10px}.xbox.pad>p,.xbox.pad>.tbl,.xbox.pad>div{margin:4px 16px;font-size:14px}.xbox.pad .tbl table{font-size:13px}.xbox.pad th,.xbox.pad td{padding:4px 6px}
 .x-main nav.topics{gap:6px;margin:8px 0 10px}.x-main nav.topics a{padding:4px 10px;font-size:13px}.note{margin:10px 0}.tbl-more{margin:10px 0;font-size:14px}.tbl-more summary{cursor:pointer;color:var(--accent)}
+.embed iframe.yt{width:100%;max-width:640px;aspect-ratio:16/9;border:0;border-radius:12px}
 .fb-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.fbtn{font:inherit;font-size:14px;border:1px solid var(--line-2);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:36px}
 .fbtn:hover:not(:disabled){border-color:var(--accent)}.fbtn[aria-pressed=true]{background:var(--accent);color:var(--paper);border-color:var(--accent)}.fbtn:disabled{cursor:default}.fbtn .n{font-variant-numeric:tabular-nums;color:inherit;opacity:.8}
 .bcard{border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:10px 14px;margin:8px 0 0}.bcard .bhead{font-size:13px;color:var(--dim);margin:0 0 4px}
@@ -2039,6 +2050,17 @@ for (const box of document.querySelectorAll(".embed")) {
     const a = document.createElement("a");
     a.href = url;
     a.textContent = url;
+    if (platform === "youtube") {
+      const f = document.createElement("iframe");
+      f.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(videoId);
+      f.title = "YouTube";
+      f.loading = "lazy";
+      f.allow = "encrypted-media; picture-in-picture";
+      f.allowFullscreen = true;
+      f.className = "yt";
+      box.replaceChildren(f);
+      return;
+    }
     if (platform === "x") {
       q.className = "twitter-tweet";
       q.dataset.dnt = "true";

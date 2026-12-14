@@ -248,6 +248,11 @@ def test():
     assert C.usd(back) in imd and 'class="big-num"' not in hm and "Money by topic</h2>" not in hm   # people look for a situation, not a total
     assert 'class="badge logo" src="/cases/img/agents/chatgpt.png"' in C.badge({"slug": "chatgpt-dots", "name": "ChatGPT Dots"}) and 'class="badge"' in C.badge({"slug": "acme-agent", "name": "Acme"}) and os.path.exists(os.path.join(outp, "cases/img/agents/chatgpt.png"))
     assert 'class="need"' in hm and "Find an AI agent use case like yours" in hm
+    # YouTube: v and lc are the content's identity and survive; every other parameter (and other paths) does not
+    assert C.clean_url("https://youtube.com/watch?v=dQw4w9WgXcQ&lc=UgxAbC.123&t=42&si=track", "youtube") == "https://www.youtube.com/watch?v=dQw4w9WgXcQ&lc=UgxAbC.123"
+    assert C.clean_url("https://www.youtube.com/watch?v=dQw4w9WgXcQ", "youtube") == "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+    assert C.clean_url("https://www.youtube.com/shorts/abc", "youtube") is None and C.clean_url("https://www.youtube.com/watch?v=bad", "youtube") is None
+    assert C.clean_url("https://evil.example/watch?v=dQw4w9WgXcQ", "youtube") is None and C.clean_url("https://x.com/a/status/1?s=20", "x") == "https://x.com/a/status/1"
     assert "data-agent-site-index" in hm and "data-agent-site-index" in read(outp, f"/cases/{hp['slug']}/index.html")   # agents reading only HTML still find llms.txt
     assert os.path.exists(os.path.join(outp, "cli/index.html")) and "savingrabbit.com/cli/" in read(outp, "/cli/index.html")
     assert os.path.exists(os.path.join(outp, "zh/index.html")) and os.path.exists(os.path.join(outp, "cases/img/medical.jpg"))
