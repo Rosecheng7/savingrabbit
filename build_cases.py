@@ -2441,7 +2441,8 @@ HOME_FILES = ["index.html", "index.md", "zh/index.html", "zh/index.md", "cli/ind
 def tracked_home():
     """Generated-home paths that git still tracks in site/. They must be untracked before a listed build writes case content there."""
     try:
-        r = subprocess.run(["git", "ls-files", "--"] + [f"site/{f}" for f in HOME_FILES], cwd=HERE, capture_output=True, text=True)
+        # only the files that carry case content; the /cli/ landing (copied from pages/cli) holds none and stays tracked
+        r = subprocess.run(["git", "ls-files", "--"] + [f"site/{f}" for f in HOME_FILES if not f.startswith("cli")], cwd=HERE, capture_output=True, text=True)
         return [x for x in r.stdout.split() if x]
     except OSError:
         return []
