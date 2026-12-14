@@ -1,7 +1,7 @@
 // node test_drafts.mjs : short draft links (store, redirect, expiry, checks) and the MCP paths that use them.
 import assert from "node:assert/strict";
 import { CODE, clientFamily, drafts, newCode, shortLink, storeDraft } from "./lib/drafts_api.mjs";
-import { SubmitLimiter, CaseFeedback } from "./workers/ratelimit/src/index.js";
+import { SubmitLimiter, CaseFeedback } from "./workers/ratelimit/src/limiters.js";
 import { mcpDispatch } from "./lib/prices_api.mjs";
 
 function namespace(Cls) {

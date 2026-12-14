@@ -41,3 +41,10 @@ script_name = "savingrabbit-ratelimit"
 binding = "AGENTS_DB"
 database_name = "savingrabbit-agents"
 database_id = "34989666-1ee6-4b6d-99c2-b2d2aa1adec4"
+
+# Sign-in email (preview only, with accounts): the Mailer entrypoint of the savingrabbit-ratelimit Worker. It sends one kind of
+# message, a sign-in link, from login@mail.savingrabbit.com (workers/ratelimit/src/mailer.js).
+[[env.preview.services]]
+binding = "MAILER"
+service = "savingrabbit-ratelimit"
+entrypoint = "Mailer"

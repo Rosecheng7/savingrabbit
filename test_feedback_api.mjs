@@ -1,7 +1,7 @@
 // node test_feedback_api.mjs : /api/feedback and report_outcome against in-memory Durable Objects (no network).
 import assert from "node:assert/strict";
 import { feedback, nsName, record, VOTE_MAX } from "./lib/feedback_api.mjs";
-import { CaseFeedback, SubmitLimiter } from "./workers/ratelimit/src/index.js";
+import { CaseFeedback, SubmitLimiter } from "./workers/ratelimit/src/limiters.js";
 import { mcpDispatch, mcpHandle } from "./lib/prices_api.mjs";
 
 // A Durable Object namespace in memory: one instance per name, storage as a Map, one request at a time per instance.

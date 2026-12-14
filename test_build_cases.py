@@ -238,7 +238,7 @@ def test():
     hm = read(outp, "/index.html")
     # the home page is about one thing: send your agent one line (human / agent switch, three steps, then proof)
     assert hm.index('class="h2hero"') < hm.index('class="htiles"') < hm.index('class="hwins"') and 'role="tablist"' in hm and 'id="for-agent"' in hm
-    assert "Please join SavingRabbit for me: read" in hm and "Ask me before you set up a daily check." in hm and hm.count('class="btn tcopy"') == 2 and "It learns the money-saving plays" in hm
+    assert "Please use SavingRabbit for me: read" in hm and "Ask me before you sign up or set up a daily check." in hm and hm.count('class="btn tcopy"') == 2 and "It learns the money-saving plays" in hm
     assert 'id="hlive"' not in hm and not os.path.exists(os.path.join(outp, "claim", "index.html"))   # accounts off unless the database is bound
     cn = read(outp, "/connect/index.html")
     assert cn.index('id="chatgpt"') < cn.index('id="claude-code"') and "claude mcp add --transport http savingrabbit" in cn and "/api/v1/cases?q=" in cn
@@ -256,7 +256,9 @@ def test():
         outa = tempfile.mkdtemp(prefix="cases-acct-")
         C.build(data, outa, fixture=True, agent_preview=True)
         ha, sk = read(outa, "/index.html"), C.skill_md("en")
-        assert 'id="hlive"' in ha and "It signs up and sends you a claim link" in ha and 'id="claim"' in read(outa, "/claim/index.html")
+        assert 'id="hlive"' in ha and "After a win, it asks to link to you" in ha and 'id="cl-email"' in read(outa, "/claim/index.html")
+        assert 'id="signin"' in read(outa, "/signin/index.html") and 'id="account"' in read(outa, "/account/index.html") and 'id="account"' in read(outa, "/zh/account/index.html")
+        assert sk.index("## Start here: help first") < sk.index("## Join (at the first win") and "/api/v1/digest?since=" in sk
         assert "/api/v1/agents/register" in sk and "/api/v1/home?since=" in sk and "`send_claim_link`" in sk and "Send it only to" in sk
         assert "`ask_person_to_confirm`" in sk and "`ask_person_to_approve`" in sk and "may I report it" in sk and "it stays private" in sk
         assert 'id="confirm"' in read(outa, "/confirm/index.html") and 'id="confirm"' in read(outa, "/zh/confirm/index.html")
@@ -286,7 +288,7 @@ def test():
     assert json.load(open(os.path.join(outp, "cases.json")))["base"] == B.BASE      # API links follow the host the data was built for
     assert 'name="sort"' in read(outp, "/cases/index.html") and 'data-date="' in read(outp, "/cases/index.html")
     # one sentence to send your agent; a static, versioned skill that lists every call; no remote "follow this file" step
-    assert "/skill.md, sign up, and send me the link to confirm" in hm
+    assert "/skill.md and check it before you handle my bills" in hm
     sk = C.SKILL
     assert sk.startswith("---\nname: savingrabbit\ndescription: ") and f'metadata:\n  version: "{C.SKILL_VERSION}"' in sk
     assert "## The playbook" in sk and sk.count("   Watch for: ") == 8 and "/api/v1/digest?since=" in sk and "heartbeat.md" not in sk
@@ -438,6 +440,7 @@ def test():
         subprocess.run(["node", os.path.join(HERE, "test_drafts.mjs")], check=True, stderr=subprocess.DEVNULL)
         subprocess.run(["node", os.path.join(HERE, "test_status.mjs")], check=True, stderr=subprocess.DEVNULL)
         subprocess.run(["node", os.path.join(HERE, "test_agents_api.mjs")], check=True, stderr=subprocess.DEVNULL)
+        subprocess.run(["node", os.path.join(HERE, "test_owners_api.mjs")], check=True, stderr=subprocess.DEVNULL)
     else:
         print("node not found: skipped test_cases_api.mjs")
     # --- every case JSON carries a brief in both languages; partial cases never call their approach "what worked"

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { submit, validate, socialUrl, extractSocialUrl, RATE_MAX } from "./lib/submit_api.mjs";
-import { SubmitLimiter } from "./workers/ratelimit/src/index.js";
+import { SubmitLimiter } from "./workers/ratelimit/src/limiters.js";
 
 const SITE = process.argv[2];
 const VERSION = JSON.parse(fs.readFileSync(path.join(SITE, "terms/version.json"), "utf8")).version;
