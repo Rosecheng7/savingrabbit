@@ -220,11 +220,11 @@ T = {
         "home_h1": "Find an AI agent use case like yours",
         "home_num": lambda m, d: f"saved, refunded or recovered in {m} real cases with a stated amount (as of {d})",
         "home_earned": lambda e, n: f"plus {e} earned in {n} cases",
-        "home_lead": "Real situations where people handed a money task to their personal agent (ChatGPT Dots, Claude Duet, Meta Muse, Grok Bot and more): a bill that went up, a claim that was denied, a refund that never came. Find one like yours, see what the agent did, and give your own agent the brief.",
+        "home_lead": "Real situations people handed to their personal agent: a bill that went up, a denied claim, a refund that never came. Find one like yours and give your agent the brief.",
         "home_search": "Describe your situation, e.g. my internet bill went up", "home_go": "Find cases",
         "home_topics": "Browse by situation", "home_big": "Latest use cases", "home_agents": "Which agents people use", "home_agents_n": lambda n: f"{n} cases", "home_agents_all": lambda n: f"All {n} agents", "home_chart": "Money by topic",
         "home_all": "All cases", "home_stats": "All numbers", "home_cases_n": lambda n: f"{n} cases",
-        "strip": "Connect your agent once, and it checks real cases before it acts:", "strip_more": "How", "strip_any": "Grok Bot, Gemini and others", "strip_code": "Coding agents",
+        "strip": "Let your agent check these cases:", "strip_more": "How", "strip_any": "Grok Bot, Gemini and others", "strip_code": "Coding agents",
         "st_title": "How much AI agents saved and made people: the numbers | SavingRabbit",
         "st_h1": "What personal AI agents saved and made, in numbers",
         "st_lead": lambda n, back, nb, earned, ne, d: f"{n} published cases. {nb} saved, refunded or recovered a stated {back} in total; {ne} earned {earned}. Recurring savings count once. Data as of {d}.",
@@ -377,11 +377,11 @@ T = {
         "home_h1": "找一个和你情况一样的 agent 用法",
         "home_num": lambda m, d: f"来自 {m} 个写明金额的真实案例：省下、退回或追回（截至 {d}）",
         "home_earned": lambda e, n: f"另有 {n} 个案例赚到 {e}",
-        "home_lead": "真实的人把一件和钱有关的事交给自己的个人 agent（ChatGPT Dots、Claude Duet、Meta Muse、Grok Bot 等）：账单涨了、理赔被拒、退款迟迟不到。找到和你一样的情况，看 agent 怎么做的，再把方案交给你自己的 agent。",
+        "home_lead": "大家交给个人 agent 的真实情况：账单涨了、理赔被拒、退款不到账。找到和你一样的，把方案交给你的 agent。",
         "home_search": "说说你的情况，例如：宽带费涨了", "home_go": "找案例",
         "home_topics": "按情况浏览", "home_big": "最新案例", "home_agents": "大家在用哪个 agent", "home_agents_n": lambda n: f"{n} 个案例", "home_agents_all": lambda n: f"全部 {n} 个 agent", "home_chart": "各分类金额",
         "home_all": "全部案例", "home_stats": "全部数据", "home_cases_n": lambda n: f"{n} 个案例",
-        "strip": "把你的 agent 接入一次，它动手前就会先查真实案例：", "strip_more": "怎么接", "strip_any": "Grok Bot、Gemini 等", "strip_code": "编程 agent",
+        "strip": "让你的 agent 先查案例：", "strip_more": "怎么接", "strip_any": "Grok Bot、Gemini 等", "strip_code": "编程 agent",
         "st_title": "AI agent 帮人省了多少、赚了多少：数据 | SavingRabbit",
         "st_h1": "个人 AI agent 省钱赚钱数据",
         "st_lead": lambda n, back, nb, earned, ne, d: f"共 {n} 个公开案例。其中 {nb} 个合计省下、退回或追回 {back}，{ne} 个赚到 {earned}（按月或按年的省钱只计一次）。数据截至 {d}。",
@@ -843,7 +843,7 @@ def case_card(c, lang):
     price = fmt_money(c["purchase"]["price"], lang)
     search = " ".join(x for x in [head, need, c["need"]["en"], c["need"]["zh"], c["title"]["en"], c["title"]["zh"], c["category"], c["purchase"]["item"],
                                   c["purchase"]["merchant"], c["agent"]["name"], c["agent"]["nameZh"], t["topic"][c["topic"]]] if x).lower()
-    tags = (f'<span class="tag {c["outcome"]}">{E(t["outcome"][c["outcome"]])}</span>'
+    tags = ((f'<span class="tag {c["outcome"]}">{E(t["outcome"][c["outcome"]])}</span>' if c["outcome"] != "success" else "")
             + (f'<span class="tag sub">{E(t["community"])}</span>' if c["post"]["source"] == "submission" else "")
             + (f'<span class="tag rep">{E(t["reports"](c["reportCount"]))}</span>' if c["reportCount"] else ""))
     money = money_line(c, lang)
@@ -1785,7 +1785,16 @@ ol.cases{display:block;max-width:720px;border:1px solid var(--line);border-radiu
 .xbox .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.xbox .more{display:block;padding:10px 16px 6px;font-size:15px}
 .board ol{counter-reset:r}.board li{counter-increment:r}.board li a::before{content:counter(r);width:14px;font-size:13px;color:var(--dim);flex:none}
 .board .badge{margin:0;flex:none}.board .nm{flex:1;min-width:0}.board .bar{display:none}.board .n{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums}
-.topics-box .ticon{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;flex:none;background:var(--paper);font-size:18px;line-height:1}.topics-box .tx{display:flex;flex-direction:column;min-width:0;line-height:1.3}.topics-box .dim{font-size:13px}
+.topics-box .ticon{width:22px;flex:none;font-size:16px;line-height:1;text-align:center}.topics-box .nm{flex:1;min-width:0;font-weight:600}.topics-box .n{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums}
+.box.preview{background:none;border:0;border-left:3px solid var(--bronze);border-radius:0;padding:2px 10px;margin:10px 0;font-size:13px;color:var(--dim)}
+.strip{margin:8px 0;padding:6px 12px;font-size:13px;gap:4px 12px;border-radius:999px}.strip .badge,.strip .badge.logo{width:18px;height:18px;vertical-align:-4px;margin-right:4px}
+.x-hero .hero{grid-template-columns:1fr 104px;gap:16px;margin:12px 0 4px}.x-hero .hero img{width:104px;height:104px;border-radius:14px}
+.x-hero h1{font-size:28px;margin:0 0 6px;font-weight:800;letter-spacing:-.02em}.x-hero .lead{font-size:15px;color:var(--prose);margin:0 0 10px}
+.x-hero .hsearch{margin:0 0 6px;max-width:none}.x-hero .hsearch input{min-height:40px;padding:8px 14px;border-radius:999px}.x-hero .hsearch .btn{min-height:40px;padding:8px 16px;border-radius:999px}
+.share-link{font-size:14px}.x-feed h2{font-size:20px;font-weight:800;margin:18px 0 8px}.x-side{margin-top:12px;gap:12px}
+.xbox h2{font-size:17px;padding:10px 16px 4px}.xbox li a{padding:6px 16px;font-size:14px}.xbox .more{padding:8px 16px 6px;font-size:14px}
+.case{padding:10px 16px}.case h3{font-size:15px;margin:3px 0 1px}.case .need{font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.case .foot{margin:4px 0 0}.case .foot:empty{display:none}.case .tag.inf{font-size:11px;padding:0 4px}.topics-box .tx{display:flex;flex-direction:column;min-width:0;line-height:1.3}.topics-box .dim{font-size:13px}
 .big-num{font-size:18px;color:var(--prose);margin:6px 0}.big-num span{display:block;font:700 clamp(40px,7vw,64px)/1.05 var(--body);color:var(--ok);letter-spacing:-.02em}
 .hsearch{display:flex;gap:8px;max-width:560px;margin:14px 0}.hsearch input{flex:1}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chip{display:inline-flex;align-items:center;border:1px solid var(--line-2);border-radius:999px;padding:4px 12px 4px 6px;color:var(--ink);background:var(--surface);font-size:14px}
@@ -2111,10 +2120,10 @@ def render_home(S, cases, agents, lang, total, with_amount, earned, n_earned):
             f'<p class="lead">{E(t["home_lead"])}</p>'
             f'<form class="hsearch" action="{p}/cases/" method="get" role="search"><label for="h-q" class="visually-hidden">{E(t["home_search"])}</label>'
             f'<input id="h-q" name="q" type="search" placeholder="{E(t["home_search"])}" enterkeyhint="search"><button class="btn primary" type="submit">{E(t["home_go"])}</button></form>'
-            f'{share_cta(lang)}</div><img src="/cases/img/other.jpg" alt="" width="200" height="200"></section>')
+            f'<a class="share-link" href="{p}/cases/submit/">{E(t["share_cta"])} →</a></div><img src="/cases/img/other.jpg" alt="" width="104" height="104"></section>')
     by_value = sorted((k for k in TOPICS if k in tmap), key=lambda k: (-tmap[k]["cases"], TOPICS.index(k)))
     trows = "".join(f'<li><a href="{p}/cases/topics/{k}/"><span class="ticon" aria-hidden="true">{TOPIC_ICON[k]}</span>'
-                    f'<span class="tx"><span class="nm">{E(t["topic"][k])}</span><span class="dim">{E(t["home_cases_n"](tmap[k]["cases"]))}</span></span></a></li>' for k in by_value)
+                    f'<span class="nm">{E(t["topic"][k])}</span><span class="n" aria-label="{E(t["home_cases_n"](tmap[k]["cases"]))}">{tmap[k]["cases"]}</span></a></li>' for k in by_value)
     topics_box = f'<section class="xbox topics-box" aria-labelledby="tp-h"><h2 id="tp-h">{E(t["home_topics"])}</h2><ul>{trows}</ul></section>'
     body = (strip + '<div class="xhome">' + f'<div class="x-hero">{hero}</div>'
             + f'<aside class="x-side">{board}{topics_box}</aside><div class="x-feed">'
