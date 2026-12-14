@@ -74,6 +74,11 @@ Case:
 Reply with JSON only: {{"topic": "...", "agent_slug": "...", "agent_name": "...", "agent_name_zh": "...", "task_type": "...", "confidence": 0.0}}"""
 
 
+def case_key(c):
+    """Stable id for a case: source URL plus its title (one article can carry two cases)."""
+    return hashlib.sha256(f"{c['source_url']}|{(c.get('title_en') or '').strip().lower()}".encode()).hexdigest()
+
+
 def deepseek(case_text, key):
     body = {"model": MODEL, "temperature": 0, "max_tokens": 600, "response_format": {"type": "json_object"},
             "messages": [{"role": "user", "content": PROMPT.format(agents=", ".join(f"{k}: {v[0]}" for k, v in AGENTS.items()), case=case_text)}]}
@@ -125,7 +130,7 @@ def platform_of(case):
 
 def row(case, cls):
     url = case["source_url"]
-    rid = str(uuid.uuid5(uuid.NAMESPACE_URL, url))
+    rid = str(uuid.uuid5(uuid.NAMESPACE_URL, url + "|" + (case.get("title_en") or "").strip().lower()))
     agent = cls["agent_slug"]
     name, name_zh = AGENTS.get(agent, (cls.get("agent_name") or agent, cls.get("agent_name_zh") or cls.get("agent_name") or agent))
     prov = dict(case.get("field_provenance") or {})
@@ -209,25 +214,26 @@ def main():
                 dropped["promotional"] += 1
                 continue
             norm = urllib.parse.urlunsplit(urllib.parse.urlsplit(url)._replace(query="", fragment=""))
-            if norm in seen:
-                dropped["duplicate_source"] += 1
+            key = (norm, (c.get("title_en") or "").strip().lower())       # one article can report two different cases
+            if key in seen:
+                dropped["duplicate_case"] += 1
                 continue
-            seen.add(norm)
+            seen.add(key)
             c["source_url"] = norm
             cases.append(c)
     os.makedirs(args.out, exist_ok=True)
     cache_path = os.path.join(args.out, "classify_cache.json")
     cache = json.load(open(cache_path)) if os.path.exists(cache_path) else {}
-    todo = [c for c in cases if hashlib.sha256(c["source_url"].encode()).hexdigest() not in cache]
+    todo = [c for c in cases if case_key(c) not in cache]
     cost = 0.0
     with cf.ThreadPoolExecutor(6) as ex:
         for c, (cls, usd) in zip(todo, ex.map(lambda c: classify(c, key), todo)):
-            cache[hashlib.sha256(c["source_url"].encode()).hexdigest()] = cls
+            cache[case_key(c)] = cls
             cost += usd
     json.dump(cache, open(cache_path, "w"), indent=1, ensure_ascii=False)
     rows, disagree = [], []
     for c in cases:
-        cls = cache[hashlib.sha256(c["source_url"].encode()).hexdigest()]
+        cls = cache[case_key(c)]
         if c.get("category_guess") and c["category_guess"] != cls["topic"]:
             disagree.append((c.get("title_en"), c["category_guess"], cls["topic"]))
         rows.append(row(c, cls))
