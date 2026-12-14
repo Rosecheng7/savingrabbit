@@ -41,7 +41,7 @@ const good = { contact_email: "me@example.com", story: "My agent bought the wron
   terms_version: VERSION, terms_accepted: true, turnstile: "tok", website: "" };
 
 const calls = [];
-let turnstilePass = true, apiStatus = 201, apiBody = { ok: true };
+let turnstilePass = true, apiStatus = 201, apiBody = { ok: true, deletion_code: "DEL-7Q2X-M2PK" };
 globalThis.fetch = async (url, init) => {
   calls.push({ url: String(url), init });
   if (String(url).includes("turnstile")) return new Response(JSON.stringify({ success: turnstilePass }), { status: 200 });
@@ -60,9 +60,10 @@ assert.equal(r.status, 503);
 assert.equal(calls.length, 0);
 assert.equal((await submit({ env: OPEN, request: new Request("https://savingrabbit.com/api/submit") })).status, 405);
 
-// happy path: Turnstile checked, then one POST to submissions-api with the bearer secret and exactly six keys
+// happy path: Turnstile checked, then one POST to submissions-api with the bearer secret and exactly the ten keys
 r = await read(await post(good));
 assert.equal(r.status, 201); assert.deepEqual([r.body.ok, r.body.authorCheck, r.body.credited], [true, false, false]);
+assert.equal(r.body.deletionCode, "DEL-7Q2X-M2PK");          // passed straight to the person, never stored here
 assert.equal(calls.length, 2);
 assert.match(calls[0].url, /challenges\.cloudflare\.com\/turnstile\/v0\/siteverify/);
 assert.equal(calls[0].init.body.get("remoteip"), "203.0.113.9");
@@ -70,11 +71,30 @@ const ins = calls[1];
 assert.equal(ins.url, "https://submissions-api.example.run.app/v1/submissions");
 assert.equal(ins.init.headers.authorization, "Bearer api-secret");
 assert.equal(ins.init.headers["content-type"], "application/json");
-assert.deepEqual(Object.keys(JSON.parse(ins.init.body)).sort(), ["agent_name_raw", "contact_email", "display_name", "source_url", "story", "terms_accepted", "terms_version"]);
+assert.deepEqual(Object.keys(JSON.parse(ins.init.body)).sort(), ["agent_name_raw", "client", "contact_email", "display_name", "source_url", "story", "terms_accepted", "terms_version", "via", "wants_reply"]);
 assert.equal(JSON.parse(ins.init.body).terms_accepted, true);
 assert.deepEqual(JSON.parse(ins.init.body), { contact_email: "me@example.com", source_url: null, story: "My agent bought the wrong size.",
-  agent_name_raw: "Acme", display_name: null, terms_version: VERSION, terms_accepted: true });
+  agent_name_raw: "Acme", display_name: null, terms_version: VERSION, terms_accepted: true, wants_reply: false, via: null, client: null });
 calls.length = 0;
+
+// email: optional for an anonymous story; required with a linked post, a name to credit, or a reply wanted (pipeline 5ac4af9)
+r = await read(await post({ ...good, contact_email: null }));
+assert.equal(r.status, 201); assert.equal(JSON.parse(calls[1].init.body).contact_email, null);
+calls.length = 0;
+for (const extra of [{ source_url: "https://x.com/u/status/1" }, { display_name: "Mia" }, { wants_reply: true }]) {
+  r = await read(await post({ ...good, contact_email: "", ...extra }));
+  assert.equal(r.status, 400); assert.equal(r.body.error.field, "contact_email", JSON.stringify(extra));
+}
+assert.equal(calls.length, 0);
+// drafted by the person's agent: via and the client family pass through; anything else is refused by field
+r = await read(await post({ ...good, via: "agent", client: "claude" }));
+assert.equal(r.status, 201); assert.deepEqual([JSON.parse(calls[1].init.body).via, JSON.parse(calls[1].init.body).client], ["agent", "claude"]);
+calls.length = 0;
+for (const [bad, field] of [[{ via: "bot" }, "via"], [{ via: "agent", client: "Claude AI" }, "client"], [{ wants_reply: "yes" }, "wants_reply"]]) {
+  r = await read(await post({ ...good, ...bad }));
+  assert.equal(r.status, 400); assert.equal(r.body.error.field, field);
+}
+assert.equal(calls.length, 0);
 
 // a link to the submitter's own post, credited
 r = await read(await post({ ...good, story: "", source_url: "https://www.xiaohongshu.com/explore/abc", display_name: "Mia" }));

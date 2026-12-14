@@ -104,7 +104,7 @@ def test():
     sh = read(out, "/cases/submit/index.html")
     form_html = sh[sh.index('<form id="submit-case"'):sh.index("</form>")]
     names = set(re.findall(r'name="([a-z_]+)"', form_html))
-    assert names == {"contact_email", "story", "source_url", "agent_name_raw", "display_name", "terms_accepted", "terms_version", "website"}, names
+    assert names == {"contact_email", "story", "source_url", "agent_name_raw", "display_name", "terms_accepted", "terms_version", "website", "wants_reply", "via", "client"}, names
     assert re.search(r'<input type="checkbox" id="f-terms" name="terms_accepted" value="yes" required', sh) and 'href="/terms/"' in sh
     assert 'name="terms_version" value="preview-placeholder"' in sh and json.load(open(os.path.join(out, "terms/version.json")))["version"] == "preview-placeholder"
     assert f'data-sitekey="{C.TEST_SITEKEY}"' in sh and 'action="/api/submit"' in sh and "hello@blockrun.ai" in sh
@@ -262,6 +262,10 @@ def test():
                source_timestamp="01:23", assist_type="advised", context="business", posted_at=None)
     vc, why = C.normalize(vid)
     assert why is None and vc["post"]["url"] == "https://www.youtube.com/watch?v=dQw4w9WgXcQ" and C.post_link(vc).endswith("&t=83s")
+    sub = dict(data["cases"][0], slug="claude-other-bbbbbbbb", platform="savingrabbit", post_url=None, source_type="submission", via="agent", client="claude")
+    sc, why = C.normalize(sub)
+    assert why is None and sc["draftedBy"] == "claude" and "Drafted by their Claude" in C.case_card(sc, "en") and "由 TA 的 Claude 起草" in C.case_card(sc, "zh")
+    assert C.normalize(dict(vid, source_type="social", via="agent", client="claude"))[0]["draftedBy"] is None     # only a reader's own submission can be agent-drafted
     assert "AI advised, person did it" in C.case_card(vc, "en") and "Business" in C.case_card(vc, "en") and "AI 出主意" in C.case_card(vc, "zh")
     assert "data-agent-site-index" in hm and "data-agent-site-index" in read(outp, f"/cases/{hp['slug']}/index.html")   # agents reading only HTML still find llms.txt
     assert os.path.exists(os.path.join(outp, "cli/index.html")) and "savingrabbit.com/cli/" in read(outp, "/cli/index.html")

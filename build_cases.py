@@ -149,6 +149,7 @@ T = {
         "modes": "What went wrong", "impact": "Money impact", "post": "Original post",
         "post_on": lambda p, d: f"Posted on {p}" + (f", {d}" if d else ""), "at_time": lambda ts: f"from {ts} in the video",
         "assist": {"executed": "Agent did it", "advised": "AI advised, person did it"}, "ctx_business": "Business",
+        "drafted_by": lambda n: f"Drafted by their {n or 'agent'} · checked and sent by them",
         "load": lambda p: f"Show the post from {p}", "load_note": lambda p: f"Loads {p}'s embed, which may set {p} cookies. Nothing from {p} loads until you click.",
         "open": lambda p: f"Open on {p}", "by": "Shared with permission by", "no_author": "Author not named: we show authors only with their permission.",
         "source_h": "Source", "sub_on": lambda d: "Written by the person it happened to, on savingrabbit.com" + (f", {d}" if d else "") + ".",
@@ -199,7 +200,9 @@ T = {
         "sb_desc": "Had an AI agent buy, order or book something for you? Send the post or the conversation; we write it up as a case.",
         "sb_lead": ("Had an AI agent buy, order or book something for you, and it went well or badly? Send us the post, or tell us what happened. "
                     "A person reads every submission; if it becomes a case, we write a summary and link to your post, and we name you only if you say we can."),
-        "sb_email": "Email", "sb_email_hint": "Only to contact you about this submission. Never published, never licensed.",
+        "sb_email": "Email (optional)", "sb_email_hint": "Needed only if you link your own post, want your name shown, or want a reply. Never published, never licensed.",
+        "sb_reply": "Email me about this submission", "sb_email_needed": "Add an email: it's needed when you link your own post, want your name shown, or want a reply.",
+        "sb_code": "Your deletion code: {code}. Save it. To delete this submission later, send the code to hello@blockrun.ai. We can't show it to you again.",
         "sb_url": "Link to your own post (optional)",
         "sb_url_hint": "If you posted about it on X, TikTok, YouTube, 小红书 or Reddit. Paste the link, or the whole share text from the app. Only submit posts you wrote yourself.",
         "sb_agent": "Which agent (optional)", "sb_story": "What happened",
@@ -321,6 +324,7 @@ T = {
         "modes": "出了什么问题", "impact": "金额影响", "post": "原帖",
         "post_on": lambda p, d: f"发布于 {p}" + (f"，{d}" if d else ""), "at_time": lambda ts: f"视频 {ts} 处",
         "assist": {"executed": "agent 代办", "advised": "AI 出主意，人去办"}, "ctx_business": "生意",
+        "drafted_by": lambda n: f"由 TA 的 {n or 'agent'} 起草 · 本人确认提交",
         "load": lambda p: f"显示 {p} 原帖", "load_note": lambda p: f"会加载 {p} 的嵌入代码，{p} 可能会设置 cookie。点击之前不会加载任何 {p} 的内容。",
         "open": lambda p: f"在 {p} 打开", "by": "经作者授权展示：", "no_author": "未署名：只有作者授权后我们才展示作者。",
         "source_h": "来源", "sub_on": lambda d: "由当事人在 savingrabbit.com 投稿" + (f"，{d}" if d else "") + "。",
@@ -370,7 +374,9 @@ T = {
         "sb_desc": "让 AI agent 帮你买过、订过东西吗？把帖子或对话发给我们，我们整理成案例。",
         "sb_lead": ("让 AI agent 帮你买过、点过或订过东西吗？不管顺利还是翻车，都可以把帖子发给我们，或者直接讲讲经过。"
                     "每条投稿都有人看；整理成案例时，我们会写摘要并附上你的帖子链接，只有你同意才会署名。"),
-        "sb_email": "邮箱", "sb_email_hint": "只用来就这次投稿联系你。不会公开，也不会授权给任何人。",
+        "sb_email": "邮箱（选填）", "sb_email_hint": "只有在你附上自己的帖子、希望署名或需要回复时才必须填写。不会公开，也不会授权给任何人。",
+        "sb_reply": "就这条投稿给我发邮件", "sb_email_needed": "请填写邮箱：附上自己的帖子、希望署名或需要回复时都需要邮箱。",
+        "sb_code": "你的删除码：{code}。请保存好。以后要删除这条投稿，把这个码发到 hello@blockrun.ai。这个码不会再显示。",
         "sb_url": "你自己发的帖子链接（选填）",
         "sb_url_hint": "如果你在 X、TikTok、YouTube、小红书或 Reddit 发过。可以粘贴链接，也可以直接粘贴 App 里复制的整段分享文字。只能提交你自己发的帖子。",
         "sb_agent": "哪个 agent（选填）", "sb_story": "经过",
@@ -713,6 +719,9 @@ def normalize(row):
         "author": author, "approvedAt": row.get("approved_at"),
         "assist": row.get("assist_type") if row.get("assist_type") in ("executed", "advised") else None,
         "context": "business" if row.get("context") == "business" else "personal",
+        # a reader's story drafted by their own agent (share_case / short draft link): the client family only
+        "draftedBy": (row.get("client") if isinstance(row.get("client"), str) and re.fullmatch(r"[a-z]{1,20}", row.get("client") or "") else "other")
+                     if row.get("via") == "agent" and source == "submission" else None,
     }, None
 
 def normalize_stats(rows):
@@ -956,6 +965,8 @@ AGENT_SUGGEST = ["ChatGPT Dots", "ChatGPT", "ChatGPT Agent", "Claude Duet", "Cla
                  "Grok Bot", "Grok", "Gemini Spark", "Gemini", "Microsoft Scout", "Perplexity Comet", "Alexa+", "Manus", "OpenClaw",
                  "Hermes Agent", "豆包 Doubao", "千问 Qwen", "灵光 Lingguang", "Kimi", "Custom agent"]
 
+CLIENT_NAMES = {"claude": "Claude", "chatgpt": "ChatGPT", "gemini": "Gemini", "grok": "Grok", "meta": "Meta AI"}
+
 def assist_tags(c, t):
     """'Agent did it' / 'AI advised, person did it', and 'Business' for small-business and freelance uses."""
     out = ""
@@ -963,6 +974,8 @@ def assist_tags(c, t):
         out += f'<span class="tag assist {c["assist"]}">{E(t["assist"][c["assist"]])}</span>'
     if c.get("context") == "business":
         out += f'<span class="tag ctx">{E(t["ctx_business"])}</span>'
+    if c.get("draftedBy"):
+        out += f'<span class="tag drafted">{E(t["drafted_by"](CLIENT_NAMES.get(c["draftedBy"])))}</span>'
     return out
 
 def post_link(c):
@@ -1326,7 +1339,7 @@ def case_json(c):
             "process": {**c["process"], "provenance": "inferred" if c["processInferred"] else "observed"},
             "purchase": c["purchase"], "outcome": c["outcome"], "failureModes": c["failureModes"], "moneyImpact": c["moneyImpact"],
             "post": {**c["post"], "url": c["post"]["url"], "urlAtTime": post_link(c)}, "author": c["author"], "approvedAt": c["approvedAt"],
-            "assistType": c.get("assist"), "context": c.get("context"),
+            "assistType": c.get("assist"), "context": c.get("context"), "draftedBy": c.get("draftedBy"),
             "topic": c["topic"], "title": c["title"], "reportCount": c["reportCount"],
             "worthKnowing": {**c["worthKnowing"], "provenance": "inferred" if c["worthKnowingInferred"] else "observed"},
             "brief": {"en": brief(c, "en"), "zh": brief(c, "zh")},
@@ -1707,11 +1720,14 @@ def render_submit(S, lang, terms, sitekey):
         return False
     summary = terms["summary"][lang]
     form = (f'<form id="submit-case" class="lead-form" method="post" action="{SUBMIT}" novalidate aria-labelledby="sb-h" '
-            f'data-sending="{E(t["sb_sending"])}" data-ok="{E(t["sb_ok"])}" data-err="{E(t["sb_err"])}">'
+            f'data-sending="{E(t["sb_sending"])}" data-ok="{E(t["sb_ok"])}" data-err="{E(t["sb_err"])}" data-code="{E(t["sb_code"])}" data-email-needed="{E(t["sb_email_needed"])}">'
+            f'<p class="box" id="sb-code" role="status" hidden></p>'
             f'<p class="box" id="draft-note" role="status" hidden>{E(t["sb_draft"])}</p><p class="box" id="expired-note" hidden>{E(t["sb_expired"])}</p>'
             f'<p class="dim">{E(t["sb_req"])}</p>'
-            + f("f-email", t["sb_email"], '<input id="f-email" name="contact_email" type="email" autocomplete="email" maxlength="200" required autocorrect="off" '
-                'autocapitalize="none" spellcheck="false" aria-describedby="f-email-hint" data-error="f-email-err">', t["sb_email_hint"], t["sb_e_email"], True)
+            + f("f-email", t["sb_email"], '<input id="f-email" name="contact_email" type="email" autocomplete="email" maxlength="200" autocorrect="off" '
+                'autocapitalize="none" spellcheck="false" aria-describedby="f-email-hint" data-error="f-email-err">', t["sb_email_hint"], t["sb_e_email"])
+            + f'<div class="field check"><label for="f-reply"><input type="checkbox" id="f-reply" name="wants_reply" value="yes"> {E(t["sb_reply"])}</label></div>'
+            + '<input type="hidden" name="via"><input type="hidden" name="client">'
             + f("f-story", t["sb_story"], '<textarea id="f-story" name="story" rows="9" maxlength="20000" aria-describedby="f-story-hint" data-error="f-story-err"></textarea>',
                 t["sb_story_hint"], t["sb_e_story"])
             + f("f-url", t["sb_url"], '<input id="f-url" name="source_url" type="text" inputmode="url" maxlength="2000" autocorrect="off" autocapitalize="none" '
@@ -2089,6 +2105,7 @@ ol.xlist li a::before{content:counter(r);width:16px;color:var(--dim);font-size:1
 .x-main nav.topics{gap:6px;margin:8px 0 10px}.x-main nav.topics a{padding:4px 10px;font-size:13px}.note{margin:10px 0}.tbl-more{margin:10px 0;font-size:14px}.tbl-more summary{cursor:pointer;color:var(--accent)}
 .embed iframe.yt{width:100%;max-width:640px;aspect-ratio:16/9;border:0;border-radius:12px}
 .tag.assist{color:var(--accent);border-color:var(--accent);text-transform:none;letter-spacing:0}.tag.assist.advised{color:var(--bronze);border-color:var(--bronze)}
+.tag.drafted{color:var(--ok);border-color:var(--ok);text-transform:none;letter-spacing:0}
 .tag.ctx{color:var(--dim);border-color:var(--line-2);text-transform:none;letter-spacing:0}
 .tell ul{padding:0 16px 8px !important}.tell li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:6px 0;border-top:1px dashed var(--line);align-items:start}
 .tell li:first-child{border-top:0}.tell .tl{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--dim)}.tell .tp{font-size:13px;line-height:1.45}
@@ -2373,6 +2390,10 @@ if (sub && location.hash.startsWith("#draft=")) {
     for (const [name, max] of Object.entries(caps)) {
       if (typeof d[name] === "string" && sub.elements[name]) sub.elements[name].value = d[name].slice(0, max);
     }
+    if (d.via === "agent") {
+      sub.elements.via.value = "agent";
+      if (typeof d.client === "string" && /^[a-z]{1,20}$/.test(d.client)) sub.elements.client.value = d.client;
+    }
     $("#draft-note").hidden = false;
   } catch { /* not a valid draft: leave the form empty */ }
   history.replaceState(null, "", location.pathname + location.search);
@@ -2409,9 +2430,16 @@ if (sub) {
       return;
     }
     const d = new FormData(sub);
-    const body = { contact_email: d.get("contact_email"), source_url: d.get("source_url"), story: d.get("story"),
+    const wantsReply = d.get("wants_reply") === "yes";
+    if (!String(d.get("contact_email") || "").trim() && (String(d.get("source_url") || "").trim() || String(d.get("display_name") || "").trim() || wantsReply)) {
+      status.textContent = sub.dataset.emailNeeded;
+      sub.elements.contact_email.focus();
+      return;
+    }
+    const body = { contact_email: String(d.get("contact_email") || "").trim() || null, source_url: d.get("source_url"), story: d.get("story"),
       agent_name_raw: d.get("agent_name_raw"), display_name: d.get("display_name"), terms_version: d.get("terms_version"),
-      terms_accepted: d.get("terms_accepted") === "yes", turnstile: d.get("cf-turnstile-response") || "", website: d.get("website") };
+      terms_accepted: d.get("terms_accepted") === "yes", wants_reply: wantsReply, via: d.get("via") || null, client: d.get("client") || null,
+      turnstile: d.get("cf-turnstile-response") || "", website: d.get("website") };
     btn.disabled = true;
     status.textContent = sub.dataset.sending;
     try {
@@ -2420,6 +2448,8 @@ if (sub) {
       if (!r.ok || !j.ok) throw new Error((j.error && j.error.message) || "");
       sub.reset();
       status.textContent = sub.dataset.ok;
+      // shown once, kept nowhere: the only proof an anonymous submitter has
+      if (j.deletionCode) { const box = $("#sb-code"); box.textContent = sub.dataset.code.replace("{code}", j.deletionCode); box.hidden = false; box.scrollIntoView({ block: "center" }); }
     } catch (err) {
       status.textContent = (err.message ? err.message + " " : "") + sub.dataset.err;
     } finally {
