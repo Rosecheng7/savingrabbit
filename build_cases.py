@@ -162,7 +162,7 @@ T = {
                     "A person reads every submission; if it becomes a case, we write a summary and link to your post, and we name you only if you say we can."),
         "sb_email": "Email", "sb_email_hint": "Only to contact you about this submission. Never published, never licensed.",
         "sb_url": "Link to your own post (optional)",
-        "sb_url_hint": "If you posted about it on X, TikTok, 小红书 or Reddit. Only submit posts you wrote yourself.",
+        "sb_url_hint": "If you posted about it on X, TikTok, 小红书 or Reddit. Paste the link, or the whole share text from the app. Only submit posts you wrote yourself.",
         "sb_agent": "Which agent (optional)", "sb_story": "What happened",
         "sb_story_hint": "What you asked for, what the agent asked, what it did, what it bought and for how much, and how it went. Paste the conversation if you have it. Leave out card numbers, addresses, phone numbers and order IDs.",
         "sb_display": "Name to show (optional)", "sb_display_hint": "Leave blank to stay anonymous.",
@@ -263,7 +263,7 @@ T = {
                     "每条投稿都有人看；整理成案例时，我们会写摘要并附上你的帖子链接，只有你同意才会署名。"),
         "sb_email": "邮箱", "sb_email_hint": "只用来就这次投稿联系你。不会公开，也不会授权给任何人。",
         "sb_url": "你自己发的帖子链接（选填）",
-        "sb_url_hint": "如果你在 X、TikTok、小红书或 Reddit 发过。只能提交你自己发的帖子。",
+        "sb_url_hint": "如果你在 X、TikTok、小红书或 Reddit 发过。可以粘贴链接，也可以直接粘贴 App 里复制的整段分享文字。只能提交你自己发的帖子。",
         "sb_agent": "哪个 agent（选填）", "sb_story": "经过",
         "sb_story_hint": "你让 agent 做什么、它问了什么、怎么做的、买了什么、花了多少、结果如何。有对话记录可以直接粘贴。请不要填卡号、地址、手机号和订单号。",
         "sb_display": "署名（选填）", "sb_display_hint": "留空即匿名。",
@@ -1180,8 +1180,8 @@ def render_submit(S, lang, terms, sitekey):
                 'autocapitalize="none" spellcheck="false" aria-describedby="f-email-hint" data-error="f-email-err">', t["sb_email_hint"], t["sb_e_email"], True)
             + f("f-story", t["sb_story"], '<textarea id="f-story" name="story" rows="9" maxlength="20000" aria-describedby="f-story-hint" data-error="f-story-err"></textarea>',
                 t["sb_story_hint"], t["sb_e_story"])
-            + f("f-url", t["sb_url"], '<input id="f-url" name="source_url" type="url" inputmode="url" maxlength="500" autocorrect="off" autocapitalize="none" '
-                'spellcheck="false" pattern="https://.*" aria-describedby="f-url-hint">', t["sb_url_hint"])
+            + f("f-url", t["sb_url"], '<input id="f-url" name="source_url" type="text" inputmode="url" maxlength="2000" autocorrect="off" autocapitalize="none" '
+                'spellcheck="false" aria-describedby="f-url-hint">', t["sb_url_hint"])
             + f("f-agent", t["sb_agent"], '<input id="f-agent" name="agent_name_raw" maxlength="80">')
             + f("f-display", t["sb_display"], '<input id="f-display" name="display_name" maxlength="80" autocomplete="nickname" aria-describedby="f-display-hint">',
                 t["sb_display_hint"])

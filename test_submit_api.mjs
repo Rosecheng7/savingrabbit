@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { submit, validate, socialUrl, RATE_MAX } from "./lib/submit_api.mjs";
+import { submit, validate, socialUrl, extractSocialUrl, RATE_MAX } from "./lib/submit_api.mjs";
 
 const SITE = process.argv[2];
 const VERSION = JSON.parse(fs.readFileSync(path.join(SITE, "terms/version.json"), "utf8")).version;
@@ -57,12 +57,23 @@ assert.equal(r.status, 201); assert.equal(r.body.credited, true);
 assert.equal(JSON.parse(calls[1].init.body).story, null);
 calls.length = 0;
 
+// share text pasted from an app: first social link extracted, http upgraded to https
+r = await read(await post({ ...good, story: "", source_url: "32 小鹿发布了一篇小红书笔记 😆 http://xhslink.com/a/AbC123，复制本条信息，打开【小红书】App查看" }));
+assert.equal(r.status, 201);
+assert.equal(JSON.parse(calls[1].init.body).source_url, "https://xhslink.com/a/AbC123");
+calls.length = 0;
+for (const u of ["https://vm.tiktok.com/ZM1/", "https://t.co/x1", "https://redd.it/abc", "https://www.reddit.com/r/a/s/B1", "https://twitter.com/u/status/1"]) {
+  assert.equal((await post({ ...good, source_url: u })).status, 201, u);
+}
+calls.length = 0;
+
 // validation: typed errors, nothing sent
 const code = async (b, env) => (await read(await post(b, env))).body.error?.code;
 assert.equal(await code({ ...good, contact_email: "nope" }), "INVALID_FIELD");
 assert.equal(await code({ ...good, story: "", source_url: "" }), "INVALID_FIELD");
 assert.equal(await code({ ...good, story: "", source_url: "https://evil.example/x" }), "INVALID_FIELD");
-assert.equal(await code({ ...good, source_url: "http://x.com/a/status/1" }), "INVALID_FIELD");
+assert.equal(await code({ ...good, source_url: "share text without any link" }), "INVALID_FIELD");
+assert.equal(await code({ ...good, story: "", source_url: "https://x.com.evil.example/a" }), "INVALID_FIELD");
 assert.equal(await code({ ...good, terms_accepted: "yes" }), "TERMS_NOT_ACCEPTED");
 assert.equal(await code({ ...good, terms_version: "2001-01-01" }), "TERMS_CHANGED");
 assert.equal(await code({ ...good, story: "x".repeat(20001) }), "TOO_LONG");
@@ -71,6 +82,9 @@ assert.equal(await code([1, 2]), "INVALID_JSON");
 assert.equal((await post(good, OPEN, { "content-type": "text/plain" })).status, 415);
 assert.equal(calls.length, 0);
 assert.ok(socialUrl("https://x.com/a/status/1") && socialUrl("https://vm.tiktok.com/x") && !socialUrl("https://x.com.evil.example/a"));
+assert.equal(extractSocialUrl("xhslink.com/a/Zz9"), "https://xhslink.com/a/Zz9");
+assert.equal(extractSocialUrl("http://x.com/a/status/1."), "https://x.com/a/status/1");
+assert.equal(extractSocialUrl("https://evil.example/x.com/a"), null);
 assert.equal(validate({ ...good }, null).error[1], "TERMS_CHANGED");     // no terms published -> nothing accepted
 
 // honeypot: looks accepted, stores nothing
