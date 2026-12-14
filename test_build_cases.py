@@ -1,6 +1,6 @@
 """Self-check for the case library build: publication gate, display rules, no leaks, takedowns, twins.
 Run: python3 test_build_cases.py"""
-import copy, glob, json, os, re, shutil, subprocess, tempfile
+import copy, glob, json, os, re, shutil, subprocess, sys, tempfile
 import build_cases as C
 import build_prices as B
 
@@ -287,11 +287,17 @@ def test():
         r.update(company="Acme Mart", company_slug="acme-mart"); r["field_provenance"]["company"] = "observed"
     pub[3].update(company="Tiny Co", company_slug="tiny-co"); pub[3]["field_provenance"]["company"] = "observed"
     pub[4].update(company="Guessed Inc", company_slug="guessed-inc")                  # not observed: never shown
+    cdata["company_stats"] = [{"company_slug": "acme-mart", "company": "Acme Mart", "failures": 4, "period": None},
+                              {"company_slug": "fail-only", "company": "Fail Only Ltd", "failures": 3, "period": None},
+                              {"company_slug": "tiny-co", "company": "Tiny Co", "failures": 2, "period": None}]       # under the floor: dropped
+    assert set(C.normalize_company_stats(cdata["company_stats"])) == {"acme-mart", "fail-only"}
     outc = tempfile.mkdtemp(prefix="cases-co-")
     C.build(cdata, outc, fixture=True)
     ov = read(outc, "/cases/companies/index.html"); cp = read(outc, "/cases/companies/acme-mart/index.html")
     assert "Acme Mart" in ov and "Tiny Co" in ov and 'href="/cases/companies/acme-mart/"' in ov and 'href="/cases/companies/tiny-co/"' not in ov and "Guessed Inc" not in ov
     assert not os.path.exists(os.path.join(outc, "cases/companies/tiny-co"))
+    assert "Another 4 reports describe an agent getting it wrong" in read(outc, "/cases/companies/acme-mart/index.html")
+    assert "Fail Only Ltd" in ov and "3 reported failures" in ov and "2 reported failures" not in ov
     assert "Acme Mart: real cases of AI agents getting money back" in cp and "not verified with the people or companies" in cp and "hello@blockrun.ai" in cp
     assert "Acme Mart：AI agent 帮人讨回钱的真实案例" in read(outc, "/zh/cases/companies/acme-mart/index.html")
     assert os.path.exists(os.path.join(outc, "cases/companies/acme-mart.md"))
@@ -336,7 +342,7 @@ def test():
         except SystemExit:
             pass
     assert C.envelope(b'{"schema_version": "1", "rows": [], "new_key": 1}', "x")["rows"] == []   # unknown keys ignored
-    # --- all three files must come from one export (latest/ is overwritten file by file)
+    # --- all four files must come from one export (latest/ is overwritten file by file)
     env = lambda sid: {"schema_version": "1", "snapshot_id": sid, "rows": []}
     assert C.same_snapshot({n: env("a") for n in C.FILES})
     assert not C.same_snapshot({**{n: env("a") for n in C.FILES}, "outcome_stats.json": env("b")})
@@ -374,6 +380,18 @@ def test():
             raise AssertionError("mixed export replaced the snapshot")
         except SystemExit as e:
             assert "left as it was" in str(e)
+        assert before == {n: open(os.path.join(snap, n), "rb").read() for n in C.FILES}
+        # a live read without the fourth file (company_stats.json) never replaces the snapshot either
+        def missing(name, token):
+            if name == "company_stats.json":
+                sys.exit(f"{name}: 404")
+            return body(name, "z")
+        C.fetch_gcs = missing
+        try:
+            C.load(types.SimpleNamespace(fixtures=None, offline=False, out=None))
+            raise AssertionError("snapshot replaced without company_stats.json")
+        except SystemExit:
+            pass
         assert before == {n: open(os.path.join(snap, n), "rb").read() for n in C.FILES}
     finally:
         C.SNAP_DIR, C.fetch_gcs, C.gcs_token, C.FETCH_WAIT = saved

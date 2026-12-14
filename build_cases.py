@@ -51,7 +51,8 @@ SITE = os.path.join(HERE, "site")
 PREVIEW = os.path.join(HERE, "preview")
 SNAP_DIR = os.path.join(HERE, "data", "cases")            # gitignored: a takedown must not live on in git history
 GCS = "https://storage.googleapis.com/blockrun-social-site/v1/latest/"
-FILES = ("cases.json", "failure_stats.json", "outcome_stats.json")
+FILES = ("cases.json", "failure_stats.json", "outcome_stats.json", "company_stats.json")   # live reads need all four, from one export
+OPTIONAL_LOCAL = {"company_stats.json"}   # older local snapshots and fixtures predate it: read as empty
 SCHEMA_VERSION = "1"
 TOKEN_ENV = "SAVINGRABBIT_GCS_TOKEN"
 FETCH_TRIES, FETCH_WAIT = 3, 20            # mixed snapshot ids = export mid-copy into latest/: wait and refetch
@@ -162,7 +163,9 @@ T = {
         "co_page_lead": lambda c, n, tot, ags: f"{n} published cases name {c}" + (f"; the amounts the posts state add up to {tot}" if tot else "") + (f". Agents: {ags}." if ags else "."),
         "co_note": "Facts from public posts and videos, summarised by us and not verified with the people or companies in them.",
         "co_company": lambda c: f"Are you {c}, or in one of these cases? To correct or remove a case, email hello@blockrun.ai.",
-        "co_agents": "Agents in these cases", "co_topics": "Situations", "sort_l": "Sort", "sort_big": "Biggest result", "sort_new": "Newest",
+        "co_agents": "Agents in these cases", "co_topics": "Situations",
+        "co_fail_n": lambda n: f"{n} reported failures", "co_page_fail": lambda n: f"Another {n} reports describe an agent getting it wrong with this company; we count them and don't list them.",
+        "co_fail_note": "Failures are counted, not listed, and only from 3 reports.", "sort_l": "Sort", "sort_big": "Biggest result", "sort_new": "Newest",
         "fb_q": "Did you try this?", "fb_worked": "It worked for me too", "fb_thanks": "Thanks, counted.", "fb_again": "You already said so today.",
         "fb_agents": "{n} agents that followed this brief report it worked.", "fb_people": "{n} people say it worked for them too", "fb_copies": "brief copied {n} times",
         "fb_saved_q": "What did it save you? (optional)", "fb_saved_send": "Add", "fb_report": "Didn't work, or out of date? Tell us privately",
@@ -349,7 +352,9 @@ T = {
         "co_page_lead": lambda c, n, tot, ags: f"有 {n} 个公开案例提到 {c}" + (f"；原帖写明的金额合计 {tot}" if tot else "") + (f"。涉及的 agent：{ags}。" if ags else "。"),
         "co_note": "以上内容来自公开帖子和视频，由我们整理摘要，未经当事人或相关公司核实。",
         "co_company": lambda c: f"如果你是 {c} 或者案例当事人，需要更正或下架，请发邮件到 hello@blockrun.ai。",
-        "co_agents": "涉及的 agent", "co_topics": "情况", "sort_l": "排序", "sort_big": "金额最大", "sort_new": "最新",
+        "co_agents": "涉及的 agent", "co_topics": "情况",
+        "co_fail_n": lambda n: f"{n} 个报告失败", "co_page_fail": lambda n: f"另有 {n} 条报告说 agent 在这家公司办事出了错；这些只计数，不逐条列出。",
+        "co_fail_note": "失败只计数、不逐条列出，满 3 条才显示。", "sort_l": "排序", "sort_big": "金额最大", "sort_new": "最新",
         "fb_q": "你试过这个方法吗？", "fb_worked": "我也成功了", "fb_thanks": "谢谢，已记录。", "fb_again": "你今天已经说过了。",
         "fb_agents": "照这个方案做过的 agent 中，有 {n} 个报告成功。", "fb_people": "{n} 个人说对他们也管用", "fb_copies": "方案被复制了 {n} 次",
         "fb_saved_q": "帮你省了多少？（选填）", "fb_saved_send": "添加", "fb_report": "没用，或者已经过时？私下告诉我们",
@@ -508,6 +513,8 @@ def read_dir(d):
     for name in FILES:
         path = os.path.join(d, name)
         if not os.path.exists(path):
+            if name in OPTIONAL_LOCAL:
+                continue
             sys.exit(f"missing {path}")
         with open(path, "rb") as f:
             envs[name] = envelope(f.read(), path)
@@ -525,8 +532,21 @@ def same_snapshot(envs):
 
 def as_data(envs):
     c, s, o = envs["cases.json"], envs["failure_stats.json"], envs["outcome_stats.json"]
-    return {"cases": c["rows"], "failure_stats": s["rows"], "outcome_stats": o["rows"], "fetchedAt": c.get("generated_at"), "seed": bool(c.get("_seed")),
-            "snapshot": {"cases": c.get("snapshot_id"), "failureStats": s.get("snapshot_id"), "outcomeStats": o.get("snapshot_id")}}
+    k = envs.get("company_stats.json") or {"rows": []}
+    return {"cases": c["rows"], "failure_stats": s["rows"], "outcome_stats": o["rows"], "company_stats": k["rows"],
+            "fetchedAt": c.get("generated_at"), "seed": bool(c.get("_seed")),
+            "snapshot": {"cases": c.get("snapshot_id"), "failureStats": s.get("snapshot_id"), "outcomeStats": o.get("snapshot_id"),
+                         **({"companyStats": k.get("snapshot_id")} if "company_stats.json" in envs else {})}}
+
+def normalize_company_stats(rows):
+    """site_company_stats: {company_slug, company, failures, period} -> {slug: (name, failures)}, all-time rows only, re-checking
+    the floor (no cell under K_MIN), so a company's failures are a count, never cards."""
+    out = {}
+    for r in rows or []:
+        slug, name, n = r.get("company_slug"), text(r.get("company")), r.get("failures")
+        if r.get("period") is None and isinstance(slug, str) and SLUG.match(slug) and name and isinstance(n, int) and not isinstance(n, bool) and n >= K_MIN:
+            out[slug] = (name, n)
+    return out
 
 def load(args):
     """-> (data, out_dir, is_fixture). Live reads keep the export's bytes in data/cases/, so --offline and diffs see exactly what was fetched."""
@@ -1471,21 +1491,24 @@ def company_groups(cases):
             g.setdefault(co["slug"], [co["name"], []])[1].append(c)
     return {k: (v[0], v[1]) for k, v in g.items()}
 
-def render_companies(S, cases, lang):
+def render_companies(S, cases, lang, failures=None):
     """Company pages: facts only (cases, the amounts posts state, what the agents did), never a verdict on the company;
     the unverified note and a correction and takedown route on every page. Own page from COMPANY_MIN cases; the rest are
     listed on the overview without a page. -> slugs that got a page."""
     t, p = T[lang], T[lang]["prefix"]
     groups = company_groups(cases)
-    if not groups:
+    failures = failures or {}
+    if not groups and not failures:
         return []
+    fail_only = sorted(((k, nf) for k, nf in failures.items() if k not in groups), key=lambda kv: (-kv[1][1], kv[1][0].lower()))
     ranked = sorted(groups.items(), key=lambda kv: (-len(kv[1][1]), kv[1][0].lower()))
     paged = [k for k, (_, cs) in ranked if len(cs) >= COMPANY_MIN]
     back = lambda cs: sum(v for v in (usd_of(c) for c in cs if gain(c) and gain(c)[0] != "earned") if v)
     rows = "".join(f'<li><a href="{p}/cases/companies/{k}/"><span class="nm">{E(n)}</span><span class="n">{E(t["home_cases_n"](len(cs)))}</span></a></li>' if k in paged
                    else f'<li><span class="nolink"><span class="nm">{E(n)}</span><span class="n">{E(t["home_cases_n"](len(cs)))}</span></span></li>'
-                   for k, (n, cs) in ranked)
-    note = f'<p class="dim small note">{E(t["co_note"])}</p>'
+                   for k, (n, cs) in ranked) \
+        + "".join(f'<li><span class="nolink"><span class="nm">{E(n)}</span><span class="n">{E(t["co_fail_n"](nf))}</span></span></li>' for k, (n, nf) in fail_only)
+    note = f'<p class="dim small note">{E(t["co_note"])} {E(t["co_fail_note"])}</p>'
     trail = [(t["nav"][0], "/cases/"), (t["co_h1"], None)]
     main = (f'<h1>{E(t["co_h1"])}</h1><p class="lead">{E(t["co_lead"](len(groups), COMPANY_MIN))}</p><ol class="xlist">{rows}</ol>' + note)
     S.page(f"{p}/cases/companies/", lang, t["co_title"], t["co_lead"](len(groups), COMPANY_MIN), crumbs(lang, trail) + xframe(main, share_cta(lang)),
@@ -1497,7 +1520,8 @@ def render_companies(S, cases, lang):
         name, cs = groups[k]
         total = back(cs)
         ags = Counter(agent_name(c["agent"], lang) for c in cs)
-        lead = t["co_page_lead"](name, len(cs), usd(total) if total else None, t["join"].join(a for a, _ in ags.most_common(3)))
+        lead = t["co_page_lead"](name, len(cs), usd(total) if total else None, t["join"].join(a for a, _ in ags.most_common(3))) \
+            + (" " + t["co_page_fail"](failures[k][1]) if k in failures else "")
         path = f"{p}/cases/companies/{k}/"
         tr = [(t["nav"][0], "/cases/"), (t["co_h1"], "/cases/companies/"), (name, None)]
         main = (f'<h1>{E(t["co_page_h1"](name))}</h1><p class="lead">{E(lead)}</p>'
@@ -2774,6 +2798,7 @@ def build(data, out, listed=False, fixture=False, agent_preview=False):
     S.terms = terms
     S.seed = bool(data.get("seed"))
     agents = agent_rows(cases, stats, outcomes)
+    company_failures = normalize_company_stats(data.get("company_stats"))
     for lang in T:
         render_index(S, cases, lang)
         for c in cases:
@@ -2782,7 +2807,7 @@ def build(data, out, listed=False, fixture=False, agent_preview=False):
         topics_done = render_topics(S, cases, lang)
         stats_total = render_stats(S, cases, agents, lang)
         versus_done = render_versus(S, agents, lang)
-        companies_done = render_companies(S, cases, lang)
+        companies_done = render_companies(S, cases, lang, company_failures)
         months = render_failures(S, stats, lang)
         form_open = render_submit(S, lang, terms, sitekey)
         render_connect(S, lang)
