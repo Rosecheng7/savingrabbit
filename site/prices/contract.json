@@ -284,6 +284,11 @@
      "default": "en"
     },
     {
+     "name": "since",
+     "required": false,
+     "description": "only cases published on or after this date (YYYY-MM-DD): new since your last heartbeat"
+    },
+    {
      "name": "limit",
      "required": false,
      "type": "integer",

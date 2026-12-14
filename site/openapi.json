@@ -714,6 +714,15 @@
       "description": ""
      },
      {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "only cases published on or after this date (YYYY-MM-DD): new since your last heartbeat"
+     },
+     {
       "name": "limit",
       "in": "query",
       "required": false,
