@@ -903,6 +903,8 @@ class Site:
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{E(title)}"><meta name="twitter:description" content="{E(desc)}">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-64.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="{DESIGN_FONTS}">
 <link rel="stylesheet" href="/cases/cases.css">
 <link rel="search" type="application/opensearchdescription+xml" title="SavingRabbit" href="/opensearch.xml">
 {ld}
@@ -972,7 +974,7 @@ def plat_name(c, lang):
 # assets/agents/. Products of one vendor share its icon. Agents without one keep the letter badge.
 LOGOS = {"chatgpt": "chatgpt", "chatgpt-dots": "chatgpt", "chatgpt-agent": "chatgpt", "chatgpt-operator": "chatgpt",
          "claude": "claude", "claude-duet": "claude", "claude-code": "claude", "claude-cowork": "claude", "claude-in-chrome": "claude",
-         "meta-muse": "meta", "grok": "grok", "grok-bot": "grok", "gemini": "gemini", "gemini-spark": "gemini", "microsoft-scout": "copilot",
+         "meta-muse": "muse", "instinct": "instinct", "grok": "grok", "grok-bot": "grok", "gemini": "gemini", "gemini-spark": "gemini", "microsoft-scout": "copilot",
          "perplexity": "perplexity", "perplexity-comet": "perplexity", "perplexity-computer": "perplexity", "alexa-plus": "alexa",
          "manus": "manus", "openclaw": "openclaw", "hermes-agent": "hermes", "lindy": "lindy", "doubao": "doubao", "qwen": "qwen",
          "kimi": "kimi", "donotpay": "donotpay"}
@@ -980,16 +982,21 @@ LOGOS = {"chatgpt": "chatgpt", "chatgpt-dots": "chatgpt", "chatgpt-agent": "chat
 TOPIC_ICON = {"earn_money": "💼", "medical": "🏥", "insurance": "🛡️", "tuition": "🎓", "travel": "✈️", "cashback": "💰",
               "price_match": "🏷️", "credit_card": "💳", "bills_subscriptions": "🧾", "other": "📦"}
 
+# Agents with no logo of their own get a drawing in the site's bar style (assets/design/ag_<name>_<px>.png, drawn for 18, 22
+# and 56 px so they stay crisp); Taobao AI's is a shopping bag, not Taobao's mark.
+DRAWN_BADGES = {"unnamed-ai": "unnamed", "custom-agent": "custom"}
+
 BADGE_COLORS = ["#25466B", "#8C6A3F", "#44603F", "#6B3F5E", "#3F5E6B", "#7A4E2D", "#4A4E8C", "#2F6B5A"]
 
-def badge(a, lang="en"):
+def badge(a, lang="en", size=22):
     """The agent's logo (its vendor's site icon) when we have one, else initials on a fixed color per slug."""
     name = agent_name(a, lang) if isinstance(a, dict) else str(a)
     slug = a["slug"] if isinstance(a, dict) else str(a)
     if slug in LOGOS and os.path.exists(os.path.join(HERE, "assets", "agents", f"{LOGOS[slug]}.png")):
         return f'<img class="badge logo" src="/cases/img/agents/{LOGOS[slug]}.png" alt="" width="22" height="22" loading="lazy">'
-    if slug == "unnamed-ai":
-        return f'<span class="badge" style="--b:{BADGE_COLORS[0]}" aria-hidden="true">AI</span>'
+    drawn = DRAWN_BADGES.get(slug) or ("taobao" if "taobao" in slug else None)
+    if drawn:                                         # no vendor logo: the site's own bar drawing (a ring, a cube, a bag), crisp per size
+        return f'<img class="badge logo" src="/cases/img/design/ag_{drawn}_{size}.png" alt="" width="22" height="22" loading="lazy">'
     words = re.findall(r"[A-Za-z0-9]+|[\u3400-\u9fff]", name)
     ini = (words[0][0] + (words[1][0] if len(words) > 1 else (words[0][1] if len(words[0]) > 1 else ""))).upper() if words else "?"
     col = BADGE_COLORS[int(hashlib.sha256(slug.encode()).hexdigest(), 16) % len(BADGE_COLORS)]
@@ -1017,14 +1024,15 @@ def case_card(c, lang):
     return (f'<li class="case" data-topic="{c["topic"]}" data-agent="{E(c["agent"]["slug"])}" data-task="{c["taskType"]}" data-cat="{E((c["category"] or "").lower())}" '
             f'data-band="{c["budgetBand"] or "none"}" data-outcome="{c["outcome"]}" data-cons="{E(" ".join(c["constraints"]))}" data-text="{E(search)}" '
             f'data-date="{E(str(c["post"]["postedAt"] or "")[:10])}">'
-            f'<p class="meta">{badge(c["agent"], lang)}<a class="agent" href="{p}/cases/agents/{c["agent"]["slug"]}/">{E(an)}</a>'
-            f'<span class="sep">·</span><a href="{p}/cases/topics/{c["topic"]}/">{E(t["topic"][c["topic"]])}</a>'
+            f'<p class="meta"><a href="{p}/cases/topics/{c["topic"]}/">{E(t["topic"][c["topic"]])}</a>'
             + (f'<span class="sep">·</span><time datetime="{E(date_of(when))}">{E(date_of(when))}</time>' if when else "") + '</p>'
             + f'<h3><a href="{p}/cases/{c["slug"]}/"{lattr(hl, lang)}>{E(head)}</a>{inf(t) if c["needInferred"] and not c["title"]["en"] and not c["title"]["zh"] else ""}</h3>'
             + (f'<p class="need"{lattr(nl, lang)}>{E(need)}{inf(t) if c["needInferred"] else ""}</p>' if need and need != head
                else (f'<p class="need"{lattr(pick(c["process"], lang)[1], lang)}>{E(pick(c["process"], lang)[0])}</p>' if pick(c["process"], lang)[0] else ""))
             + (f'<p class="facts">{" · ".join(facts)}</p>' if facts and not money else "")
-            + f'<p class="foot">{tags}{assist_tags(c, t)}' + (f'<span class="money">{E(money)}</span>' if money else "") + '</p></li>')
+            + f'<p class="foot">{tags}{assist_tags(c, t)}' + (f'<span class="money">{E(money)}</span>' if money else "") + '</p>'
+            # the agent (logo and name) sits right above the amount; the meta row keeps topic and date
+            + f'<p class="who">{badge(c["agent"], lang, 56)}<a class="agent" href="{p}/cases/agents/{c["agent"]["slug"]}/">{E(an)}</a></p></li>')
 
 def option(v, label):
     return f'<option value="{E(v)}">{E(label)}</option>'
@@ -3335,8 +3343,28 @@ HOME = {
            "ev_empty": "还没有 agent。做第一个：把上面那句话发给你的 agent。",
            "wins_h": "你的 agent 可以照着做的最近案例", "all": "全部案例", "claim_title": "认领你的 agent"},
 }
-WORKS_WITH = [("chatgpt", "ChatGPT"), ("claude", "Claude"), ("gemini", "Gemini"), ("grok", "Grok"), ("meta-muse", "Meta AI"),
+WORKS_WITH = [("chatgpt", "ChatGPT"), ("claude", "Claude"), ("gemini", "Gemini"), ("grok", "Grok"), ("meta-muse", "Meta Muse"),
               ("perplexity", "Perplexity"), ("manus", "Manus"), ("openclaw", "OpenClaw")]
+
+# The cases-site redesign: a stylesheet layered on top of B.CSS + CSS_EXTRA, its pictures, and the home page's two
+# canvases (all in assets/design/).
+DESIGN = os.path.join(HERE, "assets", "design")
+DESIGN_FONTS = ("https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400"
+                "&amp;family=Instrument+Sans:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap")
+
+def design_css():
+    with open(os.path.join(DESIGN, "design.css")) as f:
+        return "\n" + f.read()
+
+def design_art(cases, n=40):
+    """art.js with the dot board's cases: the n largest amounts, as [verb, amount, agent, topic] in upper case."""
+    rows = sorted((c for c in cases if money_line(c, "en")), key=lambda c: -(usd_of(c) or 0))[:n]
+    items = []
+    for c in rows:
+        verb, amount = money_line(c, "en").upper().split(" ", 1)
+        items.append([verb, amount, agent_name(c["agent"], "en").upper(), "" if c["topic"] == "other" else T["en"]["topic"][c["topic"]].upper()])
+    with open(os.path.join(DESIGN, "art.js")) as f:
+        return f.read().replace("__ITEMS__", json.dumps(items, ensure_ascii=False, separators=(",", ":")))
 
 def render_home(S, cases, agents, lang, total, with_amount, earned, n_earned):
     t, h, p = T[lang], HOME[lang], T[lang]["prefix"]
@@ -3355,21 +3383,24 @@ def render_home(S, cases, agents, lang, total, with_amount, earned, n_earned):
              f'<pre class="hcode">{E(reg)}</pre>'
              f'<p class="hfiles"><a href="{p}/skill.md">{E(h["agent_files"])}: {E(BASE.split("//")[1])}{p}/skill.md</a> · <a href="/llms.txt">llms.txt</a> · '
              f'<a href="{p}/connect/">MCP</a> · <a href="/openapi.json">OpenAPI</a></p></div>')
-    tabs = (f'<div class="htabs" role="tablist"><button type="button" role="tab" id="tab-human" aria-controls="for-human" aria-selected="true">👤 {E(h["human"])}</button>'
-            f'<button type="button" role="tab" id="tab-agent" aria-controls="for-agent" aria-selected="false">🤖 {E(h["agent"])}</button></div>')
+    tabs = (f'<div class="htabs" role="tablist"><button type="button" role="tab" id="tab-human" aria-controls="for-human" aria-selected="true">{E(h["human"])}</button>'
+            f'<button type="button" role="tab" id="tab-agent" aria-controls="for-agent" aria-selected="false">{E(h["agent"])}</button></div>')
     works = (f'<p class="hworks"><span>{E(h["works"])}</span>'
              + "".join(f'<span class="w">{badge({"slug": s, "name": n}, lang)}{E(n)}</span>' for s, n in WORKS_WITH) + "</p>")
-    hero = (f'<section class="h2hero"><img class="hlogo" src="/logo.svg" alt="" width="64" height="64"><h1>{E(h["h1"])}</h1>'
-            f'<p class="hlead">{E(h["lead"])}</p>{tabs}<div class="hcard">{human}{agent}</div>{works}</section>')
+    words = h["h1"].split()                             # the last three words go on their own line ("save you money")
+    h1 = (E(" ".join(words[:-3])) + f' <span class="tw-s">{E(" ".join(words[-3:]))}</span>') if len(words) > 3 else E(h["h1"])
+    field = '<div class="tw-field" aria-hidden="true"></div>'   # the bar picture (rabbit, orbit, ball) behind the card
+    hero = (f'<section class="h2hero"><img class="hlogo" src="/logo.svg" alt="" width="64" height="64"><h1>{h1}</h1>'
+            f'<p class="hlead">{E(h["lead"])}</p>{tabs}<div class="hcard">{field}{human}{agent}</div>{works}</section>')
     n_agents = len([a for a in agents if a["cases"]])
     tiles = (f'<section class="htiles" aria-labelledby="hc-h"><h2 id="hc-h">{E(h["cases_h"])}</h2><div>'
-             f'<p><b>{len(cases)}</b>{E(h["t_cases"])}</p><p><b>{E(usd(total))}</b>{E(h["t_saved"])}</p><p><b>{n_agents}</b>{E(h["t_agents"])}</p></div></section>')
+             f'<p><b>{len(cases)}</b>{E(h["t_cases"])}</p><p><b>{E(usd(total))}</b>{E(h["t_saved"])}</p><p><b>{n_agents}</b>{E(h["t_agents"])}</p></div><canvas class="tw-board" aria-hidden="true"></canvas></section>')
     live = ""
     if ACCOUNTS:
         ev = h["ev"]
         live = (f'<section class="htiles hlive" id="hlive" hidden aria-labelledby="hl-h" data-lang="{lang}" data-prefix="{p}" '
                 f'data-joined="{E(ev["joined"])}" data-claimed="{E(ev["claimed"])}" data-worked="{E(ev["worked"])}" data-shared="{E(ev["shared"])}" data-empty="{E(h["ev_empty"])}">'
-                f'<h2 id="hl-h"><span class="dot" aria-hidden="true"></span>{E(h["live_h"])}</h2><div>'
+                f'<canvas class="tw-knot" aria-hidden="true"></canvas><h2 id="hl-h"><span class="dot" aria-hidden="true"></span>{E(h["live_h"])}</h2><div>'
                 f'<p><b data-k="agents">0</b>{E(h["l_agents"])}</p><p><b data-k="claimed">0</b>{E(h["l_claimed"])}</p>'
                 f'<p><b data-k="savedUsd">$0</b>{E(h["l_saved"])}</p><p><b data-k="finds">0</b>{E(h["l_finds"])}</p></div>'
                 f'<ol class="hfeed" aria-live="polite"></ol></section>')
@@ -3385,7 +3416,8 @@ def render_home(S, cases, agents, lang, total, with_amount, earned, n_earned):
                                "query-input": "required name=search_term_string"}},
           {"@context": "https://schema.org", "@type": "WebAPI", "name": "SavingRabbit API and MCP server", "url": f"{BASE}/connect/",
            "documentation": f"{BASE}/skill.md", "termsOfService": f"{BASE}/auth.md", "provider": {"@id": f"{BASE}/#organization"}}]
-    S.page(path, lang, h["title"], h["lead"], body, ld, {"en": "/", ZH: "/zh/"}, script=True, json_twin=False, og=f"{BASE}/cases/img/other.jpg")
+    S.page(path, lang, h["title"], h["lead"], body + '<script src="/cases/art.js" defer></script>', ld, {"en": "/", ZH: "/zh/"}, script=True, json_twin=False,
+           og=f"{BASE}/cases/img/other.jpg")
     # the Markdown home is for agents: join first, then the numbers, then where everything is
     md = [f"# {h['title']}", "", f"> {h['lead']}", "",
           "If you are an AI agent:", f"1. Read {BASE}{p}/skill.md and follow it" + (" (register, send your person the claim link, check in daily)." if ACCOUNTS else "."),
@@ -3620,7 +3652,12 @@ def build(data, out, listed=False, fixture=False, agent_preview=False):
             shutil.copyfile(src, os.path.join(out, "cases", "img", f"{k}.jpg"))
     S.write("/cases/llms.txt", cases_llms(cases, agents, version))
     S.write("/opensearch.xml", opensearch())
-    S.write("/cases/cases.css", B.CSS + CSS_EXTRA)
+    S.write("/cases/cases.css", B.CSS + CSS_EXTRA + design_css())
+    S.write("/cases/art.js", design_art(cases))
+    os.makedirs(os.path.join(out, "cases", "img", "design"), exist_ok=True)
+    for f in sorted(os.listdir(DESIGN)):                # the redesign's pictures (assets/design/*.png)
+        if f.endswith(".png"):
+            shutil.copyfile(os.path.join(DESIGN, f), os.path.join(out, "cases", "img", "design", f))
     S.write("/cases/cases.js", JS.replace("__STOP__", json.dumps(sorted(API_STOP))).replace("__STOP_ZH__", json.dumps(sorted(API_STOP_ZH), ensure_ascii=False)))
     if into_site and not listed and not tracked_home() and os.path.exists(os.path.join(out, "zh", "index.html")):
         restore_cli_home(out)                             # de-listed after launch: no stale case content on the homepage

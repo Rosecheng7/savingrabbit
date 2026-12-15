@@ -1,10 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="SavingRabbit">
-  <defs><clipPath id="coin"><circle cx="50" cy="50" r="48"/></clipPath></defs>
-  <circle cx="50" cy="50" r="48" fill="#25466B"/>
-  <g clip-path="url(#coin)" fill="#EEEAE1">
-    <path d="M38 52 C30 43 25 27 27.5 16 C29.5 8 38 8 41 16.5 C44.5 26 46 39 46 50 Z"/>
-    <path d="M62 52 C70 43 75 27 72.5 16 C70.5 8 62 8 59 16.5 C55.5 26 54 39 54 50 Z"/>
-    <ellipse cx="50" cy="60" rx="17.5" ry="15.5"/>
-    <path d="M24 104 C24 84 34 72 50 72 C66 72 76 84 76 104 Z"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 9" shape-rendering="crispEdges" role="img" aria-label="SavingRabbit"><path fill="#4A3AFF" d="M1 0h1v1h-1zM2 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM0 7h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1z"/></svg>

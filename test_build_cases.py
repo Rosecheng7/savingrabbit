@@ -249,7 +249,7 @@ def test():
     back, nb, earned, ne = C.money_split([C.normalize(r)[0] for r in data["cases"] if C.normalize(r)[0]])
     assert C.usd(back) in imd and C.usd(back) in hm
     assert 'class="badge logo" src="/cases/img/agents/chatgpt.png"' in C.badge({"slug": "chatgpt-dots", "name": "ChatGPT Dots"}) and 'class="badge"' in C.badge({"slug": "acme-agent", "name": "Acme"}) and os.path.exists(os.path.join(outp, "cases/img/agents/chatgpt.png"))
-    assert 'class="need"' in hm and "Your AI agent can save you money" in hm
+    assert 'class="need"' in hm and "Your AI agent can save you money" in re.sub(r"<[^>]+>", "", hm)   # the h1's last words sit in a span
     # with the accounts database: the claim page, the live feed, and a skill that registers and checks /home
     C.ACCOUNTS = True
     try:
