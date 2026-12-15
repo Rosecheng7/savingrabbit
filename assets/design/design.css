@@ -320,3 +320,12 @@ body:has(.h2) main.wrap{padding-bottom:0}
 /* the hero's bar art: in the page markup it is the card's first child, so it is placed from the card's top */
 .hcard>.tw-field{top:-64px}
 @media (max-width:700px){.hcard>.tw-field{top:-190px}}
+
+
+/* the button and section rules above set display, which would otherwise show elements the page's scripts keep hidden */
+[hidden],html body main section.fb[hidden]{display:none!important}
+/* the new cards are about 520 px tall: the old 150 px placeholder made the page jump while scrolling */
+.case{contain-intrinsic-size:auto 520px}
+/* the brief sits on a dark card: its small headings need light text */
+body .xpost .reuse .bcard .bhead,body .xpost .reuse .bcard h3{color:rgba(255,255,255,.66)}
+@media (min-width:701px) and (max-width:1099px){body .xpost .reuse .bcard .bhead,body .xpost .reuse .bcard h3{color:var(--dim)}}
