@@ -3361,7 +3361,7 @@ def design_art(cases, n=40):
     rows = sorted((c for c in cases if money_line(c, "en")), key=lambda c: -(usd_of(c) or 0))[:n]
     items = []
     for c in rows:
-        verb, amount = money_line(c, "en").upper().split(" ", 1)
+        verb, amount = re.sub(r" \([^)]*\)$", "", money_line(c, "en")).upper().split(" ", 1)   # the case page has the USD conversion
         items.append([verb, amount, agent_name(c["agent"], "en").upper(), "" if c["topic"] == "other" else T["en"]["topic"][c["topic"]].upper()])
     with open(os.path.join(DESIGN, "art.js")) as f:
         return f.read().replace("__ITEMS__", json.dumps(items, ensure_ascii=False, separators=(",", ":")))

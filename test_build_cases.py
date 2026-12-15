@@ -256,6 +256,8 @@ def test():
         for per in (None, *C.T["en"]["per"]):
             txt = C.fmt_money({"currency": cur, "amount": 1234567.89, "amountUsd": 1234567.89, "period": per}, "en").upper()
             assert set(txt) <= font, (txt, set(txt) - font)
+    art = C.design_art([C.normalize(r)[0] for r in data["cases"] if C.normalize(r)[0]])
+    assert "__ITEMS__" not in art and art.count('["SAVED",') == art.split("const ITEMS = ")[1].split(";\n")[0].count('["SAVED",') > 0   # case data only in ITEMS, never in a comment
     # with the accounts database: the claim page, the live feed, and a skill that registers and checks /home
     C.ACCOUNTS = True
     try:

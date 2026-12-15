@@ -2,7 +2,7 @@
 // pause off screen and in a hidden tab, and show one still frame with reduced motion.
 //   canvas.tw-board  "From real cases": a dot-matrix board, one real case at a time, largest amount first
 //   canvas.tw-knot   "Agents on SavingRabbit": a trefoil knot that turns once every 24 s, drawn as white / grey bars
-// __ITEMS__ is filled in by build_cases.py: [verb, amount, agent, topic] per case, upper case.
+// ITEMS is filled in by build_cases.py: [verb, amount, agent, topic] per case, upper case.
 (() => {
 const KNOT = (() => {
   const DK = '#FFFFFF', LT = '#9AA0A8', TAU = Math.PI * 2, CELL = 7, SUB = 3, PERIOD = 24, TILT = 0.25, SCALE = 0.7, R = 0.5 / 3;
