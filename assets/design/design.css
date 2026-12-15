@@ -329,3 +329,5 @@ body:has(.h2) main.wrap{padding-bottom:0}
 /* the brief sits on a dark card: its small headings need light text */
 body .xpost .reuse .bcard .bhead,body .xpost .reuse .bcard h3{color:rgba(255,255,255,.66)}
 @media (min-width:701px) and (max-width:1099px){body .xpost .reuse .bcard .bhead,body .xpost .reuse .bcard h3{color:var(--dim)}}
+/* the live feed is on graphite: its times need light text too */
+.h2 .hlive .hfeed time{color:rgba(255,255,255,.72)}

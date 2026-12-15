@@ -65,12 +65,12 @@ const KNOT = (() => {
   return { draw, size, play };
 })();
 const BOARD = (() => {
-  const F = {"0":[14,17,17,17,17,17,14],"1":[4,12,4,4,4,4,14],"2":[14,17,1,2,4,8,31],"3":[31,2,4,2,1,17,14],"4":[2,6,10,18,31,2,2],"5":[31,16,30,1,1,17,14],"6":[6,8,16,30,17,17,14],"7":[31,1,2,4,8,8,8],"8":[14,17,17,14,17,17,14],"9":[14,17,17,15,1,2,12],"$":[4,15,20,14,5,30,4],",":[0,0,0,0,6,4,8],".":[0,0,0,0,0,12,12],"/":[0,1,2,4,8,16,0],"€":[7,8,30,8,30,8,7]," ":[0,0,0,0,0,0,0],"·":[0,0,0,4,0,0,0],"&":[12,18,20,8,21,18,13],"-":[0,0,0,31,0,0,0],"A":[14,17,17,31,17,17,17],"B":[30,17,17,30,17,17,30],"C":[14,17,16,16,16,17,14],"D":[30,17,17,17,17,17,30],"E":[31,16,16,30,16,16,31],"F":[31,16,16,30,16,16,16],"G":[14,17,16,23,17,17,15],"H":[17,17,17,31,17,17,17],"I":[14,4,4,4,4,4,14],"J":[7,2,2,2,2,18,12],"K":[17,18,20,24,20,18,17],"L":[16,16,16,16,16,16,31],"M":[17,27,21,21,17,17,17],"N":[17,25,21,19,17,17,17],"O":[14,17,17,17,17,17,14],"P":[30,17,17,30,16,16,16],"Q":[14,17,17,17,21,18,13],"R":[30,17,17,30,20,18,17],"S":[15,16,16,14,1,1,30],"T":[31,4,4,4,4,4,4],"U":[17,17,17,17,17,17,14],"V":[17,17,17,17,17,10,4],"W":[17,17,17,21,21,21,10],"X":[17,17,10,4,10,17,17],"Y":[17,17,10,4,4,4,4],"Z":[31,1,2,4,8,16,31]};
+  const F = {"0":[14,17,17,17,17,17,14],"1":[4,12,4,4,4,4,14],"2":[14,17,1,2,4,8,31],"3":[31,2,4,2,1,17,14],"4":[2,6,10,18,31,2,2],"5":[31,16,30,1,1,17,14],"6":[6,8,16,30,17,17,14],"7":[31,1,2,4,8,8,8],"8":[14,17,17,14,17,17,14],"9":[14,17,17,15,1,2,12],"$":[4,15,20,14,5,30,4],",":[0,0,0,0,6,4,8],".":[0,0,0,0,0,12,12],"/":[0,1,2,4,8,16,0],"€":[7,8,30,8,30,8,7],"£":[6,9,8,28,8,8,31],"(":[2,4,8,8,8,4,2],")":[8,4,2,2,2,4,8]," ":[0,0,0,0,0,0,0],"·":[0,0,0,4,0,0,0],"&":[12,18,20,8,21,18,13],"-":[0,0,0,31,0,0,0],"A":[14,17,17,31,17,17,17],"B":[30,17,17,30,17,17,30],"C":[14,17,16,16,16,17,14],"D":[30,17,17,17,17,17,30],"E":[31,16,16,30,16,16,31],"F":[31,16,16,30,16,16,16],"G":[14,17,16,23,17,17,15],"H":[17,17,17,31,17,17,17],"I":[14,4,4,4,4,4,14],"J":[7,2,2,2,2,18,12],"K":[17,18,20,24,20,18,17],"L":[16,16,16,16,16,16,31],"M":[17,27,21,21,17,17,17],"N":[17,25,21,19,17,17,17],"O":[14,17,17,17,17,17,14],"P":[30,17,17,30,16,16,16],"Q":[14,17,17,17,21,18,13],"R":[30,17,17,30,20,18,17],"S":[15,16,16,14,1,1,30],"T":[31,4,4,4,4,4,4],"U":[17,17,17,17,17,17,14],"V":[17,17,17,17,17,10,4],"W":[17,17,17,21,21,21,10],"X":[17,17,10,4,10,17,17],"Y":[17,17,10,4,4,4,4],"Z":[31,1,2,4,8,16,31]};
   const ITEMS = __ITEMS__;
   const BG = '#1c1c1c', UNLIT = 'rgb(36,36,40)', VIOLET = 'rgb(122,108,255)', VERB = 'rgb(128,128,134)', TAG = 'rgb(98,98,104)',
     DIMV = 'rgb(62,55,128)', PIP = 'rgb(60,60,66)', HOLD = 2.5, ROLL = 1 / 3, COUNT = 0.6, STEP = HOLD + ROLL, N = ITEMS.length;
   function counted(a, t) {  // the amount part way through its count-up, in its own format
-    const m = /^([$€])([\d,]+(?:\.\d+)?)(.*)$/.exec(a); if (!m || t >= 1) return a;
+    const m = /^([$€£])([\d,]+(?:\.\d+)?)(.*)$/.exec(a); if (!m || t >= 1) return a;
     const dec = m[2].includes('.') ? m[2].split('.')[1].length : 0, v = parseFloat(m[2].replace(/,/g, '')) * (1 - (1 - t) ** 3);
     return m[1] + v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + m[3];
   }
@@ -87,6 +87,13 @@ const BOARD = (() => {
     for (const w of s.split(' ')) { if (line && (line + ' ' + w).length > n) { out.push(line); line = w; } else line = line ? line + ' ' + w : w; }
     if (line) out.push(line); return out;
   }
+  // an amount in double-size dots; one too long for the board goes in single size, on two lines if it has to
+  function money(part, col, row, s, full, room, one) {  // full: the final amount, so the size doesn't change while it counts up
+    if (width(full, 2) <= room) return text(part, col, row, s, VIOLET, 2);
+    const n = Math.floor((room + 1) / 6);
+    if (full.length <= n) return text(part, col, row + one, s, VIOLET);
+    wrap(s, n).forEach((line, i) => text(part, col, row + i * 9, line, VIOLET));
+  }
   // geometry: a wide board (>= 700 px) has 6 px dots and grows sideways; a phone board is always 119 x 63 dots
   function geo(w, h) {
     const wide = w >= 700, p = wide ? 6 : w / 119, cols = Math.floor(w / p), rows = Math.floor(h / p);
@@ -96,14 +103,14 @@ const BOARD = (() => {
     const lit = [], { wide, cols, rows, L } = G, cut = wide ? 31 : 54;
     for (const [j, off] of [[i, 0], [(i + 1) % N, rows]]) {
       if (off && !sh) continue;
-      const [verb, a, agent, topic] = ITEMS[j], y = (wide ? 4 : 3) - sh + off, part = [], amount = counted(a, j === i ? t : tin);
+      const [verb, a, agent, topic] = ITEMS[j], y = (wide ? 5 : 3) - sh + off, part = [], amount = counted(a, j === i ? t : tin);
       if (wide) {
         text(part, L, y + 7, verb, VERB);
-        text(part, L + verb.length * 6 + 6, y, amount, VIOLET, 2);
-        text(part, L, y + 19, agent + (topic ? ' · ' + topic : ''), TAG);
+        const at = L + verb.length * 6 + 6; money(part, at, y, amount, a, cols - L - at, 7);
+        const who = agent + ' · ' + topic; text(part, L, y + 19, topic && width(who) <= cols - 2 * L ? who : agent, TAG);  // no half topic
       } else {
         text(part, L, y, verb, VERB);
-        text(part, L, y + 9, amount, VIOLET, 2);
+        money(part, L, y + 9, amount, a, cols - 2 * L, 4);
         [agent, ...(topic ? wrap(topic, Math.floor((cols - 2 * L + 1) / 6)) : [])].forEach((s, n) => text(part, L, y + 26 + n * 9, s, TAG));
       }
       for (let k = 0; k < part.length; k += 3) if (part[k + 1] >= 0 && part[k + 1] < cut) lit.push(part[k], part[k + 1], part[k + 2]);
@@ -166,6 +173,6 @@ const BOARD = (() => {
   }
   return { draw, play, N, STEP };
 })();
-const b = document.querySelector('canvas.tw-board'); if (b) BOARD.play(b);
+const b = document.querySelector('canvas.tw-board'); if (b) { if (BOARD.N) BOARD.play(b); else b.remove(); }  // no case with an amount: no board
 const k = document.querySelector('canvas.tw-knot'); if (k) KNOT.play(k);
 })();

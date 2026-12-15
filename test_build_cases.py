@@ -250,6 +250,12 @@ def test():
     assert C.usd(back) in imd and C.usd(back) in hm
     assert 'class="badge logo" src="/cases/img/agents/chatgpt.png"' in C.badge({"slug": "chatgpt-dots", "name": "ChatGPT Dots"}) and 'class="badge"' in C.badge({"slug": "acme-agent", "name": "Acme"}) and os.path.exists(os.path.join(outp, "cases/img/agents/chatgpt.png"))
     assert 'class="need"' in hm and "Your AI agent can save you money" in re.sub(r"<[^>]+>", "", hm)   # the h1's last words sit in a span
+    # the home board's dot font can draw every amount fmt_money writes, whatever the currency
+    font = set(re.findall(r'"(.)":\[', C.design_art([])))
+    for cur in ("USD", "EUR", "GBP", "CNY", "JPY"):
+        for per in (None, *C.T["en"]["per"]):
+            txt = C.fmt_money({"currency": cur, "amount": 1234567.89, "amountUsd": 1234567.89, "period": per}, "en").upper()
+            assert set(txt) <= font, (txt, set(txt) - font)
     # with the accounts database: the claim page, the live feed, and a skill that registers and checks /home
     C.ACCOUNTS = True
     try:
